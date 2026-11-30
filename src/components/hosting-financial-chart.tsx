@@ -49,6 +49,17 @@ function periodLabel(period: string): string {
   );
 }
 
+/** Axis label for a month period: "2025-01" → "Jan 2025". Other period formats pass through. */
+export function shortPeriodLabel(period: string): string {
+  const match = /^(\d{4})-(\d{2})$/.exec(period);
+  if (!match) return period;
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1)));
+}
+
 export function HostingFinancialChart({
   rows,
   view,
@@ -148,11 +159,12 @@ export function HostingFinancialChart({
       ? Math.max(MARGIN.left, hovered.x + 14)
       : Math.max(MARGIN.left, hovered.x - tooltipWidth - 14)
     : 0;
+  // Keep the tooltip off the line: put it in the half of the plot away from the hovered point.
+  const hoveredLineY = hoveredPoint ? y(hoveredPoint.displayedNet) : 0;
   const tooltipY = hovered
-    ? Math.min(
-        HEIGHT - MARGIN.bottom - tooltipHeight,
-        Math.max(MARGIN.top, hovered.y - tooltipHeight / 2),
-      )
+    ? hoveredLineY > MARGIN.top + plotHeight / 2
+      ? MARGIN.top
+      : HEIGHT - MARGIN.bottom - tooltipHeight
     : 0;
   const inspectAtPointer = (event: MouseEvent<SVGRectElement>, index: number) => {
     const svg = event.currentTarget.ownerSVGElement;
@@ -200,12 +212,10 @@ export function HostingFinancialChart({
           className="hosting-chart__svg"
           viewBox={`0 0 ${width} ${HEIGHT}`}
           role="img"
-          aria-labelledby="hosting-chart-title hosting-chart-description"
+          aria-label="Contracted revenue, hosting costs, and hosting contribution"
+          aria-describedby="hosting-chart-description"
           onMouseLeave={() => setHovered(null)}
         >
-          <title id="hosting-chart-title">
-            Contracted revenue, hosting costs, and hosting contribution
-          </title>
           <desc id="hosting-chart-description">
             One-time contracted fees and stacked hosting cost bars by period, with a contribution
             line. Hover or focus a period to see exact values.
@@ -362,7 +372,7 @@ export function HostingFinancialChart({
               key={`${point.period}-net`}
               cx={x(index)}
               cy={y(point.displayedNet)}
-              r={point.forecast ? 2.5 : 3.5}
+              r={point.forecast ? 3 : 4.5}
               className={
                 point.displayedNet < 0
                   ? "hosting-chart__net-point hosting-chart__net-point--negative"
@@ -542,11 +552,12 @@ export function HostingCumulativeChart({
       ? Math.max(MARGIN.left, hovered.x + 14)
       : Math.max(MARGIN.left, hovered.x - tooltipWidth - 14)
     : 0;
+  // Keep the tooltip off the contribution line: use the half of the plot away from its point.
+  const hoveredNetY = hoveredPoint ? y(hoveredPoint.cumulativeNet) : 0;
   const tooltipY = hovered
-    ? Math.min(
-        HEIGHT - MARGIN.bottom - tooltipHeight,
-        Math.max(MARGIN.top, hovered.y - tooltipHeight / 2),
-      )
+    ? hoveredNetY > MARGIN.top + plotHeight / 2
+      ? MARGIN.top
+      : HEIGHT - MARGIN.bottom - tooltipHeight
     : 0;
   const inspectAtPointer = (event: MouseEvent<SVGRectElement>, index: number) => {
     const svg = event.currentTarget.ownerSVGElement;
@@ -582,10 +593,10 @@ export function HostingCumulativeChart({
           className="hosting-chart__svg"
           viewBox={`0 0 ${width} ${HEIGHT}`}
           role="img"
-          aria-labelledby="hosting-cumulative-chart-title hosting-cumulative-chart-description"
+          aria-label="Cumulative hosting financial totals"
+          aria-describedby="hosting-cumulative-chart-description"
           onMouseLeave={() => setHovered(null)}
         >
-          <title id="hosting-cumulative-chart-title">Cumulative hosting financial totals</title>
           <defs>
             <linearGradient
               id={fillId}
@@ -595,10 +606,10 @@ export function HostingCumulativeChart({
               y2={HEIGHT - MARGIN.bottom}
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#11855d" stopOpacity="0.2" />
-              <stop offset={zeroOffset} stopColor="#11855d" stopOpacity="0.1" />
-              <stop offset={zeroOffset} stopColor="#c4433b" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#c4433b" stopOpacity="0.2" />
+              <stop offset="0%" stopColor="#0f766e" stopOpacity="0.16" />
+              <stop offset={zeroOffset} stopColor="#0f766e" stopOpacity="0.06" />
+              <stop offset={zeroOffset} stopColor="#b42318" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#b42318" stopOpacity="0.22" />
             </linearGradient>
           </defs>
           <desc id="hosting-cumulative-chart-description">
@@ -645,14 +656,15 @@ export function HostingCumulativeChart({
             const center = x(index);
             return (
               <g key={point.period}>
-                {index % labelEvery === 0 || index === points.length - 1 ? (
+                {(index % labelEvery === 0 && points.length - 1 - index > labelEvery / 2) ||
+                index === points.length - 1 ? (
                   <text
                     x={center}
                     y={HEIGHT - MARGIN.bottom + 22}
                     textAnchor="middle"
                     className="hosting-chart__period-label"
                   >
-                    {point.period}
+                    {shortPeriodLabel(point.period)}
                   </text>
                 ) : null}
                 <rect

@@ -137,6 +137,7 @@ export function HoursCompletionSummary({
           <i className="chart-swatch hours-completion__swatch hours-completion__swatch--overrun" />
           Above estimate
         </span>
+        <span className="hours-completion__scale">Bar length: compressed (square-root) scale</span>
       </div>
 
       <div className="hours-completion__rows">

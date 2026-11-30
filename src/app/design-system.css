@@ -501,3 +501,320 @@ small {
   color: var(--ds-accent);
   text-decoration: underline;
 }
+
+/* ---------- Charts: Revenue Trends ---------- */
+
+/*
+ * One hue per concept, and dashes for anything forecast or anticipated:
+ * revenue blue, cost orange (anticipated dashed), profit teal (forecast dashed).
+ */
+:root .historical-profit-chart__line {
+  stroke-width: 2.5px;
+}
+
+:root .historical-profit-chart__line--gross {
+  stroke: var(--ds-series-revenue);
+}
+
+:root .historical-profit-chart__line--cost {
+  stroke: var(--ds-series-cost);
+  stroke-dasharray: none;
+}
+
+:root .historical-profit-chart__line--anticipated {
+  stroke: var(--ds-series-cost);
+  stroke-dasharray: 7 5;
+}
+
+:root .historical-profit-chart__line--net {
+  stroke: var(--ds-series-profit);
+}
+
+:root .historical-profit-chart__line--forecast-net {
+  stroke: var(--ds-series-profit);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 5;
+}
+
+:root .historical-profit-chart__point--gross,
+:root .historical-profit-chart__tooltip-key--gross {
+  fill: var(--ds-series-revenue);
+  background: var(--ds-series-revenue);
+}
+
+:root .historical-profit-chart__point--cost,
+:root .historical-profit-chart__point--anticipated,
+:root .historical-profit-chart__tooltip-key--cost,
+:root .historical-profit-chart__tooltip-key--anticipated {
+  fill: var(--ds-series-cost);
+  background: var(--ds-series-cost);
+}
+
+:root .historical-profit-chart__point--net,
+:root .historical-profit-chart__point--forecast-net,
+:root .historical-profit-chart__tooltip-key--net,
+:root .historical-profit-chart__tooltip-key--forecast-net {
+  fill: var(--ds-series-profit);
+  background: var(--ds-series-profit);
+}
+
+/* Hollow end points mark the forecast/anticipated lines. */
+:root .historical-profit-chart__point--anticipated,
+:root .historical-profit-chart__point--forecast-net {
+  fill: #fff;
+  stroke-width: 2.5px;
+}
+
+:root .historical-profit-chart__point--anticipated {
+  stroke: var(--ds-series-cost);
+}
+
+:root .historical-profit-chart__point--forecast-net {
+  stroke: var(--ds-series-profit);
+}
+
+/* Lighter fills so the lines stay legible. */
+:root .historical-profit-chart__area--gross {
+  fill: rgb(37 99 201 / 6%);
+}
+
+:root .historical-profit-chart__area--net {
+  fill: rgb(15 118 110 / 6%);
+}
+
+/* Legend swatches match the lines: solid or dashed. */
+:root .historical-profit-chart__legend-line--gross {
+  color: var(--ds-series-revenue);
+}
+
+:root .historical-profit-chart__legend-line--cost,
+:root .historical-profit-chart__legend-line--anticipated {
+  color: var(--ds-series-cost);
+}
+
+:root .historical-profit-chart__legend-line--net,
+:root .historical-profit-chart__legend-line--forecast-net {
+  color: var(--ds-series-profit);
+}
+
+:root .historical-profit-chart__legend-line--anticipated::before,
+:root .historical-profit-chart__legend-line--forecast-net::before {
+  background: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 11px);
+}
+
+:root .historical-profit-chart__legend-line--anticipated::after,
+:root .historical-profit-chart__legend-line--forecast-net::after {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px currentColor;
+  border-color: transparent;
+}
+
+.historical-profit-chart__end-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.historical-profit-chart__end-value {
+  fill: var(--ds-text-secondary);
+  font-weight: 500;
+}
+
+.historical-profit-chart__end-label--gross {
+  fill: var(--ds-series-revenue);
+}
+
+.historical-profit-chart__end-label--cost,
+.historical-profit-chart__end-label--anticipated {
+  fill: var(--ds-series-cost);
+}
+
+.historical-profit-chart__end-label--net,
+.historical-profit-chart__end-label--forecast-net {
+  fill: var(--ds-series-profit);
+}
+
+:root .historical-profit-chart__axis-label {
+  fill: var(--ds-text-muted);
+  font-weight: 500;
+}
+
+/* The card ends with the chart instead of stretching to the window, so no empty band below. */
+:root .focused-report--revenue-trends {
+  min-height: 0;
+}
+
+:root .focused-report--revenue-trends .historical-profit-chart__svg {
+  min-height: 0;
+  max-height: min(68vh, 640px);
+}
+
+/* ---------- Charts: profit composition bars ---------- */
+
+/*
+ * Current cost solid dark orange, remaining cost light orange with hatching, profit teal,
+ * loss red with hatching. A thin white gap separates segments.
+ */
+:root .portfolio-composition__track {
+  height: 28px;
+}
+
+:root .portfolio-composition__actual,
+:root .portfolio-composition__legend .is-actual,
+:root .portfolio-composition__tooltip .is-actual,
+:root .compare-profitability-rows__actual,
+:root .compare-profitability-rows__legend-key--actual {
+  background: var(--ds-series-cost);
+}
+
+:root .portfolio-composition__remaining,
+:root .portfolio-composition__legend .is-remaining,
+:root .portfolio-composition__tooltip .is-remaining,
+:root .compare-profitability-rows__remaining,
+:root .compare-profitability-rows__legend-key--remaining {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-remaining) 0 5px, #f9d3a1 5px 8px);
+}
+
+:root .portfolio-composition__profit,
+:root .portfolio-composition__legend .is-profit,
+:root .portfolio-composition__tooltip .is-profit i,
+:root .compare-profitability-rows__profit,
+:root .compare-profitability-rows__legend-key--profit {
+  background: var(--ds-series-profit-soft);
+}
+
+:root .portfolio-composition__loss,
+:root .portfolio-composition__legend .is-loss,
+:root .portfolio-composition__tooltip .is-loss i,
+:root .compare-profitability-rows__loss,
+:root .compare-profitability-rows__legend-key--loss {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+
+:root .portfolio-composition__tooltip .is-revenue {
+  background: var(--ds-series-revenue);
+}
+
+:root .portfolio-composition__remaining,
+:root .portfolio-composition__profit,
+:root .portfolio-composition__loss {
+  box-shadow: inset 2px 0 0 #fff;
+}
+
+:root .portfolio-composition__legend {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+  font-weight: 500;
+}
+
+:root .portfolio-composition__legend i,
+:root .portfolio-composition__tooltip dt i {
+  width: 12px;
+  height: 12px;
+}
+
+/* Fee and Forecast cost under each bar: readable size, figures in full ink. */
+:root .portfolio-composition__meta {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+}
+
+:root .portfolio-composition__meta strong {
+  color: var(--ds-text);
+  font-weight: 600;
+}
+
+/* Profit figures use the profit colour (teal), not status green; losses stay red with a sign. */
+:root .portfolio-composition__outcome strong,
+:root .portfolio-composition__hero-metrics .is-profit strong,
+:root .project-table__money--profit strong {
+  color: var(--ds-series-profit);
+}
+
+:root .portfolio-composition__outcome.is-loss strong,
+:root .portfolio-composition__hero-metrics .is-loss strong,
+:root .project-table__money--loss strong {
+  color: var(--ds-series-loss);
+}
+
+/* The compressed-scale note sits with the legend, next to the bars it explains. */
+.hours-completion__scale {
+  margin-left: auto;
+  color: var(--ds-text-muted);
+  font-weight: 500;
+}
+
+/* ---------- Charts: Hosting ---------- */
+
+/* Revenue blue; costs in the cost family (IVION dark orange, Benaco light orange). */
+:root .hosting-chart__bar--revenue {
+  fill: var(--ds-series-revenue);
+}
+
+:root .hosting-chart-key--revenue,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--revenue {
+  fill: var(--ds-series-revenue);
+  background: var(--ds-series-revenue);
+}
+
+:root .hosting-chart__bar--ivion,
+:root .hosting-chart-key--ivion,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--ivion {
+  fill: var(--ds-series-cost);
+  background: var(--ds-series-cost);
+}
+
+:root .hosting-chart__bar--pano,
+:root .hosting-chart-key--pano,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--pano {
+  fill: var(--ds-series-remaining);
+  background: var(--ds-series-remaining);
+}
+
+/* Contribution: teal above zero, red below, drawn over the bars with a white halo. */
+:root .hosting-chart__net-line,
+:root .hosting-chart__cumulative-line--net {
+  stroke: var(--ds-series-profit);
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+
+/*
+ * The line stays teal so it never blends into the orange cost bars; periods below zero are
+ * marked by solid red points under the zero line.
+ */
+:root .hosting-chart__net-line--negative {
+  stroke: var(--ds-series-profit);
+}
+
+:root .hosting-chart__net-point {
+  fill: #fff;
+  stroke: var(--ds-series-profit);
+  stroke-width: 2;
+}
+
+:root .hosting-chart__net-point--negative {
+  fill: var(--ds-series-loss);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+:root .hosting-chart-key--net,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--net {
+  fill: var(--ds-series-profit);
+  background: var(--ds-series-profit);
+}
+
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--negative-net {
+  fill: var(--ds-series-loss);
+}
+
+:root .hosting-chart__zero {
+  stroke: var(--ds-text-muted);
+  stroke-width: 1.25;
+}
+
+:root .hosting-chart__period-label,
+:root .hosting-chart__axis-label {
+  fill: var(--ds-text-muted);
+  font-weight: 500;
+}
