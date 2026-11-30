@@ -708,3 +708,129 @@
     padding: 0.35rem;
   }
 }
+
+/* ---------- Design pass: row hierarchy ----------
+   Read order: Open tasks, Overdue, Projected profit, Issues. Logged and projected hours are
+   supporting figures, set smaller and quieter. */
+.columnHeader,
+.projectSummary {
+  gap: 1.1rem;
+}
+.columnHeader {
+  padding: 0 1.15rem 0.5rem 1.15rem;
+  color: var(--ds-text-secondary);
+  font-weight: 600;
+}
+.projectHeader {
+  padding: 1rem 1.15rem;
+}
+.project {
+  border-color: var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+}
+.project:hover {
+  border-color: var(--ds-border-strong);
+}
+.project[data-open="true"] {
+  border-color: var(--ds-border-strong);
+}
+.projectSummary > div {
+  font-size: var(--ds-text-body);
+  line-height: 1.35;
+}
+.projectSummary small {
+  margin-top: 0.3rem;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+  line-height: 1.4;
+}
+.projectToggle {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.projectToggle > span:last-child {
+  text-decoration: none;
+}
+.projectToggle:hover > span:last-child {
+  color: var(--ds-accent);
+  text-decoration: underline;
+}
+
+/* Primary figures */
+.projectSummary > div[data-label="Open tasks"] strong,
+.projectSummary > div[data-label="Overdue"] strong,
+.projectSummary > div[data-label="Projected profit"] strong {
+  display: block;
+  color: var(--ds-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.projectSummary > div[data-label="Overdue"] strong.overdue {
+  color: var(--mmm-overdue);
+}
+.projectSummary > div[data-label="Projected profit"] strong.profit {
+  color: var(--ds-series-profit);
+}
+.projectSummary > div[data-label="Projected profit"] strong.loss {
+  color: var(--ds-series-loss);
+}
+
+/* Supporting figures */
+.projectSummary > div[data-label="Logged / estimated"] strong,
+.projectSummary > div[data-label="Projected hours"] strong {
+  display: block;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-body);
+  font-weight: 600;
+}
+
+/* Missing estimates are a warning: shape and colour, not colour alone. */
+.projectSummary > div[data-label="Projected hours"] strong.needsEstimates {
+  color: var(--ds-warn);
+}
+.needsEstimates::before {
+  content: "\25C6" / "";
+  margin-right: 0.3rem;
+  font-size: 0.75em;
+}
+
+/* Issues: readable sentence, not a squeeze. */
+.issuesCell {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+  line-height: 1.5;
+}
+
+/* Task progress: a slim rounded bar with room above it. */
+.projectSummary progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 8rem;
+  height: 6px;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-surface-hover);
+}
+.projectSummary progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: #e6e9ee;
+}
+.projectSummary progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--mmm-accent);
+}
+.projectSummary progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--mmm-accent);
+}
+.groupHeading {
+  margin: 0.6rem 0 0.2rem;
+  color: var(--ds-text);
+  font-size: var(--ds-text-section);
+  font-weight: 650;
+}

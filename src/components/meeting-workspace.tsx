@@ -31,6 +31,14 @@ import {
 } from "@/lib/reporting/reporting-issues";
 import styles from "@/app/mmm/mmm.module.css";
 
+/** Profit reads in the profit colour, a loss in the loss colour; a missing figure stays plain. */
+function profitClass(value: string | number | null | undefined): string | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return undefined;
+  return parsed < 0 ? styles.loss : styles.profit;
+}
+
 function amount(value: string | number | null | undefined): number | null {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
@@ -1217,7 +1225,7 @@ export function MeetingWorkspace({
                       <div data-label="Projected hours">
                         {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
                           <>
-                            <strong>Needs estimates</strong>
+                            <strong className={styles.needsEstimates}>Needs estimates</strong>
                             <small>
                               {project.missingEstimateTasks.length} Estimate Hours task
                               {project.missingEstimateTasks.length === 1 ? "" : "s"} without hours
@@ -1241,7 +1249,9 @@ export function MeetingWorkspace({
                         )}
                       </div>
                       <div data-label="Projected profit">
-                        <strong>{profitText(project.metrics?.forecastProfit)}</strong>
+                        <strong className={profitClass(project.metrics?.forecastProfit)}>
+                          {profitText(project.metrics?.forecastProfit)}
+                        </strong>
                         <small>
                           {percent(project.metrics?.forecastMarginPercent)} margin
                           {project.metrics?.isProvisional ? " · provisional" : ""}
