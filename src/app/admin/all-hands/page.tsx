@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { getPipelineStages } from "@/lib/all-hands/all-hands-data";
-import { stageCountsAsOpen } from "@/lib/all-hands/settings";
+import { outlookConfig } from "@/lib/all-hands/outlook";
+import { calendarCategories, stageCountsAsOpen } from "@/lib/all-hands/settings";
 import { getAllHandsSettings, getTeamMembers } from "@/lib/all-hands/settings-data";
 import { requireRole } from "@/lib/auth/session";
 import { updateAllHandsSettings } from "./actions";
@@ -21,6 +22,7 @@ export default async function AllHandsSettingsPage({
     getTeamMembers(),
   ]);
   const nonBillable = new Set(settings.nonBillablePersonIds);
+  const outlookReady = outlookConfig(process.env) !== null;
 
   return (
     <AppShell user={session.user}>
@@ -80,6 +82,50 @@ export default async function AllHandsSettingsPage({
               choice is kept.
             </p>
           )}
+
+          <h2>Calendar</h2>
+          <label style={{ display: "block" }}>
+            Categories, one per line (shown in the quick-add row):
+            <textarea
+              name="calendarCategories"
+              rows={8}
+              defaultValue={calendarCategories(settings).join("\n")}
+              style={{ display: "block", width: "100%", maxWidth: "24rem" }}
+            />
+          </label>
+          <p>
+            Initials shown on the calendar (as used in the host rotation, e.g. AEE). Blank uses
+            first + last initial.
+          </p>
+          <fieldset>
+            <legend>Initials</legend>
+            {people.map((person) => (
+              <label key={person.id} style={{ display: "block" }}>
+                <input
+                  type="text"
+                  name={`initials:${person.id}`}
+                  defaultValue={settings.personInitials[person.id] ?? ""}
+                  placeholder={person.initials}
+                  maxLength={6}
+                  style={{ width: "5rem" }}
+                />{" "}
+                {person.name}
+              </label>
+            ))}
+          </fieldset>
+          <label style={{ display: "block", marginTop: "0.5rem" }}>
+            <input
+              type="checkbox"
+              name="outlookEnabled"
+              value="1"
+              defaultChecked={settings.outlookEnabled}
+              disabled={!outlookReady}
+            />{" "}
+            Also read the shared Outlook calendar (read-only).{" "}
+            {outlookReady
+              ? "Outlook settings are present."
+              : "Not available: the OUTLOOK_* settings are not set (see docs/outlook-calendar-setup.md)."}
+          </label>
 
           <h2>Billable staff</h2>
           <input type="hidden" name="peopleEditable" value="1" />

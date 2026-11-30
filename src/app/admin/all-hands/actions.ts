@@ -35,10 +35,25 @@ export async function updateAllHandsSettings(form: FormData): Promise<void> {
   const targetRaw = String(form.get("targetBillablePercent") ?? "").trim();
   const target = targetRaw === "" ? null : Number(targetRaw);
 
+  const categories = String(form.get("calendarCategories") ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const personInitials: Record<string, string> = {};
+  for (const id of values(form, "person")) {
+    const initials = String(form.get(`initials:${id}`) ?? "")
+      .trim()
+      .toUpperCase();
+    if (initials) personInitials[id] = initials.slice(0, 6);
+  }
+
   const next = parseAllHandsSettings({
     excludedStageIds,
     nonBillablePersonIds,
     targetBillablePercent: target !== null && Number.isFinite(target) ? target : null,
+    calendarCategories: [...new Set(categories)],
+    personInitials,
+    outlookEnabled: form.get("outlookEnabled") === "1",
   });
   await saveAllHandsSettings(next, session.user.id);
   revalidatePath("/all-hands");

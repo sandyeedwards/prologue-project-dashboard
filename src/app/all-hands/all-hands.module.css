@@ -686,34 +686,348 @@ a.tile:hover {
   }
 }
 
-/* ---------- Print ---------- */
+/* ---------- Calendar ---------- */
+.calendar {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.4rem;
+}
+.quickAdd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  border: 1px dashed var(--ah-line);
+  border-radius: 0.6rem;
+}
+.quickAdd select,
+.quickAdd input {
+  min-height: 2rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.4rem;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.82rem;
+}
+.quickAdd input[type="text"] {
+  flex: 1 1 12rem;
+}
+.quickAdd input::placeholder {
+  color: #9aa3b2;
+  font-style: italic;
+}
+.quickAddMessage {
+  flex-basis: 100%;
+  color: var(--ah-muted);
+}
+.peoplePicker {
+  position: relative;
+}
+.peoplePicker summary {
+  min-width: 6rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.4rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+  list-style: none;
+}
+.peoplePicker > div {
+  position: absolute;
+  z-index: 8;
+  display: grid;
+  gap: 0.2rem;
+  max-height: 16rem;
+  min-width: 14rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  overflow-y: auto;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.82rem;
+}
+.peoplePicker small {
+  color: var(--ah-muted);
+}
+.calendarEntry {
+  font-size: 0.8rem;
+}
+.calendarEntry small {
+  color: var(--ah-muted);
+}
+.calendarEntry[data-pending="true"] {
+  opacity: 0.5;
+}
+.entryTools {
+  display: inline-flex;
+  gap: 0.2rem;
+  margin-left: 0.3rem;
+}
+.entryTools button {
+  padding: 0 0.35rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.3rem;
+  color: var(--ah-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.dayEntries {
+  margin-bottom: 0.45rem !important;
+  padding-bottom: 0.4rem !important;
+  border-bottom: 1px solid var(--ah-line);
+}
+.dayEntries li,
+.dayEntries li > span {
+  overflow: visible;
+  white-space: normal;
+}
+.longRange {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.earlierNotes p {
+  margin: 0 0 0.3rem;
+  color: var(--ah-muted);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+/* ---------- Meeting held, snapshot, read-only ---------- */
+.snapshotLine {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.printTip {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.5rem;
+  font-size: 0.84rem;
+}
+.meetingMessage {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.readOnlyList {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.92rem;
+}
+.printHeader,
+.printOnly,
+.printWeek {
+  display: none;
+}
+
+/* ---------- Print: about two pages, black and grey, no forced breaks ---------- */
 @media print {
   :global(.app-header),
   :global(.app-nav),
+  :global(.app-footer),
+  .pageHeader,
+  .hero,
   .agendaBar,
-  .pageActions,
-  .hostOverride,
-  .remove,
-  .addButton,
-  .carried button,
   .presenter,
-  .sectionTools {
+  .sectionTools,
+  .addButton,
+  .remove,
+  .carried,
+  .quickAdd,
+  .entryTools,
+  .days,
+  .barCol,
+  .muted,
+  .blockHeader small,
+  .number,
+  .block[data-empty="true"] {
     display: none !important;
+  }
+  :global(html),
+  :global(body),
+  :global(.app-frame),
+  :global(.app-main),
+  .page {
+    background: #fff !important;
+  }
+  /* Grid boxes split across pages can overlap in Chrome print; plain blocks flow cleanly. */
+  .agenda,
+  .wins,
+  .calendar,
+  .pipelines,
+  .utilization,
+  .actionItems,
+  .list,
+  .weekAhead,
+  .page {
+    display: block !important;
+  }
+  .wins > *,
+  .calendar > *,
+  .pipelines > *,
+  .utilization > * {
+    margin-bottom: 3pt;
+  }
+  .workspace,
+  .workspace * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  .workspace {
+    gap: 0;
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+  .workspace a {
+    text-decoration: none;
+  }
+  .printHeader {
+    display: grid;
+    gap: 1pt;
+    margin-bottom: 6pt;
+    padding-bottom: 4pt;
+    border-bottom: 1pt solid #888;
+  }
+  .printHeader strong {
+    font-size: 13pt;
+  }
+  .printHeader span {
+    font-size: 9pt;
+  }
+  .printOnly {
+    display: block;
+    margin: 4pt 0 0;
+    font-size: 8.5pt;
+  }
+  .agenda {
+    gap: 0;
+  }
+  .block {
+    display: block !important;
+    margin: 0 0 6pt;
+    padding: 0;
+    border: 0;
+    min-height: 0 !important;
+    break-inside: auto;
+  }
+  .blockHeader,
+  .block h3,
+  .utilTable caption {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .blockHeader {
+    margin-bottom: 2pt;
+    padding-bottom: 1pt;
+    border-bottom: 0.5pt solid #bbb;
+  }
+  .blockHeader h2 {
+    font-size: 10.5pt;
+  }
+  .block h3 {
+    margin: 3pt 0 1pt;
+    font-size: 9pt;
+  }
+  .workspace li,
+  .workspace tr,
+  .printEntry {
+    break-inside: avoid;
   }
   .note textarea,
   .list input,
-  .actionItems input {
-    display: none;
+  .actionItems input,
+  .hostOverride {
+    display: none !important;
   }
   .printText {
     display: block;
     font-weight: 400;
     white-space: pre-wrap;
   }
-  .block {
-    display: grid !important;
-    break-inside: avoid;
-    border: 0;
-    padding: 0.4rem 0;
+  .list ul,
+  .actionItems ul,
+  .readOnlyList,
+  .plainList,
+  .longRange {
+    gap: 0;
+    margin: 0;
+    padding-left: 10pt;
+  }
+  .list li,
+  .actionItems li {
+    display: list-item;
+    grid-template-columns: none;
+  }
+  .bullet {
+    display: none;
+  }
+  .winColumns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6pt;
+  }
+  .finished li {
+    grid-template-columns: 30% 1fr;
+    gap: 4pt;
+  }
+  .stageTable,
+  .utilTable,
+  .printWeek {
+    font-size: 8pt;
+  }
+  .stageTable th,
+  .stageTable td,
+  .utilTable th,
+  .utilTable td {
+    padding: 1pt 3pt;
+    border-bottom: 0.5pt solid #ccc;
+  }
+  .stageTable {
+    table-layout: auto;
+  }
+  .printWeek {
+    display: table;
+    width: 100%;
+    margin-top: 2pt;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .printWeek th,
+  .printWeek td {
+    padding: 2pt 3pt;
+    border: 0.5pt solid #aaa;
+    vertical-align: top;
+    text-align: left;
+  }
+  .printWeek p {
+    margin: 0 0 2pt;
+  }
+  .printEntry {
+    font-weight: 700;
+  }
+  .calendar {
+    gap: 2pt;
+  }
+  .earlierNotes p {
+    margin: 0;
+    font-size: 8pt;
   }
 }

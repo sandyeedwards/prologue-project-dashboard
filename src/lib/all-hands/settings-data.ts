@@ -23,7 +23,7 @@ export async function saveAllHandsSettings(
   `;
 }
 
-export type TeamMember = { id: string; name: string; initials: string };
+export type TeamMember = { id: string; name: string; initials: string; email: string | null };
 
 /** Active staff (not client users or service accounts), for settings and pickers. */
 export async function getTeamMembers(): Promise<TeamMember[]> {
@@ -42,6 +42,11 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
       .filter((part): part is string => Boolean(part))
       .map((part) => part.trim()[0]?.toUpperCase() ?? "")
       .join("");
-    return { id: row.id, name, initials: initials || name.slice(0, 2).toUpperCase() };
+    return {
+      id: row.id,
+      name,
+      initials: initials || name.slice(0, 2).toUpperCase(),
+      email: row.email,
+    };
   });
 }

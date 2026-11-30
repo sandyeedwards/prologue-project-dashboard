@@ -1,19 +1,16 @@
 import { AllHandsWorkspace } from "@/components/all-hands-workspace";
 import { AppShell } from "@/components/app-shell";
 import { addWeeks, mondayOf, parseWeek, scheduledHost } from "@/lib/all-hands/agenda";
-import {
-  getAgendaNotes,
-  getLastWeekUtilization,
-  getPipelineState,
-  getWeekHighlights,
-} from "@/lib/all-hands/all-hands-data";
+import { getAgendaNotes } from "@/lib/all-hands/all-hands-data";
+import { emailSummary, keyNumbersLine, withoutPeople } from "@/lib/all-hands/meeting";
+import { getMeeting, loadAgendaNumbers } from "@/lib/all-hands/meeting-data";
 import { hubspotPipelineUrl } from "@/lib/all-hands/settings";
 import { getAllHandsSettings } from "@/lib/all-hands/settings-data";
 import { roleAllows } from "@/lib/auth/authorization";
 import { requireUser } from "@/lib/auth/session";
-import { dateLabel, easternIsoDate } from "@/lib/reporting/format";
+import { dateLabel, easternIsoDate, reportingTimestamp } from "@/lib/reporting/format";
 import styles from "./all-hands.module.css";
-import { Glance, Pipeline, Utilization, WeekAhead, Wins } from "./sections";
+import { CalendarSection, Glance, Pipeline, Utilization, WeekAhead, Wins } from "./sections";
 
 export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -24,13 +21,9 @@ function defaultWeek(today: string): string {
   return day === 0 || day === 6 ? addWeeks(mondayOf(today), 1) : mondayOf(today);
 }
 
-async function settle<T>(promise: Promise<T>): Promise<T | null> {
-  try {
-    return await promise;
-  } catch (error) {
-    console.error("[all-hands]", error);
-    return null;
-  }
+/** Text for the printed page footer; quotes and backslashes can't break the CSS string. */
+function cssText(value: string): string {
+  return value.replace(/[\\"]/g, "").replace(/[\r\n]/g, " ");
 }
 
 export default async function AllHandsPage({ searchParams }: { searchParams: SearchParams }) {
@@ -42,12 +35,16 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   const isAdmin = roleAllows(session.user.role, "ADMIN");
   const settings = await getAllHandsSettings();
 
-  const [notes, pipeline, utilization, highlights] = await Promise.all([
-    getAgendaNotes(weekStart),
-    getPipelineState(weekStart, settings),
-    settle(getLastWeekUtilization(weekStart, canSeePeople, settings)),
-    settle(getWeekHighlights(weekStart)),
-  ]);
+  const [notes, meeting] = await Promise.all([getAgendaNotes(weekStart), getMeeting(weekStart)]);
+  // A held meeting shows its snapshot, not recalculated live numbers.
+  const snapshot = meeting?.snapshot ?? null;
+  const live = snapshot ? null : await loadAgendaNumbers(weekStart, settings);
+  const allNumbers = snapshot ? snapshot.numbers : live!.numbers;
+  const numbers = canSeePeople ? allNumbers : withoutPeople(allNumbers);
+  const placed = numbers.calendar;
+  const calendarFilled = Boolean(
+    placed && (placed.longRange.length || Object.values(placed.byDay).some((day) => day.length)),
+  );
   let teamworkBase: string | null = null;
   try {
     const source = new URL(process.env.TEAMWORK_SITE_URL ?? "");
@@ -56,16 +53,29 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
     /* Task links stay plain text until a Teamwork site URL is configured. */
   }
 
+  const weekLabel = `Week of ${dateLabel(weekStart)}`;
+  const host = notes.notes.hostOverride.trim() || scheduledHost(weekStart);
+  const appUrl = (process.env.APP_BASE_URL ?? "").trim().replace(/\/$/, "");
+  const link = `${appUrl}/all-hands?week=${weekStart}`;
+  const email = emailSummary({ weekLabel, host, numbers, notes: notes.notes, link });
+  const footer = cssText(
+    `Prologue All-Hands · ${weekLabel} · printed ${dateLabel(easternIsoDate())} · page `,
+  );
+
   return (
     <AppShell user={session.user}>
+      {/* The app prints its own footer with page numbers (browser headers and footers off). */}
+      <style>{`@page { size: letter; margin: 12mm 11mm 14mm; @bottom-center { content: "${footer}" counter(page) " of " counter(pages); font-size: 8pt; color: #555; } }`}</style>
       <main className={`shell shell--wide ${styles.page}`}>
         <AllHandsWorkspace
           key={weekStart}
           weekStart={weekStart}
-          weekLabel={`Week of ${dateLabel(weekStart)}`}
+          weekLabel={weekLabel}
           previousWeekHref={`/all-hands?week=${addWeeks(weekStart, -1)}`}
           nextWeekHref={`/all-hands?week=${addWeeks(weekStart, 1)}`}
           settingsHref={isAdmin ? "/admin/all-hands" : null}
+          archiveHref="/all-hands/archive"
+          historyHref={`/all-hands/history?week=${weekStart}`}
           initialNotes={notes.notes}
           initialVersion={notes.version}
           carriedFrom={notes.carriedFrom}
@@ -73,18 +83,52 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           lastSavedBy={notes.updatedBy}
           scheduledHost={scheduledHost(weekStart)}
           nextWeekHost={scheduledHost(addWeeks(weekStart, 1))}
-          glance={<Glance highlights={highlights} utilization={utilization} pipeline={pipeline} />}
-          wins={<Wins highlights={highlights} pipeline={pipeline} />}
+          meeting={{
+            held: Boolean(meeting),
+            locked: Boolean(meeting?.locked),
+            snapshotLabel: snapshot
+              ? `Snapshot from ${reportingTimestamp(new Date(snapshot.takenAt))}${meeting?.heldBy ? ` · marked held by ${meeting.heldBy}` : ""}`
+              : null,
+            canUnlock: isAdmin,
+          }}
+          keyNumbers={keyNumbersLine(numbers)}
+          emailSubject={email.subject}
+          emailBody={email.body}
+          glance={
+            <Glance
+              highlights={numbers.highlights}
+              utilization={numbers.utilization}
+              pipeline={numbers.pipeline}
+            />
+          }
+          wins={<Wins highlights={numbers.highlights} pipeline={numbers.pipeline} />}
           weekAhead={
-            <WeekAhead weekStart={weekStart} highlights={highlights} teamworkBase={teamworkBase} />
+            <WeekAhead
+              weekStart={weekStart}
+              highlights={numbers.highlights}
+              teamworkBase={teamworkBase}
+              calendar={placed ? placed.byDay : null}
+              readOnly={Boolean(snapshot)}
+            />
+          }
+          calendarFilled={calendarFilled}
+          calendar={
+            <CalendarSection
+              weekStart={weekStart}
+              calendar={live?.calendar ?? null}
+              frozen={Boolean(snapshot)}
+              longRange={placed ? placed.longRange : []}
+              earlierNotes={{ calendar: notes.notes.calendar, longRange: notes.notes.longRange }}
+              isAdmin={isAdmin}
+            />
           }
           pipeline={
             <Pipeline
-              state={pipeline}
+              state={numbers.pipeline}
               boardUrl={hubspotPipelineUrl(process.env.HUBSPOT_PORTAL_ID)}
             />
           }
-          utilization={<Utilization data={utilization} />}
+          utilization={<Utilization data={numbers.utilization} />}
         />
       </main>
     </AppShell>
