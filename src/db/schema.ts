@@ -1080,3 +1080,16 @@ export const allHandsNotes = pgTable(
     check("all_hands_notes_week_monday_check", sql`extract(isodow from ${table.weekStart}) = 1`),
   ],
 );
+
+/**
+ * Small admin settings stored as JSON by key (e.g. which HubSpot deal stages count as open
+ * pipeline, which people count as billable staff on the All-Hands page).
+ */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedByUserId: uuid("updated_by_user_id").references(() => appUsers.id, {
+    onDelete: "set null",
+  }),
+  ...auditColumns,
+});

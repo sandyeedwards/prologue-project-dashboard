@@ -48,35 +48,61 @@ export function scheduledHost(weekStart: string): string {
 }
 
 const text = z.string().max(20_000).catch("");
+
+/** One line in a list section. `fromWeek` marks an item carried over from that week's meeting. */
+export const listItemSchema = z.object({
+  id: z.string().min(1).max(64),
+  text: z.string().max(2_000),
+  fromWeek: z.string().regex(isoDate).optional(),
+});
+export type ListItem = z.infer<typeof listItemSchema>;
+
 export const actionItemSchema = z.object({
   id: z.string().min(1).max(64),
   text: z.string().max(2_000),
   done: z.boolean(),
+  fromWeek: z.string().regex(isoDate).optional(),
 });
 export type ActionItem = z.infer<typeof actionItemSchema>;
 
-/** Typed sections of the agenda, in meeting order. */
-export const NOTE_SECTIONS = [
+/**
+ * Notes saved before the list layout were free text. Each non-empty line becomes an item, so
+ * nothing already typed is lost.
+ */
+export function textToItems(value: string): ListItem[] {
+  return value
+    .split("\n")
+    .map((line) => line.trim()) // also drops any "\r" from Windows line endings
+    .filter(Boolean)
+    .map((line, index) => ({ id: `earlier-${index}`, text: line }));
+}
+
+const list = z.preprocess(
+  (value) => (typeof value === "string" ? textToItems(value) : value),
+  z.array(listItemSchema).max(200).catch([]),
+);
+
+/** Sections typed as one item per line, in meeting order. `carry` = open items move forward. */
+export const LIST_SECTIONS = [
   { key: "missionMoment", title: "Mission Moment", carry: false },
-  { key: "calendar", title: "Calendar: WFH / PTO", carry: false },
-  { key: "longRange", title: "Long range", carry: true },
-  { key: "announcements", title: "Office announcements & team requests", carry: true },
+  { key: "announcements", title: "Announcements & requests", carry: true },
   { key: "projectUpdates", title: "Project updates", carry: true },
   { key: "specialInitiatives", title: "Special initiatives", carry: true },
   { key: "technology", title: "Technology & equipment", carry: true },
   { key: "breakouts", title: "Breakout sessions", carry: true },
 ] as const;
-export type NoteSectionKey = (typeof NOTE_SECTIONS)[number]["key"];
+export type ListSectionKey = (typeof LIST_SECTIONS)[number]["key"];
 
 export const allHandsNotesSchema = z.object({
-  missionMoment: text,
+  missionMoment: list,
+  announcements: list,
+  projectUpdates: list,
+  specialInitiatives: list,
+  technology: list,
+  breakouts: list,
+  /** Free-text calendar notes (WFH / PTO this week, and long range). */
   calendar: text,
   longRange: text,
-  announcements: text,
-  projectUpdates: text,
-  specialInitiatives: text,
-  technology: text,
-  breakouts: text,
   /** Pipeline action items (deals to follow up). Open items carry into the next week. */
   actionItems: z.array(actionItemSchema).max(200).catch([]),
   /** Who is actually hosting, when it is not the scheduled person. Blank = scheduled host. */
@@ -94,16 +120,28 @@ export function parseNotes(value: unknown): AllHandsNotes {
   return allHandsNotesSchema.parse(record);
 }
 
+/** True when a list has at least one item with text. */
+export function hasItems(items: readonly { text: string }[]): boolean {
+  return items.some((item) => item.text.trim().length > 0);
+}
+
 /**
- * Starts a new week from the last saved one: ongoing sections and open action items carry
- * forward; the week-specific ones (Mission Moment, WFH/PTO, host swap) start blank.
+ * Starts a new week from the last saved one. Ongoing list sections and open action items carry
+ * forward, marked with the week they came from so the team can keep or close them; Mission
+ * Moment, the WFH/PTO note and the host swap start blank.
  */
-export function carryForward(previous: AllHandsNotes): AllHandsNotes {
+export function carryForward(previous: AllHandsNotes, previousWeek: string): AllHandsNotes {
   const next = emptyNotes();
-  for (const section of NOTE_SECTIONS) {
-    if (section.carry) next[section.key] = previous[section.key];
+  for (const section of LIST_SECTIONS) {
+    if (!section.carry) continue;
+    next[section.key] = previous[section.key]
+      .filter((item) => item.text.trim())
+      .map((item) => ({ ...item, fromWeek: item.fromWeek ?? previousWeek }));
   }
-  next.actionItems = previous.actionItems.filter((item) => !item.done && item.text.trim());
+  next.longRange = previous.longRange;
+  next.actionItems = previous.actionItems
+    .filter((item) => !item.done && item.text.trim())
+    .map((item) => ({ ...item, fromWeek: item.fromWeek ?? previousWeek }));
   return next;
 }
 
