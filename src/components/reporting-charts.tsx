@@ -22,6 +22,7 @@ import {
   type MarginBand,
 } from "@/lib/reporting/labels";
 import { COMBINE_PROJECT_LIMIT, combinedProjectsHref } from "@/lib/reporting/project-selection";
+import { projectDisplayName } from "@/lib/reporting/project-number";
 
 export type ChartSeries = {
   key: string;
@@ -303,9 +304,7 @@ export function MarginSummaryDonut({ projects }: { projects: ProjectReportRow[] 
                   <strong>Projects in this margin band</strong>
                   {segment.projects.map((project) => (
                     <span key={project.id}>
-                      {project.projectNumber
-                        ? `${project.projectNumber} \u00b7 ${project.name}`
-                        : project.name}
+                      {projectDisplayName(project.name, project.projectNumber)}
                     </span>
                   ))}
                 </div>
@@ -596,10 +595,7 @@ function ProjectPerformanceDetails({ projects }: { projects: ProjectReportRow[] 
               <tr key={project.id}>
                 <td>
                   <Link className="project-link" href={`/projects/${project.id}`}>
-                    <strong>
-                      {project.projectNumber ? `${project.projectNumber} \u00b7 ` : ""}
-                      {project.name.replace(`${project.projectNumber} - `, "")}
-                    </strong>
+                    <strong>{projectDisplayName(project.name, project.projectNumber)}</strong>
                   </Link>
                 </td>
                 <td>{project.companyName ?? "\u2014"}</td>

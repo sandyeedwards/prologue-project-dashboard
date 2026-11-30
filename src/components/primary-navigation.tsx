@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 
 const standardItems = [
   { href: "/dashboard", label: "Company Overview", shortLabel: "At a glance" },
+  { href: "/mmm", label: "MMM", shortLabel: "Project review" },
+  { href: "/all-hands", label: "All-Hands", shortLabel: "Monday agenda" },
   { href: "/revenue-trends", label: "Revenue Trends", shortLabel: "History over time" },
   {
     href: "/operational-performance",

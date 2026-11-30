@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  actionBoxSignals,
   adminBenchmark,
   buildMeetingProjects,
   filterMeetingProjects,
   forecastConfidence,
+  groupMeetingProjects,
+  MEETING_GROUP_LABELS,
+  meetingIssueItems,
+  meetingIssuesText,
+  meetingProjectGroup,
   meetingWindow,
+  profitText,
+  signedHoursVariance,
   type MeetingProjectSource,
   type MeetingTask,
 } from "./mmm-report";
@@ -481,5 +489,158 @@ describe("unbudgeted Admin", () => {
       projectCount: 5,
     });
     expect(adminBenchmark(rows.slice(0, 4))).toBeNull();
+  });
+});
+
+describe("MMM grouping and Issues wording", () => {
+  it("keeps estimate and due-date lines out of the Action needed box but still counts them", () => {
+    const [project] = build([
+      task({ id: "used", branchLoggedMinutes: 600, remainingMinutes: 0, dueDate: null }),
+      task({
+        id: "plain",
+        isCanonicalHolder: false,
+        countedEstimatedMinutes: 0,
+        coveredByTaskId: null,
+        dueDate: "2026-11-10",
+      }),
+      task({
+        id: "tagged",
+        tags: ["Estimate Hours"],
+        isCanonicalHolder: false,
+        countedEstimatedMinutes: 0,
+        ownEstimatedMinutes: 0,
+        coveredByTaskId: null,
+        dueDate: "2026-11-10",
+      }),
+    ]);
+    const all = project.signals.map((signal) => signal.label).join(" | ");
+    expect(all).toContain("fully used");
+    expect(all).toContain("no internal hour estimate");
+    expect(all).toContain("no due date");
+    expect(all).toContain("tagged Estimate Hours");
+    const box = actionBoxSignals(project)
+      .map((signal) => signal.label)
+      .join(" | ");
+    expect(box).not.toMatch(/fully used|no internal hour estimate|no due date|Estimate Hours/);
+    // The same rules as before decide the group: these amber lines still mean Review.
+    expect(meetingProjectGroup(project)).toBe("review");
+    // The tasks stay reachable through the task-review filters.
+    expect(project.missingEstimateTasks.map((t) => t.id)).toEqual(["tagged"]);
+    expect(project.exhaustedEstimates).toBe(1);
+  });
+
+  it("keeps the overdue count in the Action needed box", () => {
+    const [project] = build([task({ dueDate: "2026-11-01" })]);
+    expect(actionBoxSignals(project).map((signal) => signal.key)).toContain("overdue");
+    expect(meetingProjectGroup(project)).toBe("action");
+  });
+
+  it("groups worst first: Needs action, Review, On track, with the same red/amber rules", () => {
+    const sources = ["ok", "late", "undated"].map((id) => ({ ...source, id, name: id }));
+    const projects = buildMeetingProjects(
+      sources,
+      sources.map((row) => ({ ...metric, ...row, totalTaskCount: 1 })),
+      [
+        task({ id: "a", projectId: "ok" }),
+        task({ id: "b", projectId: "late", dueDate: "2026-11-01" }),
+        task({ id: "c", projectId: "undated", dueDate: null }),
+      ],
+      [],
+      now,
+    );
+    const groups = groupMeetingProjects(projects, new Map());
+    expect(groups.map((group) => [group.label, group.projects.map((p) => p.id)])).toEqual([
+      ["Needs action", ["late"]],
+      ["Review", ["undated"]],
+      ["On track", ["ok"]],
+    ]);
+    expect(MEETING_GROUP_LABELS).toEqual({
+      action: "Needs action",
+      review: "Review",
+      onTrack: "On track",
+    });
+  });
+
+  it("puts a project with an open reporting issue under Needs action", () => {
+    const [project] = build();
+    expect(meetingProjectGroup(project, 0)).toBe("onTrack");
+    expect(meetingProjectGroup(project, 1)).toBe("action");
+    const groups = groupMeetingProjects([project], new Map([[project.id, 2]]));
+    expect(groups.map((group) => group.key)).toEqual(["action"]);
+  });
+
+  it("uses live reporting issues instead of the count saved with the calculation", () => {
+    const [project] = build([task()], [{ ...metric, dataQualityIssueCount: 3 }]);
+    // Without live issues the saved count still asks for a review.
+    expect(meetingProjectGroup(project, null)).toBe("review");
+    expect(meetingIssueItems(project, null)).toContain("3 reporting data issues");
+    // Once the issues are fixed and re-synced, the project is on track.
+    expect(meetingProjectGroup(project, 0)).toBe("onTrack");
+    expect(meetingIssuesText(meetingIssueItems(project, []))).toBe("None");
+  });
+
+  it("describes issues in plain words", () => {
+    const overdue = Array.from({ length: 8 }, (_, index) =>
+      task({ id: `o${index}`, dueDate: "2026-11-01", countedEstimatedMinutes: 60 }),
+    );
+    const tagged = Array.from({ length: 3 }, (_, index) =>
+      task({
+        id: `e${index}`,
+        tags: ["Estimate Hours"],
+        isCanonicalHolder: false,
+        countedEstimatedMinutes: 0,
+        ownEstimatedMinutes: 0,
+        coveredByTaskId: null,
+      }),
+    );
+    const [project] = build([...overdue, ...tagged]);
+    const items = meetingIssueItems({ ...project, varianceMinutes: 7 * 60 }, [
+      { code: "TASK_LIST_BUDGET_COVERAGE_INCOMPLETE" },
+    ]);
+    expect(meetingIssuesText(items.slice(0, 4))).toBe(
+      "8 overdue · 3 missing estimates · 7 h over estimate · 1 reporting issue: task-list budgets missing",
+    );
+    expect(meetingIssuesText(items, 2)).toBe(
+      `8 overdue · 3 missing estimates · +${items.length - 2} more`,
+    );
+    expect(meetingIssuesText([])).toBe("None");
+  });
+
+  it("names several reporting issues once each", () => {
+    const [project] = build();
+    expect(
+      meetingIssueItems(project, [
+        { code: "PROJECT_BUDGET_MISSING" },
+        { code: "PROJECT_BUDGET_MISSING" },
+        { code: "MISSING_EMPLOYEE_COST_RATE" },
+      ]),
+    ).toEqual(["3 reporting issues: project budget missing, employee cost rate missing"]);
+  });
+
+  it("writes hours and money as signed words, not colours", () => {
+    expect(signedHoursVariance(7 * 60)).toBe("+7 h over");
+    expect(signedHoursVariance(-3 * 60)).toBe("3 h under");
+    expect(signedHoursVariance(0)).toBe("At estimate");
+    expect(signedHoursVariance(null)).toBe("No estimate to compare");
+    expect(profitText("-4200")).toBe("\u2212$4,200 loss");
+    expect(profitText(16000)).toBe("$16,000 profit");
+    expect(profitText(null)).toBe("Missing");
+  });
+
+  it("shows only projects with something to discuss under the Needs discussion focus", () => {
+    const sources = ["ok", "issue"].map((id) => ({ ...source, id, name: id }));
+    const projects = buildMeetingProjects(
+      sources,
+      sources.map((row) => ({ ...metric, ...row, totalTaskCount: 1 })),
+      [task({ id: "a", projectId: "ok" }), task({ id: "b", projectId: "issue" })],
+      [],
+      now,
+    );
+    const counts = new Map([["issue", 1]]);
+    expect(
+      filterMeetingProjects(projects, { focus: "ATTENTION", reportingIssueCounts: counts }).map(
+        (p) => p.id,
+      ),
+    ).toEqual(["issue"]);
   });
 });

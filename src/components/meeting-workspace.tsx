@@ -1,20 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { PortfolioFinancialComposition } from "@/components/portfolio-financial-composition";
+import { useEffect, useMemo, useState } from "react";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
 import { formatHoursUsed, hoursUsedPercent } from "@/lib/reporting/labels";
 import { dateLabel, hours, money, percent, reportingTimestamp } from "@/lib/reporting/format";
 import {
+  actionBoxSignals,
   filterMeetingProjects,
   forecastConfidence,
+  groupMeetingProjects,
+  issueCountFor,
+  meetingIssueItems,
+  meetingIssuesText,
+  meetingProjectGroup,
   meetingTaskComplete,
+  profitText,
+  signedHoursVariance,
+  type MeetingGroupKey,
   type MeetingProject,
   type MeetingStage,
   type MeetingTask,
   type meetingWindow,
 } from "@/lib/reporting/mmm-report";
+import { projectDisplayName } from "@/lib/reporting/project-number";
+import {
+  projectIssuesHref,
+  type MeetingCompanyIssue,
+  type MeetingReportingIssue,
+} from "@/lib/reporting/reporting-issues";
 import styles from "@/app/mmm/mmm.module.css";
 
 function amount(value: string | number | null | undefined): number | null {
@@ -23,61 +37,97 @@ function amount(value: string | number | null | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function projectTone(project: MeetingProject): "red" | "amber" | "green" {
-  return project.signals.some((signal) => signal.tone === "red")
-    ? "red"
-    : project.signals.length
-      ? "amber"
-      : "green";
-}
+type ForecastFigures = {
+  revenue: number | null;
+  cost: number | null;
+  actualCost: number | null;
+  remainingCost: number | null;
+  profit: number | null;
+  margin: number | null;
+  provisional: boolean;
+  detail?: string;
+};
 
-function forecastRow(project: MeetingProject) {
+function projectForecast(project: MeetingProject): ForecastFigures | null {
   const metrics = project.metrics;
   const revenue = amount(metrics?.clientFee);
   if (!metrics || revenue === null) return null;
   const actual = amount(metrics.actualTotalCost);
   const cost = amount(metrics.forecastCost);
   return {
-    label: project.name,
     revenue,
     cost,
     actualCost: actual,
     remainingCost: cost === null || actual === null ? null : Math.max(cost - actual, 0),
     profit: amount(metrics.forecastProfit),
     margin: amount(metrics.forecastMarginPercent),
-    projectCount: 1,
     provisional: metrics.isProvisional,
   };
 }
 
+/** The four forecast numbers as plain text, with one neutral bar: cost so far of projected cost. */
+function ForecastSummary({ figures }: { figures: ForecastFigures }) {
+  const share =
+    figures.actualCost !== null && figures.cost !== null && figures.cost > 0
+      ? Math.max(0, Math.min(figures.actualCost / figures.cost, 1))
+      : null;
+  return (
+    <div className={styles.forecast}>
+      <dl className={styles.forecastFigures}>
+        <div>
+          <dt>Current costs</dt>
+          <dd>{money(figures.actualCost)}</dd>
+        </div>
+        <div>
+          <dt>Estimated remaining costs</dt>
+          <dd>{money(figures.remainingCost)}</dd>
+        </div>
+        <div>
+          <dt>Projected profit</dt>
+          <dd>{profitText(figures.profit)}</dd>
+        </div>
+        <div>
+          <dt>Forecast margin</dt>
+          <dd>{percent(figures.margin)}</dd>
+        </div>
+      </dl>
+      {share !== null ? (
+        <div
+          className={styles.costBar}
+          role="img"
+          aria-label={`Cost so far ${money(figures.actualCost)} of ${money(figures.cost)} projected total cost`}
+        >
+          <span style={{ width: `${share * 100}%` }} />
+        </div>
+      ) : null}
+      <p className={styles.forecastNote}>
+        Cost so far {money(figures.actualCost)} of {money(figures.cost)} projected total cost ·
+        Client fee {money(figures.revenue)}
+        {figures.provisional ? " · Provisional: missing inputs may increase costs" : ""}
+        {figures.detail ? ` · ${figures.detail}` : ""}
+      </p>
+    </div>
+  );
+}
+
 /** One-line, plain-language status for a work group. Missing values are said, never shown as 0. */
-function workGroupStatus(stage: MeetingStage): {
-  text: string;
-  tone: "red" | "amber" | "blue" | "green";
-} {
+function workGroupStatus(stage: MeetingStage): string {
   const allDone = stage.tasks.length > 0 && stage.completed === stage.tasks.length;
   // Unbudgeted Admin is tracked as its share of the project, not against an estimate.
   if (stage.unbudgeted)
-    return {
-      text:
-        stage.sharePercent === null
-          ? "No budget · tracked as a share of hours"
-          : `No budget · ${Math.round(stage.sharePercent)}% of project hours`,
-      tone: "blue",
-    };
+    return stage.sharePercent === null
+      ? "No budget · tracked as a share of hours"
+      : `No budget · ${Math.round(stage.sharePercent)}% of project hours`;
   if (stage.estimatedMinutes === null || stage.estimatedMinutes === 0)
-    return { text: `No estimate · ${hours(stage.loggedMinutes)} logged`, tone: "amber" };
+    return `No estimate · ${hours(stage.loggedMinutes)} logged`;
   const over = stage.loggedMinutes - stage.estimatedMinutes;
-  if (over > 0) return { text: `${hours(over)} over estimate`, tone: "red" };
-  if (allDone) return { text: `Done · ${hours(-over)} under estimate`, tone: "green" };
-  if (stage.remainingMinutes === null) return { text: "Remaining hours unknown", tone: "amber" };
+  if (over > 0) return `${hours(over)} over estimate`;
+  if (allDone) return `Done · ${hours(-over)} under estimate`;
+  if (stage.remainingMinutes === null) return "Remaining hours unknown";
   const openTasks = stage.tasks.length - stage.completed;
   if (stage.remainingMinutes === 0 && openTasks > 0)
-    return {
-      text: `Estimate used up · ${openTasks} task${openTasks === 1 ? "" : "s"} open`,
-      tone: "amber",
-    };
-  return { text: `${hours(stage.remainingMinutes)} remaining`, tone: "blue" };
+    return `Estimate used up · ${openTasks} task${openTasks === 1 ? "" : "s"} open`;
+  return `${hours(stage.remainingMinutes)} remaining`;
 }
 
 // Hours for each work group on one shared scale: logged time (blue, red past the estimate),
@@ -129,8 +179,8 @@ function WorkGroupChart({ stages }: { stages: MeetingStage[] }) {
               role="img"
               aria-label={
                 stage.unbudgeted
-                  ? `${stage.label}: ${hours(stage.loggedMinutes)} logged. ${status.text}.`
-                  : `${stage.label}: ${hours(stage.loggedMinutes)} logged of ${hours(estimate)} estimated, ${hours(stage.remainingMinutes)} remaining. ${status.text}.`
+                  ? `${stage.label}: ${hours(stage.loggedMinutes)} logged. ${status}.`
+                  : `${stage.label}: ${hours(stage.loggedMinutes)} logged of ${hours(estimate)} estimated, ${hours(stage.remainingMinutes)} remaining. ${status}.`
               }
             >
               <span className={styles.groupLogged} style={{ width: pct(withinEstimate) }} />
@@ -150,28 +200,18 @@ function WorkGroupChart({ stages }: { stages: MeetingStage[] }) {
                 <span className={styles.groupMarker} style={{ left: pct(estimate) }} />
               ) : null}
             </div>
-            <div className={styles.groupStatus} data-status={status.tone}>
+            <div className={styles.groupStatus}>
               <strong>
                 {hours(stage.loggedMinutes)}{" "}
                 <small>{stage.unbudgeted ? "logged" : <>of {hours(estimate)}</>}</small>
               </strong>
-              <span>{status.text}</span>
+              <span>{status}</span>
             </div>
           </div>
         );
       })}
     </div>
   );
-}
-
-function variance(minutes: number | null) {
-  return minutes === null
-    ? "No estimate to compare"
-    : minutes > 0
-      ? `${hours(minutes)} over estimate`
-      : minutes < 0
-        ? `${hours(-minutes)} under estimate`
-        : "At estimate";
 }
 
 export type TaskFilter = "open" | "overdue" | "week" | "estimate" | "used" | "all";
@@ -207,33 +247,70 @@ function taskMatchesFilter(
   return estimateUsedUp(task);
 }
 
+const TASK_FILTERS: Array<{ key: TaskFilter; label: string }> = [
+  { key: "open", label: "Open" },
+  { key: "overdue", label: "Overdue" },
+  { key: "week", label: "Due this week" },
+  { key: "estimate", label: "Needs estimate" },
+  { key: "used", label: "Estimate used up" },
+  { key: "all", label: "All tasks" },
+];
+
+/** The one row of task filters, each with its count. Choosing one opens the task review. */
+function TaskFilterButtons({
+  project,
+  period,
+  filter,
+  open,
+  onFilter,
+}: {
+  project: MeetingProject;
+  period: MeetingPeriod;
+  filter: TaskFilter;
+  open: boolean;
+  onFilter: (filter: TaskFilter) => void;
+}) {
+  const needsEstimate = new Set(project.missingEstimateTasks.map((task) => task.id));
+  return (
+    <div className={styles.taskChips} role="group" aria-label="Show tasks">
+      {TASK_FILTERS.map((chip) => {
+        const count = project.tasks.filter((task) =>
+          taskMatchesFilter(task, chip.key, needsEstimate, period),
+        ).length;
+        return (
+          <button
+            key={chip.key}
+            type="button"
+            className={styles.taskChip}
+            aria-pressed={open && filter === chip.key}
+            onClick={() => onFilter(chip.key)}
+          >
+            {chip.label}{" "}
+            <span className={chip.key === "overdue" && count > 0 ? styles.overdue : undefined}>
+              {count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function TaskDetail({
   project,
   teamworkBase,
   period,
   filter,
-  onFilter,
 }: {
   project: MeetingProject;
   teamworkBase: string | null;
   period: MeetingPeriod;
   filter: TaskFilter;
-  onFilter: (filter: TaskFilter) => void;
 }) {
   const today = period.today;
   const [taskQuery, setTaskQuery] = useState("");
   const query = taskQuery.trim().toLowerCase();
   const needsEstimate = new Set(project.missingEstimateTasks.map((task) => task.id));
-  const chips: Array<{ key: TaskFilter; label: string }> = [
-    { key: "open", label: "Open" },
-    { key: "overdue", label: "Overdue" },
-    { key: "week", label: "Due this week" },
-    { key: "estimate", label: "Needs estimate" },
-    { key: "used", label: "Estimate used up" },
-    { key: "all", label: "All tasks" },
-  ];
-  const countFor = (key: TaskFilter) =>
-    project.tasks.filter((task) => taskMatchesFilter(task, key, needsEstimate, period)).length;
   const visible = project.tasks.filter(
     (task) =>
       taskMatchesFilter(task, filter, needsEstimate, period) &&
@@ -270,30 +347,6 @@ function TaskDetail({
   visible.forEach(visit);
   return (
     <>
-      <div className={styles.taskChips} role="group" aria-label="Show tasks">
-        {chips.map((chip) => {
-          const count = countFor(chip.key);
-          return (
-            <button
-              key={chip.key}
-              type="button"
-              className={styles.taskChip}
-              aria-pressed={filter === chip.key}
-              data-tone={
-                count &&
-                (chip.key === "overdue"
-                  ? "red"
-                  : chip.key === "estimate" || chip.key === "used"
-                    ? "amber"
-                    : undefined)
-              }
-              onClick={() => onFilter(chip.key)}
-            >
-              {chip.label} <span>{count}</span>
-            </button>
-          );
-        })}
-      </div>
       <div className={styles.taskControls}>
         <label>
           Find a task or assignee
@@ -328,16 +381,7 @@ function TaskDetail({
               const overdue = !complete && !!task.dueDate && task.dueDate < today;
               const holder = task.isCanonicalHolder && !task.isOutsourced;
               return (
-                <tr
-                  key={task.id}
-                  data-tone={
-                    overdue
-                      ? "red"
-                      : holder && !complete && (task.remainingMinutes ?? 0) === 0
-                        ? "amber"
-                        : undefined
-                  }
-                >
+                <tr key={task.id}>
                   <td>
                     <div style={{ paddingLeft: `${depth(task) * 0.85}rem` }}>
                       {teamworkBase ? (
@@ -358,18 +402,12 @@ function TaskDetail({
                     </div>
                   </td>
                   <td>
-                    <span
-                      className={
-                        complete ? styles.positive : overdue ? styles.negative : styles.muted
-                      }
-                    >
-                      {complete ? "Complete" : overdue ? "Open · overdue" : "Open"}
-                    </span>
+                    {complete ? "Complete" : overdue ? <strong>Open · overdue</strong> : "Open"}
                     <small>{dateLabel(task.dueDate)}</small>
                   </td>
                   <td>
                     {needsEstimate.has(task.id) ? (
-                      <strong className={styles.warning}>Needs estimate</strong>
+                      <strong>Needs estimate</strong>
                     ) : !task.metricsAvailable ? (
                       <>
                         {hours(task.ownEstimatedMinutes ?? 0)}
@@ -398,9 +436,7 @@ function TaskDetail({
                         ? hours(task.isBranchComplete ? 0 : task.remainingMinutes)
                         : "—"}
                     {holder && !task.isBranchComplete && (task.remainingMinutes ?? 0) === 0 ? (
-                      <small className={styles.warning}>
-                        Estimate used; review remaining effort
-                      </small>
+                      <small>Estimate used; review remaining effort</small>
                     ) : null}
                   </td>
                 </tr>
@@ -414,132 +450,166 @@ function TaskDetail({
   );
 }
 
-function ProjectBreakdown({
+/** A right-pointing arrow that turns down when its section is open. */
+function Arrow({ open }: { open: boolean }) {
+  return (
+    <span className={styles.arrow} data-open={open} aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="14" height="14">
+        <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+    </span>
+  );
+}
+
+const GROUP_BOX_TITLES: Record<MeetingGroupKey, string> = {
+  action: "Action needed",
+  review: "Review",
+  onTrack: "No current flags",
+};
+
+function ReportingIssuesSection({
   project,
-  teamworkBase,
-  period,
-  onClose,
+  issues,
+  isAdmin,
 }: {
   project: MeetingProject;
+  issues: MeetingReportingIssue[];
+  isAdmin: boolean;
+}) {
+  return (
+    <section className={styles.panel} aria-label="Reporting issues">
+      <div className={styles.panelHeading}>
+        <h4>Reporting issues ({issues.length})</h4>
+        {isAdmin ? (
+          <Link className={styles.inlineLink} href={projectIssuesHref(project.id)}>
+            View in Reporting Issues
+          </Link>
+        ) : null}
+      </div>
+      <ul className={styles.issueList}>
+        {issues.map((issue) => (
+          <li key={issue.id}>
+            <div className={styles.issueTitle}>
+              <strong>{issue.title}</strong>
+              {issue.context ? <span>{issue.context}</span> : null}
+            </div>
+            <dl className={styles.issueDetails}>
+              <div>
+                <dt>Issue</dt>
+                <dd>{issue.message}</dd>
+              </div>
+              <div>
+                <dt>Action</dt>
+                <dd>{issue.action}</dd>
+              </div>
+              <div>
+                <dt>Location</dt>
+                <dd>{issue.location}</dd>
+              </div>
+            </dl>
+            {issue.teamworkUrl ? (
+              <a
+                className="button button--secondary button--small"
+                href={issue.teamworkUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Fix in Teamwork
+              </a>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ProjectBody({
+  project,
+  group,
+  issues,
+  isAdmin,
+  teamworkBase,
+  period,
+  reviewOpen,
+  reviewFilter,
+  onToggleReview,
+  onFilter,
+}: {
+  project: MeetingProject;
+  group: MeetingGroupKey;
+  issues: MeetingReportingIssue[] | null;
+  isAdmin: boolean;
   teamworkBase: string | null;
   period: MeetingPeriod;
-  onClose: () => void;
+  reviewOpen: boolean;
+  reviewFilter: TaskFilter;
+  onToggleReview: () => void;
+  onFilter: (filter: TaskFilter) => void;
 }) {
-  const [review, setReview] = useState<{ open: boolean; filter: TaskFilter }>({
-    open: false,
-    filter: "open",
-  });
-  // Open the task review at a given filter, e.g. from "Needs estimate" or "Overdue".
-  const showTasks = (filter: TaskFilter) => setReview({ open: true, filter });
-  const tone = projectTone(project);
-  const outlook = forecastRow(project);
+  const outlook = projectForecast(project);
   const openTasks = project.tasks.length - project.completedTasks;
+  const boxSignals = actionBoxSignals(project, issues === null ? null : issues.length);
   return (
-    <div className={styles.projectBody}>
-      <header className={styles.breakdownHeader} data-tone={tone}>
-        <div>
-          <p className="eyebrow">Project breakdown</p>
-          <h3>{project.name}</h3>
-          <p>
-            {project.jobType ?? "Other"} · {project.companyName ?? "No client"} ·{" "}
-            {project.owner ?? "No owner"} · {dateLabel(project.startDate)} –{" "}
-            {dateLabel(project.endDate)}
-          </p>
-        </div>
-        <div className={styles.links}>
-          <Link className="button button--secondary button--small" href={`/projects/${project.id}`}>
-            Full project report
-          </Link>
-          {teamworkBase ? (
-            <a
-              className="button button--secondary button--small"
-              href={`${teamworkBase}/app/projects/${project.teamworkId}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Open in Teamwork
-            </a>
-          ) : null}
-        </div>
-      </header>
-
-      <div className={styles.breakdownGrid}>
-        <section className={styles.signals} data-tone={tone} aria-label="Discussion points">
-          <h4>
-            {tone === "red"
-              ? "Action needed"
-              : tone === "amber"
-                ? "Review before relying on the forecast"
-                : "No current flags"}
-          </h4>
-          {project.signals.length ? (
-            <ul>
-              {project.signals.map((signal) => (
-                <li data-tone={signal.tone} key={signal.label}>
-                  {signal.label}
+    <div className={styles.projectBody} id={`meeting-${project.id}`}>
+      <div className={styles.bodyGrid}>
+        <section className={styles.panel} aria-label="Discussion points">
+          <h4>{GROUP_BOX_TITLES[group]}</h4>
+          {boxSignals.length ? (
+            <ul className={styles.signalList}>
+              {boxSignals.map((signal) => (
+                <li key={signal.label}>
+                  {signal.key === "overdue" ? (
+                    <>
+                      <span className={styles.overdue}>{project.overdueTasks}</span> overdue task
+                      {project.overdueTasks === 1 ? "" : "s"}
+                    </>
+                  ) : (
+                    signal.label
+                  )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p>No current delivery or reporting flags.</p>
+            <p className={styles.muted}>
+              {group === "onTrack"
+                ? "No current delivery or reporting flags."
+                : issues?.length
+                  ? "See the reporting issues below."
+                  : "Estimate and due-date gaps are listed in the task review filters."}
+            </p>
           )}
-          {project.missingEstimateTasks.length ? (
-            <div className={styles.needsEstimate}>
-              <strong>Tagged &ldquo;Estimate Hours&rdquo; but no estimate entered:</strong>
-              <ul>
-                {project.missingEstimateTasks.slice(0, 6).map((task) => (
-                  <li key={task.id}>
-                    {teamworkBase ? (
-                      <a
-                        href={`${teamworkBase}/app/tasks/${task.teamworkId}`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {task.name}
-                      </a>
-                    ) : (
-                      task.name
-                    )}{" "}
-                    <small>{task.taskListName}</small>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                className={styles.inlineAction}
-                onClick={() => showTasks("estimate")}
-              >
-                {project.missingEstimateTasks.length > 6
-                  ? `Show all ${project.missingEstimateTasks.length} in task review`
-                  : "Show in task review"}
-              </button>
-            </div>
-          ) : null}
           <p className={styles.activity}>
             <strong>Last week:</strong> {hours(project.lastWeekMinutes)} logged ·{" "}
             {project.completedLastWeek} tasks completed
             <br />
             <strong>This week:</strong> {project.dueThisWeek} open tasks due ·{" "}
-            {project.overdueTasks} overdue
+            <span className={project.overdueTasks ? styles.overdue : undefined}>
+              {project.overdueTasks}
+            </span>{" "}
+            overdue
           </p>
         </section>
-        <section className={styles.outlook} aria-label="Financial outlook">
+        <section className={styles.panel} aria-label="Financial outlook">
           <h4>Profit forecast</h4>
           {outlook ? (
-            <PortfolioFinancialComposition rows={[outlook]} variant="total" showHeroMetrics />
+            <ForecastSummary figures={outlook} />
           ) : (
-            <p className="chart-empty">
+            <p className={styles.muted}>
               {project.metrics
                 ? "No client fee is recorded, so profit cannot be forecast."
                 : "This project has not been calculated yet."}
             </p>
           )}
-          {/* With a forecast bar shown, the bar carries the provisional note itself. */}
           {project.metrics?.isProvisional && !outlook ? (
-            <p className={styles.warning}>Provisional: missing inputs may increase costs.</p>
+            <p className={styles.muted}>Provisional: missing inputs may increase costs.</p>
           ) : null}
         </section>
       </div>
+
+      {issues?.length ? (
+        <ReportingIssuesSection project={project} issues={issues} isAdmin={isAdmin} />
+      ) : null}
 
       <div className={styles.stats}>
         <div>
@@ -559,22 +629,14 @@ function ProjectBreakdown({
           <strong>{hours(project.metrics?.loggedMinutes)}</strong>
           <small>of {hours(project.metrics?.canonicalEstimatedMinutes)} estimated</small>
         </div>
-        <div data-tone="blue">
+        <div>
           <span>Estimated remaining</span>
           <strong>
             {project.remainingMinutes === null ? "No tasks yet" : hours(project.remainingMinutes)}
           </strong>
           <small>Unused estimates on open internal work</small>
         </div>
-        <div
-          data-tone={
-            project.forecastMinutes === null
-              ? "amber"
-              : (project.varianceMinutes ?? 0) > 0
-                ? "red"
-                : "blue"
-          }
-        >
+        <div>
           <span>Projected final hours</span>
           {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
             <>
@@ -583,7 +645,7 @@ function ProjectBreakdown({
                 <button
                   type="button"
                   className={styles.inlineAction}
-                  onClick={() => showTasks("estimate")}
+                  onClick={() => onFilter("estimate")}
                 >
                   {project.missingEstimateTasks.length} Estimate Hours task
                   {project.missingEstimateTasks.length === 1 ? "" : "s"} without hours
@@ -593,7 +655,7 @@ function ProjectBreakdown({
           ) : (
             <>
               <strong>{hours(project.forecastMinutes)}</strong>
-              <small>{variance(project.varianceMinutes)}</small>
+              <small>{signedHoursVariance(project.varianceMinutes)}</small>
             </>
           )}
         </div>
@@ -605,93 +667,107 @@ function ProjectBreakdown({
         </p>
       ) : null}
 
-      <h4>Work-group progress</h4>
-      <WorkGroupChart stages={project.stages} />
+      <section aria-label="Work-group progress">
+        <h4>Work-group progress</h4>
+        <WorkGroupChart stages={project.stages} />
+      </section>
 
-      <section className={styles.taskReview} data-open={review.open} aria-label="Task review">
+      <section className={styles.taskReview} data-open={reviewOpen} aria-label="Task review">
         <div className={styles.taskReviewHeader}>
           <button
             type="button"
-            className={styles.taskReviewToggle}
-            aria-expanded={review.open}
+            className={styles.toggle}
+            aria-expanded={reviewOpen}
             aria-controls={`task-review-${project.id}`}
-            onClick={() => setReview((current) => ({ ...current, open: !current.open }))}
+            onClick={onToggleReview}
           >
-            <span aria-hidden="true">{review.open ? "▾" : "▸"}</span>
-            {review.open ? "Hide task review" : "Show task review"}
+            <Arrow open={reviewOpen} />
+            {reviewOpen ? "Hide task review" : "Show task review"}
           </button>
-          <div className={styles.reviewShortcuts}>
-            {[
-              { key: "open" as const, label: `${openTasks} open`, show: true },
-              {
-                key: "overdue" as const,
-                label: `${project.overdueTasks} overdue`,
-                show: project.overdueTasks > 0,
-                tone: "red",
-              },
-              {
-                key: "week" as const,
-                label: `${project.dueThisWeek} due this week`,
-                show: project.dueThisWeek > 0,
-              },
-              {
-                key: "estimate" as const,
-                label: `${project.missingEstimateTasks.length} need an estimate`,
-                show: project.missingEstimateTasks.length > 0,
-                tone: "amber",
-              },
-              {
-                key: "used" as const,
-                label: `${project.exhaustedEstimates} estimate${project.exhaustedEstimates === 1 ? "" : "s"} used up`,
-                show: project.exhaustedEstimates > 0,
-                tone: "amber",
-              },
-            ]
-              .filter((item) => item.show)
-              .map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  className={styles.taskChip}
-                  data-tone={item.tone}
-                  onClick={() => showTasks(item.key)}
-                >
-                  {item.label}
-                </button>
-              ))}
-          </div>
+          <TaskFilterButtons
+            project={project}
+            period={period}
+            filter={reviewFilter}
+            open={reviewOpen}
+            onFilter={onFilter}
+          />
         </div>
+        {/* Kept in the page while hidden so printing shows every open project's tasks. */}
         <div id={`task-review-${project.id}`} className={styles.taskReviewBody}>
           <TaskDetail
             project={project}
             teamworkBase={teamworkBase}
             period={period}
-            filter={review.filter}
-            onFilter={(filter) => setReview({ open: true, filter })}
+            filter={reviewFilter}
           />
         </div>
       </section>
-      <div className={styles.breakdownFooter}>
-        <p className={styles.freshness}>
-          Last source sync: {reportingTimestamp(project.lastSyncedAt)} · Forecast calculated:{" "}
-          {reportingTimestamp(project.metrics?.calculatedAt)}
-        </p>
-        <button type="button" className="button button--secondary button--small" onClick={onClose}>
-          Close {project.projectNumber ?? "project"} ▴
-        </button>
-      </div>
+      <p className={styles.freshness}>
+        Last source sync: {reportingTimestamp(project.lastSyncedAt)} · Forecast calculated:{" "}
+        {reportingTimestamp(project.metrics?.calculatedAt)}
+      </p>
     </div>
   );
 }
+
+/** Distinct issue titles, at most two, so the company-wide note stays on one line. */
+function companyIssueSummary(issues: readonly MeetingCompanyIssue[]): string {
+  const titles = [...new Set(issues.map((issue) => issue.title))];
+  const shown = titles.slice(0, 2).join("; ");
+  return titles.length > 2 ? `${shown}; +${titles.length - 2} more` : shown;
+}
+
+type OpenState = { projects: string[]; taskReviews: string[] };
+
+function readOpenState(key: string): OpenState | null {
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    const list = (value: unknown) =>
+      Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
+    if (!parsed || typeof parsed !== "object") return null;
+    const record = parsed as Record<string, unknown>;
+    return { projects: list(record.projects), taskReviews: list(record.taskReviews) };
+  } catch {
+    return null;
+  }
+}
+
+function writeOpenState(key: string, state: OpenState) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(state));
+  } catch {
+    /* Storage can be unavailable (private windows, blocked site data); state stays in memory. */
+  }
+}
+
+const toggled = (set: Set<string>, id: string) => {
+  const next = new Set(set);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+};
 
 export function MeetingWorkspace({
   projects,
   window: period,
   teamworkBase,
+  reportingIssues = null,
+  companyIssues = null,
+  isAdmin = false,
+  userId = null,
 }: {
   projects: MeetingProject[];
   window: ReturnType<typeof meetingWindow>;
   teamworkBase: string | null;
+  /** Open reporting issues per project id (Reporting Issues "Needs Attention"); null if unavailable. */
+  reportingIssues?: Record<string, MeetingReportingIssue[]> | null;
+  /** Reporting issues not tied to one project; null if unavailable. */
+  companyIssues?: MeetingCompanyIssue[] | null;
+  /** Reporting Issues is admin-only, so links to it are shown to admins only. */
+  isAdmin?: boolean;
+  userId?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("ALL");
@@ -699,36 +775,98 @@ export function MeetingWorkspace({
   const [focus, setFocus] = useState("ALL");
   const [sort, setSort] = useState("PRIORITY");
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [openReviews, setOpenReviews] = useState<Set<string>>(new Set());
+  const [reviewFilters, setReviewFilters] = useState<Record<string, TaskFilter>>({});
+  const [hydrated, setHydrated] = useState(false);
   const [focusId, setFocusId] = useState<string | null>(null);
-  // Bring a newly opened project into the middle of the screen. A breakdown taller than the
-  // window is aligned to its project row instead, so the row and summary stay visible.
+  const storageKey = `mmm-open:v1:${userId ?? "anonymous"}`;
+
+  // Open projects and task reviews are remembered across reloads, per user.
+  // Read after the first paint so the server and client render the same closed list first.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const saved = readOpenState(storageKey);
+      if (saved) {
+        setExpanded(new Set(saved.projects));
+        setOpenReviews(new Set(saved.taskReviews));
+      }
+      setHydrated(true);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!hydrated) return;
+    writeOpenState(storageKey, { projects: [...expanded], taskReviews: [...openReviews] });
+  }, [hydrated, storageKey, expanded, openReviews]);
+
+  // An open project's header sticks below the app header while its contents scroll.
+  useEffect(() => {
+    const update = () => {
+      const header = document.querySelector<HTMLElement>(".app-header");
+      const position = header ? getComputedStyle(header).position : "";
+      const offset =
+        header && (position === "sticky" || position === "fixed") ? header.offsetHeight : 0;
+      document.documentElement.style.setProperty("--mmm-sticky-top", `${offset}px`);
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  // Bring a newly opened project into view, its header at the top when the contents are long.
   useEffect(() => {
     if (!focusId) return;
     const frame = requestAnimationFrame(() => {
       const row = document.getElementById(`meeting-row-${focusId}`);
-      const panel = document.getElementById(`meeting-${focusId}`);
       if (!row) return;
-      const top = row.getBoundingClientRect().top + window.scrollY;
-      const height = row.offsetHeight + (panel?.offsetHeight ?? 0);
-      const target =
-        height < window.innerHeight * 0.9 ? top - (window.innerHeight - height) / 2 : top - 16;
-      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: Math.max(target, 0), behavior: reduce ? "auto" : "smooth" });
+      const rect = row.getBoundingClientRect();
+      const stickyTop =
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--mmm-sticky-top"),
+        ) || 0;
+      if (rect.top < stickyTop || rect.top > window.innerHeight * 0.5) {
+        const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({
+          top: Math.max(rect.top + window.scrollY - stickyTop - 12, 0),
+          behavior: reduce ? "auto" : "smooth",
+        });
+      }
       setFocusId(null);
     });
     return () => cancelAnimationFrame(frame);
   }, [focusId, expanded]);
-  const visible = useMemo(
-    () => filterMeetingProjects(projects, { query, owner, client, focus, sort }),
-    [projects, query, owner, client, focus, sort],
+
+  const issueCounts = useMemo(
+    () =>
+      reportingIssues
+        ? new Map(projects.map((p) => [p.id, reportingIssues[p.id]?.length ?? 0]))
+        : null,
+    [projects, reportingIssues],
   );
+  const issuesFor = (id: string): MeetingReportingIssue[] | null =>
+    reportingIssues ? (reportingIssues[id] ?? []) : null;
+  const groupOf = (project: MeetingProject) =>
+    meetingProjectGroup(project, issueCountFor(project.id, issueCounts));
+  const visible = useMemo(
+    () =>
+      filterMeetingProjects(projects, {
+        query,
+        owner,
+        client,
+        focus,
+        sort,
+        reportingIssueCounts: issueCounts,
+      }),
+    [projects, query, owner, client, focus, sort, issueCounts],
+  );
+  const groups = groupMeetingProjects(visible, issueCounts);
   const owners = [...new Set(projects.map((p) => p.owner ?? "Unassigned"))].sort();
   const clients = [...new Set(projects.map((p) => p.companyName ?? "No client"))].sort();
   const openTasks = visible.reduce((sum, p) => sum + p.tasks.length - p.completedTasks, 0);
   const overdue = visible.reduce((sum, p) => sum + p.overdueTasks, 0);
   const knownHours = visible.filter((p) => p.forecastMinutes !== null);
-  const needsDiscussion = visible.filter((p) => p.signals.length);
-  const actionNeeded = visible.filter((p) => projectTone(p) === "red");
+  const needsDiscussion = visible.filter((p) => groupOf(p) !== "onTrack");
+  const actionNeeded = visible.filter((p) => groupOf(p) === "action");
   const dueThisWeek = visible.reduce((sum, p) => sum + p.dueThisWeek, 0);
   const loggedMinutes = visible.reduce((sum, p) => sum + (p.metrics?.loggedMinutes ?? 0), 0);
   const estimatedMinutes = visible.reduce(
@@ -740,22 +878,20 @@ export function MeetingWorkspace({
   // Same rule as Company Overview: only projects with a fee, current costs and forecast cost are
   // combined, so revenue − forecast cost equals the stated profit; the rest are counted.
   const combined = combineProjectForecasts(visible.flatMap((p) => (p.metrics ? [p.metrics] : [])));
-  const meetingForecast = combined
+  const meetingForecast: ForecastFigures | null = combined
     ? {
-        label: "Active projects shown",
-        detail: `${combined.includedCount} of ${visible.length} projects${
-          visible.length - combined.includedCount
-            ? ` · ${visible.length - combined.includedCount} excluded: not calculated, or fee or costs missing`
-            : ""
-        }`,
         revenue: combined.revenue,
         cost: combined.forecastCost,
         actualCost: combined.actualCost,
         remainingCost: combined.remainingCost,
         profit: combined.profit,
         margin: combined.margin,
-        projectCount: combined.includedCount,
         provisional: combined.provisionalCount > 0,
+        detail: `${combined.includedCount} of ${visible.length} projects${
+          visible.length - combined.includedCount
+            ? `; ${visible.length - combined.includedCount} excluded: not calculated, or fee or costs missing`
+            : ""
+        }`,
       }
     : null;
   const meetingPulse = !visible.length
@@ -769,30 +905,14 @@ export function MeetingWorkspace({
     .map((p) => p.metrics?.calculatedAt)
     .filter((value): value is Date => !!value)
     .sort((a, b) => a.getTime() - b.getTime())[0];
-  const review = (id: string) => {
+  const toggleProject = (id: string) => {
     const opening = !expanded.has(id);
-    setExpanded((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    setExpanded((previous) => toggled(previous, id));
     if (opening) setFocusId(id);
   };
-  // Closing from the bottom of a long breakdown returns you to that project's row.
-  const closeProject = (id: string) => {
-    setExpanded((previous) => {
-      const next = new Set(previous);
-      next.delete(id);
-      return next;
-    });
-    requestAnimationFrame(() => {
-      const row = document.getElementById(`meeting-row-${id}`);
-      if (!row) return;
-      const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      row.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
-      row.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
-    });
+  const showTasks = (id: string, filter: TaskFilter) => {
+    setReviewFilters((previous) => ({ ...previous, [id]: filter }));
+    setOpenReviews((previous) => new Set(previous).add(id));
   };
   const reset = () => {
     setQuery("");
@@ -823,9 +943,6 @@ export function MeetingWorkspace({
           <Link className="button button--secondary" href="/dashboard">
             Company Overview
           </Link>
-          <Link className="button button--secondary" href="/all-hands">
-            All-Hands agenda
-          </Link>
           <button
             className="button button--secondary"
             onClick={() => {
@@ -838,10 +955,27 @@ export function MeetingWorkspace({
         </div>
       </section>
       <p className={styles.freshness}>
-        Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Project cards show
-        their individual sync and calculation times. Last week means{" "}
-        {dateLabel(period.lastWeekStart)}–{dateLabel(period.lastWeekEnd)}.
+        Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Each project shows its
+        own sync and calculation times. Last week means {dateLabel(period.lastWeekStart)}–
+        {dateLabel(period.lastWeekEnd)}.
       </p>
+      {companyIssues === null || reportingIssues === null ? (
+        <p className={styles.companyIssues}>
+          Reporting issues could not be loaded, so they are not shown or counted here.
+        </p>
+      ) : null}
+      {companyIssues?.length ? (
+        <p className={styles.companyIssues}>
+          {companyIssues.length} company-wide reporting issue
+          {companyIssues.length === 1 ? "" : "s"}: {companyIssueSummary(companyIssues)}
+          {isAdmin ? (
+            <>
+              {" "}
+              – <Link href="/teamwork-issues?view=HOSTING">view</Link>
+            </>
+          ) : null}
+        </p>
+      ) : null}
       <section className="company-pulse company-pulse--executive" aria-label="Meeting summary">
         <div className="company-pulse__summary">
           <p className="eyebrow">This week</p>
@@ -902,21 +1036,21 @@ export function MeetingWorkspace({
           </small>
         </div>
       </section>
-      <section className="report-section company-forecast-strip company-forecast-strip--full">
-        <div className="company-forecast-strip__heading">
+      <section className="report-section">
+        <div className="section-heading">
           <div>
             <p className="eyebrow">Financial outlook</p>
             <h2>Profit Forecast</h2>
-            <p>
+            <p className="section-description">
               Combined forecast for the active projects shown, from the shared project calculation.
+              Reflects the filters below.
             </p>
           </div>
-          <span>Reflects the filters below.</span>
         </div>
         {meetingForecast ? (
-          <PortfolioFinancialComposition rows={[meetingForecast]} variant="total" showHeroMetrics />
+          <ForecastSummary figures={meetingForecast} />
         ) : (
-          <div className="chart-empty">No calculated client fees for the projects shown.</div>
+          <p className={styles.muted}>No calculated client fees for the projects shown.</p>
         )}
       </section>
       <section className={styles.filters} aria-label="Meeting report filters">
@@ -973,246 +1107,203 @@ export function MeetingWorkspace({
             <p className="eyebrow">Meeting agenda</p>
             <h2>Active projects at a glance</h2>
             <p className="section-description">
-              Select a project to review its work groups, tasks, and forecast. Task completion is a
+              Open a project to review its work groups, tasks, and forecast. Task completion is a
               count, not a measure of effort.
             </p>
           </div>
-          <div className={styles.agendaActions}>
-            <span className="section-meta" aria-live="polite">
-              {visible.length} projects shown
-            </span>
-            <button
-              className="button button--secondary button--small"
-              onClick={() => setExpanded(new Set(visible.map((p) => p.id)))}
-            >
-              Expand all shown
-            </button>
-            <button
-              className="button button--secondary button--small"
-              onClick={() => setExpanded(new Set())}
-            >
-              Collapse all
-            </button>
+          <span className="section-meta" aria-live="polite">
+            {visible.length} projects shown
+          </span>
+        </div>
+        <div className={styles.agendaActions}>
+          <button
+            type="button"
+            className="button button--secondary button--small"
+            onClick={() => setExpanded(new Set(visible.map((p) => p.id)))}
+          >
+            Expand all
+          </button>
+          <button
+            type="button"
+            className="button button--secondary button--small"
+            onClick={() => setExpanded(new Set())}
+          >
+            Collapse all
+          </button>
+        </div>
+        {visible.length ? (
+          <div className={styles.columnHeader} aria-hidden="true">
+            <span>Project / owner</span>
+            <span>Open tasks</span>
+            <span>Overdue</span>
+            <span>Logged / estimated</span>
+            <span>Projected hours</span>
+            <span>Projected profit</span>
+            <span>Issues</span>
           </div>
-        </div>
-        <p className={styles.legend}>
-          <span data-tone="red">Action needed</span>
-          <span data-tone="amber">Review inputs or estimates</span>
-          <span data-tone="blue">Projected figures</span>
-          <span data-tone="green">No current flags</span>
-        </p>
-        <div className="table-wrap">
-          <table className={`data-table ${styles.overviewTable}`}>
-            <thead>
-              <tr>
-                <th>Project / owner</th>
-                <th>Task completion</th>
-                <th>Logged / estimated</th>
-                <th>Projected finish hours</th>
-                <th>Projected profit</th>
-                <th>Discuss / delivery</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((project) => (
-                <Fragment key={project.id}>
-                  <tr
-                    id={`meeting-row-${project.id}`}
-                    className={styles.projectRow}
-                    data-tone={
-                      project.signals.some((s) => s.tone === "red")
-                        ? "red"
-                        : project.signals.length
-                          ? "amber"
-                          : "green"
-                    }
-                    data-expanded={expanded.has(project.id)}
-                    // The whole row opens or closes the project; links and buttons inside keep
-                    // their own action. The name button remains the keyboard control.
-                    onClick={(event) => {
-                      if ((event.target as HTMLElement).closest("a, button, input, select")) return;
-                      review(project.id);
-                    }}
-                  >
-                    <td>
-                      <button
-                        type="button"
-                        className={styles.projectButton}
-                        onClick={() => review(project.id)}
-                        aria-expanded={expanded.has(project.id)}
-                        aria-controls={`meeting-${project.id}`}
-                      >
-                        <span className={styles.expandIcon} aria-hidden="true">
-                          {expanded.has(project.id) ? "▾" : "▸"}
-                        </span>
-                        {project.projectNumber && !project.name.includes(project.projectNumber)
-                          ? `${project.projectNumber} · `
-                          : ""}
-                        {project.name}
-                      </button>
-                      <span className={styles.jobType}>{project.jobType ?? "Other"}</span>
-                      <small>
-                        {project.companyName ?? "No client"} · {project.owner ?? "No owner"}
-                      </small>
-                    </td>
-                    <td data-label="Task completion">
-                      <strong>
-                        {project.completedTasks} / {project.tasks.length}
-                      </strong>
-                      <small>
-                        {project.progressPercent === null
-                          ? "No tasks imported"
-                          : `${percent(project.progressPercent, 0)} complete`}
-                      </small>
-                      {project.tasks.length ? (
-                        <progress
-                          max={project.tasks.length}
-                          value={project.completedTasks}
-                          aria-label={`${project.name}: ${project.completedTasks} of ${project.tasks.length} tasks complete`}
-                        />
-                      ) : null}
-                    </td>
-                    <td
-                      data-label="Logged / estimated"
-                      data-tone={
-                        project.metrics &&
-                        project.metrics.loggedMinutes > project.metrics.canonicalEstimatedMinutes
-                          ? "red"
-                          : undefined
-                      }
-                    >
-                      <strong>{hours(project.metrics?.loggedMinutes)}</strong>
-                      <small>
-                        of {hours(project.metrics?.canonicalEstimatedMinutes)} estimated
-                      </small>
-                    </td>
-                    <td
-                      data-label="Projected finish hours"
-                      data-tone={
-                        project.forecastMinutes === null
-                          ? "amber"
-                          : (project.varianceMinutes ?? 0) > 0
-                            ? "red"
-                            : "blue"
-                      }
-                    >
-                      {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
-                        <>
-                          <strong className={styles.warning}>Needs estimates</strong>
-                          <small>
-                            {project.missingEstimateTasks
-                              .slice(0, 2)
-                              .map((task) => task.name)
-                              .join(", ")}
-                            {project.missingEstimateTasks.length > 2
-                              ? ` +${project.missingEstimateTasks.length - 2} more`
-                              : ""}{" "}
-                            tagged Estimate Hours without hours
-                          </small>
-                        </>
-                      ) : project.forecastMinutes === null ? (
-                        <>
-                          <strong>No tasks yet</strong>
-                          <small className={styles.muted}>Add tasks in Teamwork</small>
-                        </>
-                      ) : (
-                        <>
-                          <strong>{hours(project.forecastMinutes)}</strong>
-                          <small
-                            className={
-                              (project.varianceMinutes ?? 0) > 0 ? styles.warning : styles.muted
-                            }
-                          >
-                            {variance(project.varianceMinutes)}
-                            {project.uncalculatedTasks
-                              ? ` · includes ${project.uncalculatedTasks} new task${project.uncalculatedTasks === 1 ? "" : "s"}`
-                              : ""}
-                          </small>
-                        </>
-                      )}
-                    </td>
-                    <td data-label="Projected profit">
-                      <strong
-                        className={
-                          project.metrics?.forecastProfit == null
-                            ? styles.muted
-                            : Number(project.metrics.forecastProfit) < 0
-                              ? styles.negative
-                              : project.metrics.isProvisional
-                                ? styles.warning
-                                : styles.positive
-                        }
-                      >
-                        {money(project.metrics?.forecastProfit)}
-                      </strong>
-                      <small>
-                        {percent(project.metrics?.forecastMarginPercent)} margin
-                        {project.metrics?.isProvisional ? " · provisional" : ""}
-                      </small>
-                    </td>
-                    <td data-label="Discuss / delivery">
-                      {project.signals.length ? (
-                        <>
-                          <span
-                            className={styles.statusBadge}
-                            data-tone={
-                              project.signals.some((signal) => signal.tone === "red")
-                                ? "red"
-                                : "amber"
-                            }
-                          >
-                            {project.signals.some((signal) => signal.tone === "red")
-                              ? "Action needed"
-                              : "Review"}
-                          </span>
-                          <span
-                            className={
-                              project.signals.some((s) => s.tone === "red")
-                                ? styles.negative
-                                : styles.warning
-                            }
-                          >
-                            {project.signals[0].label}
-                          </span>
-                          {project.signals.length > 1 ? (
-                            <small>+{project.signals.length - 1} more to review</small>
-                          ) : null}
-                        </>
-                      ) : (
-                        <span className={styles.positive}>No current flags</span>
-                      )}
-                      <small>Ends {dateLabel(project.endDate)}</small>
-                    </td>
-                  </tr>
-                  {expanded.has(project.id) ? (
-                    <tr className={styles.expandedRow}>
-                      <td colSpan={6}>
-                        <section
-                          id={`meeting-${project.id}`}
-                          aria-label={`${project.name} project breakdown`}
-                          className={styles.inlineBreakdown}
+        ) : null}
+        {groups.map((group) => (
+          <section
+            key={group.key}
+            className={styles.group}
+            aria-label={`${group.label} (${group.projects.length})`}
+          >
+            <h3 className={styles.groupHeading}>
+              {group.label} ({group.projects.length})
+            </h3>
+            {group.projects.map((project) => {
+              const open = expanded.has(project.id);
+              const issues = issuesFor(project.id);
+              const items = meetingIssueItems(project, issues);
+              const projectOpenTasks = project.tasks.length - project.completedTasks;
+              const label = projectDisplayName(project.name, project.projectNumber);
+              return (
+                <article
+                  key={project.id}
+                  className={styles.project}
+                  data-open={open}
+                  aria-label={label}
+                >
+                  <div className={styles.projectHeader} id={`meeting-row-${project.id}`}>
+                    <div className={styles.projectSummary}>
+                      <div className={styles.projectName}>
+                        <button
+                          type="button"
+                          className={styles.projectToggle}
+                          onClick={() => toggleProject(project.id)}
+                          aria-expanded={open}
+                          aria-controls={`meeting-${project.id}`}
                         >
-                          <ProjectBreakdown
-                            project={project}
-                            teamworkBase={teamworkBase}
-                            period={period}
-                            onClose={() => closeProject(project.id)}
+                          <Arrow open={open} />
+                          <span>{label}</span>
+                        </button>
+                        <small>
+                          {project.jobType ?? "Other"} · {project.companyName ?? "No client"} ·{" "}
+                          {project.owner ?? "No owner"}
+                        </small>
+                        <small>
+                          {open
+                            ? `${dateLabel(project.startDate)} – ${dateLabel(project.endDate)}`
+                            : `Ends ${dateLabel(project.endDate)}`}
+                        </small>
+                      </div>
+                      <div data-label="Open tasks">
+                        <strong>{projectOpenTasks} open</strong>
+                        <small>
+                          {project.tasks.length
+                            ? `${project.completedTasks} of ${project.tasks.length} done`
+                            : "No tasks imported"}
+                        </small>
+                        {project.tasks.length ? (
+                          <progress
+                            max={project.tasks.length}
+                            value={project.completedTasks}
+                            aria-label={`${label}: ${project.completedTasks} of ${project.tasks.length} tasks complete`}
                           />
-                        </section>
-                      </td>
-                    </tr>
+                        ) : null}
+                      </div>
+                      <div data-label="Overdue">
+                        <strong className={project.overdueTasks ? styles.overdue : undefined}>
+                          {project.overdueTasks}
+                        </strong>
+                        <small>{project.dueThisWeek} due this week</small>
+                      </div>
+                      <div data-label="Logged / estimated">
+                        <strong>{hours(project.metrics?.loggedMinutes)}</strong>
+                        <small>
+                          of {hours(project.metrics?.canonicalEstimatedMinutes)} estimated
+                        </small>
+                      </div>
+                      <div data-label="Projected hours">
+                        {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
+                          <>
+                            <strong>Needs estimates</strong>
+                            <small>
+                              {project.missingEstimateTasks.length} Estimate Hours task
+                              {project.missingEstimateTasks.length === 1 ? "" : "s"} without hours
+                            </small>
+                          </>
+                        ) : project.forecastMinutes === null ? (
+                          <>
+                            <strong>No tasks yet</strong>
+                            <small>Add tasks in Teamwork</small>
+                          </>
+                        ) : (
+                          <>
+                            <strong>{hours(project.forecastMinutes)}</strong>
+                            <small>
+                              {signedHoursVariance(project.varianceMinutes)}
+                              {project.uncalculatedTasks
+                                ? ` · includes ${project.uncalculatedTasks} new task${project.uncalculatedTasks === 1 ? "" : "s"}`
+                                : ""}
+                            </small>
+                          </>
+                        )}
+                      </div>
+                      <div data-label="Projected profit">
+                        <strong>{profitText(project.metrics?.forecastProfit)}</strong>
+                        <small>
+                          {percent(project.metrics?.forecastMarginPercent)} margin
+                          {project.metrics?.isProvisional ? " · provisional" : ""}
+                        </small>
+                      </div>
+                      <div data-label="Issues" className={styles.issuesCell}>
+                        {meetingIssuesText(items, 4)}
+                      </div>
+                    </div>
+                    {open ? (
+                      <div className={styles.headerLinks}>
+                        <Link
+                          className="button button--secondary button--small"
+                          href={`/projects/${project.id}`}
+                        >
+                          Full project report
+                        </Link>
+                        {teamworkBase ? (
+                          <a
+                            className="button button--secondary button--small"
+                            href={`${teamworkBase}/app/projects/${project.teamworkId}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Open in Teamwork
+                          </a>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                  {open ? (
+                    <ProjectBody
+                      project={project}
+                      group={group.key}
+                      issues={issues}
+                      isAdmin={isAdmin}
+                      teamworkBase={teamworkBase}
+                      period={period}
+                      reviewOpen={openReviews.has(project.id)}
+                      reviewFilter={reviewFilters[project.id] ?? "open"}
+                      onToggleReview={() =>
+                        setOpenReviews((previous) => toggled(previous, project.id))
+                      }
+                      onFilter={(filter) => showTasks(project.id, filter)}
+                    />
                   ) : null}
-                </Fragment>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                </article>
+              );
+            })}
+          </section>
+        ))}
         {!visible.length ? (
           <p className="empty-panel">No active projects match these filters.</p>
         ) : null}
       </section>
       <section className={`report-section ${styles.notes}`}>
         <h2>How to read this meeting report</h2>
+        <p>
+          Projects are grouped by what they need. Needs action: overdue tasks, a passed end date, a
+          projected loss, or an open reporting issue. Review: estimates, dates, or forecast inputs
+          to check. On track: nothing flagged.
+        </p>
         <p>
           Projected internal hours = all logged project hours + unused estimates on unfinished
           internal work. Parent and subtask estimates are counted once. Vendor modeling estimates

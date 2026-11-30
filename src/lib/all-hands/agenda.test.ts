@@ -4,10 +4,12 @@ import {
   carryForward,
   easternMidnight,
   emptyNotes,
+  hasItems,
   mondayOf,
   parseNotes,
   parseWeek,
   scheduledHost,
+  textToItems,
 } from "./agenda";
 
 describe("all-hands weeks and host rotation", () => {
@@ -30,34 +32,71 @@ describe("all-hands weeks and host rotation", () => {
 });
 
 describe("all-hands notes", () => {
+  it("loads notes saved as free text before the list layout, one item per line", () => {
+    const notes = parseNotes({
+      missionMoment: "Thank you to the field team\r\n\r\n  Client loved the model  ",
+      announcements: "Office closed Friday",
+      projectUpdates: "",
+      technology: "IVION 11 is out\nRTC360 firmware",
+      longRange: "CPS 12/2",
+    });
+    expect(notes.missionMoment.map((item) => item.text)).toEqual([
+      "Thank you to the field team",
+      "Client loved the model",
+    ]);
+    expect(notes.announcements.map((item) => item.text)).toEqual(["Office closed Friday"]);
+    expect(notes.projectUpdates).toEqual([]);
+    expect(notes.technology).toHaveLength(2);
+    expect(notes.longRange).toBe("CPS 12/2");
+    expect(textToItems("a\n\nb").map((item) => item.id)).toEqual(["earlier-0", "earlier-1"]);
+  });
+
   it("reads damaged or partial notes as blank sections", () => {
     const notes = parseNotes({ missionMoment: 42, longRange: "CPS 12/2", actionItems: "x" });
-    expect(notes.missionMoment).toBe("");
+    expect(notes.missionMoment).toEqual([]);
     expect(notes.longRange).toBe("CPS 12/2");
     expect(notes.actionItems).toEqual([]);
     expect(parseNotes(null)).toEqual(emptyNotes());
   });
 
-  it("carries ongoing sections and open action items, not week-specific ones", () => {
-    const next = carryForward({
-      ...emptyNotes(),
-      missionMoment: "Story",
-      calendar: "Tue AEE WFH",
-      hostOverride: "AEE",
-      longRange: "RBT 12/10",
-      technology: "IVION release",
-      actionItems: [
-        { id: "a", text: "Virginia Housing HQ follow-up", done: false },
-        { id: "b", text: "Jefferson Hotel", done: true },
-        { id: "c", text: "  ", done: false },
-      ],
-    });
-    expect(next.missionMoment).toBe("");
+  it("knows when a list section has something in it", () => {
+    expect(hasItems([])).toBe(false);
+    expect(hasItems([{ text: "  " }])).toBe(false);
+    expect(hasItems([{ text: "x" }])).toBe(true);
+  });
+
+  it("carries ongoing items marked 'from last week', not week-specific ones", () => {
+    const next = carryForward(
+      {
+        ...emptyNotes(),
+        missionMoment: [{ id: "m", text: "Story" }],
+        calendar: "Tue AEE WFH",
+        hostOverride: "AEE",
+        longRange: "RBT 12/10",
+        technology: [
+          { id: "t1", text: "IVION release" },
+          { id: "t2", text: "older", fromWeek: "2026-11-16" },
+          { id: "t3", text: " " },
+        ],
+        actionItems: [
+          { id: "a", text: "Virginia Housing HQ follow-up", done: false },
+          { id: "b", text: "Jefferson Hotel", done: true },
+          { id: "c", text: "  ", done: false },
+        ],
+      },
+      "2026-11-23",
+    );
+    expect(next.missionMoment).toEqual([]);
     expect(next.calendar).toBe("");
     expect(next.hostOverride).toBe("");
     expect(next.longRange).toBe("RBT 12/10");
-    expect(next.technology).toBe("IVION release");
-    expect(next.actionItems.map((item) => item.id)).toEqual(["a"]);
+    expect(next.technology).toEqual([
+      { id: "t1", text: "IVION release", fromWeek: "2026-11-23" },
+      { id: "t2", text: "older", fromWeek: "2026-11-16" },
+    ]);
+    expect(next.actionItems).toEqual([
+      { id: "a", text: "Virginia Housing HQ follow-up", done: false, fromWeek: "2026-11-23" },
+    ]);
   });
 });
 

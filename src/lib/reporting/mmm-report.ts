@@ -1,5 +1,7 @@
 import type { ProjectReportRow } from "./dashboard-data";
 import { isProjectFinished } from "@/lib/calculations/project-completion";
+import { hours, money } from "./format";
+import { shortIssueLabel } from "./reporting-issues";
 import { currentTimeReportingDate } from "./time-reporting-rules";
 
 export type MeetingProjectSource = {
@@ -87,7 +89,26 @@ export function meetingTaskComplete(task: Pick<MeetingTask, "status" | "complete
   );
 }
 
-export type MeetingSignal = { tone: "red" | "amber"; label: string };
+export type MeetingSignalKey =
+  | "endPassed"
+  | "overdue"
+  | "loss"
+  | "hoursOver"
+  | "estimateUsed"
+  | "unestimated"
+  | "undated"
+  | "endMissing"
+  | "adminShare"
+  | "noTasks"
+  | "allComplete"
+  | "taskListChanged"
+  | "missingEstimate"
+  | "notCalculated"
+  | "newTasks"
+  | "provisional"
+  | "dataIssues"
+  | "syncNewer";
+export type MeetingSignal = { tone: "red" | "amber"; label: string; key?: MeetingSignalKey };
 export type MeetingStage = {
   name: string;
   /** Name shown on MMM. */
@@ -310,36 +331,42 @@ export function buildMeetingProjects(
         (task.branchLoggedMinutes ?? 0) >= (task.countedEstimatedMinutes ?? 0),
     ).length;
     const signals: MeetingSignal[] = [];
-    const signal = (tone: MeetingSignal["tone"], label: string) => signals.push({ tone, label });
+    const signal = (tone: MeetingSignal["tone"], label: string, key: MeetingSignalKey) =>
+      signals.push({ tone, label, key });
     if (source.endDate && source.endDate < window.today && open.length)
-      signal("red", `Project end date passed; ${open.length} tasks still open`);
-    if (overdueTasks) signal("red", `${overdueTasks} overdue task${overdueTasks === 1 ? "" : "s"}`);
+      signal("red", `Project end date passed; ${open.length} tasks still open`, "endPassed");
+    if (overdueTasks)
+      signal("red", `${overdueTasks} overdue task${overdueTasks === 1 ? "" : "s"}`, "overdue");
     const profit =
       projectMetrics?.forecastProfit == null ? null : Number(projectMetrics.forecastProfit);
-    if (profit !== null && profit < 0) signal("red", "Projected costs exceed the client fee");
+    if (profit !== null && profit < 0)
+      signal("red", "Projected costs exceed the client fee", "loss");
     if (
       forecastMinutes !== null &&
       projectMetrics &&
       forecastMinutes > projectMetrics.canonicalEstimatedMinutes
     )
-      signal("amber", "Projected hours exceed the internal estimate");
+      signal("amber", "Projected hours exceed the internal estimate", "hoursOver");
     if (exhaustedEstimates)
       signal(
         "amber",
         `${exhaustedEstimates} unfinished estimate${exhaustedEstimates === 1 ? " is" : "s are"} fully used; remaining effort needs review`,
+        "estimateUsed",
       );
     if (unestimatedTasks)
       signal(
         "amber",
         `${unestimatedTasks} open task${unestimatedTasks === 1 ? " has" : "s have"} no internal hour estimate`,
+        "unestimated",
       );
     const undatedTasks = open.filter((task) => !task.dueDate).length;
     if (undatedTasks)
       signal(
         "amber",
         `${undatedTasks} open task${undatedTasks === 1 ? " has" : "s have"} no due date`,
+        "undated",
       );
-    if (!source.endDate) signal("amber", "Project end date is missing");
+    if (!source.endDate) signal("amber", "Project end date is missing", "endMissing");
     const taskLoggedMinutes = tasks.reduce((sum, task) => sum + task.ownLoggedMinutes, 0);
     const adminLoggedMinutes = adminTasks.reduce((sum, task) => sum + task.ownLoggedMinutes, 0);
     const adminShare =
@@ -354,31 +381,41 @@ export function buildMeetingProjects(
       signal(
         "amber",
         `Admin is ${Math.round(adminShare)}% of hours logged (typical ${Math.round(benchmark.typicalPercent)}%)`,
+        "adminShare",
       );
-    if (!tasks.length) signal("amber", "No imported tasks; confirm the project setup");
-    else if (!open.length) signal("amber", "All tasks are complete; confirm project closeout");
+    if (!tasks.length) signal("amber", "No imported tasks; confirm the project setup", "noTasks");
+    else if (!open.length)
+      signal("amber", "All tasks are complete; confirm project closeout", "allComplete");
     if (taskCountChanged)
       signal(
         "amber",
         "Task list changed since the forecast calculation; recalculate before relying on hours",
+        "taskListChanged",
       );
     if (missingEstimateTasks.length)
       signal(
         "amber",
         `${missingEstimateTasks.length} task${missingEstimateTasks.length === 1 ? " is" : "s are"} tagged Estimate Hours but ${missingEstimateTasks.length === 1 ? "has" : "have"} no estimate`,
+        "missingEstimate",
       );
-    if (!projectMetrics) signal("amber", "Not calculated yet; hours use Teamwork task estimates");
+    if (!projectMetrics)
+      signal("amber", "Not calculated yet; hours use Teamwork task estimates", "notCalculated");
     else if (uncalculated.length)
       signal(
         "amber",
         `${uncalculated.length} task${uncalculated.length === 1 ? "" : "s"} added since the last calculation; their own estimates are used`,
+        "newTasks",
       );
     if (projectMetrics?.isProvisional)
-      signal("amber", "Provisional forecast: cost or budget inputs need review");
+      signal("amber", "Provisional forecast: cost or budget inputs need review", "provisional");
     if (projectMetrics?.dataQualityIssueCount)
-      signal("amber", `${projectMetrics.dataQualityIssueCount} reporting data issues`);
+      signal(
+        "amber",
+        `${projectMetrics.dataQualityIssueCount} reporting data issues`,
+        "dataIssues",
+      );
     if (source.lastSyncedAt && projectMetrics && source.lastSyncedAt > projectMetrics.calculatedAt)
-      signal("amber", "Source sync is newer than the forecast calculation");
+      signal("amber", "Source sync is newer than the forecast calculation", "syncNewer");
     const stages = [...new Set(tasks.map((task) => task.group))]
       .sort(compareMeetingGroups)
       .map((name) => {
@@ -443,7 +480,15 @@ export function buildMeetingProjects(
 
 export function filterMeetingProjects(
   projects: readonly MeetingProject[],
-  filters: { query?: string; owner?: string; client?: string; focus?: string; sort?: string } = {},
+  filters: {
+    query?: string;
+    owner?: string;
+    client?: string;
+    focus?: string;
+    sort?: string;
+    /** Open reporting issues per project; null when they could not be loaded. */
+    reportingIssueCounts?: ReadonlyMap<string, number> | null;
+  } = {},
 ): MeetingProject[] {
   const query = filters.query?.trim().toLowerCase();
   const rows = projects.filter(
@@ -459,7 +504,9 @@ export function filterMeetingProjects(
       (!filters.client ||
         filters.client === "ALL" ||
         (project.companyName ?? "No client") === filters.client) &&
-      (filters.focus !== "ATTENTION" || project.signals.length > 0) &&
+      (filters.focus !== "ATTENTION" ||
+        meetingProjectGroup(project, issueCountFor(project.id, filters.reportingIssueCounts)) !==
+          "onTrack") &&
       (filters.focus !== "DUE" || project.dueThisWeek > 0) &&
       (filters.focus !== "OVERDUE" || project.overdueTasks > 0),
   );
@@ -508,4 +555,172 @@ export function forecastConfidence(
     else result.fullyCosted += 1;
   }
   return result;
+}
+
+/**
+ * Lines left out of a project's "Action needed" box. They still count toward the project's
+ * group; the tasks behind them stay reachable through the task-review filters.
+ */
+export const TASK_REVIEW_SIGNAL_KEYS: readonly MeetingSignalKey[] = [
+  "estimateUsed",
+  "unestimated",
+  "undated",
+  "missingEstimate",
+];
+
+export type MeetingGroupKey = "action" | "review" | "onTrack";
+export const MEETING_GROUP_LABELS: Record<MeetingGroupKey, string> = {
+  action: "Needs action",
+  review: "Review",
+  onTrack: "On track",
+};
+const MEETING_GROUP_ORDER: readonly MeetingGroupKey[] = ["action", "review", "onTrack"];
+
+/** A project's open reporting-issue count, or null when issues could not be loaded. */
+export function issueCountFor(
+  projectId: string,
+  counts: ReadonlyMap<string, number> | null | undefined,
+): number | null {
+  return counts ? (counts.get(projectId) ?? 0) : null;
+}
+
+/**
+ * The signals that count for a project. When the live reporting issues are known they replace
+ * the issue count saved with the last calculation, which can be out of date.
+ */
+function countedSignals(
+  project: Pick<MeetingProject, "signals">,
+  reportingIssueCount: number | null,
+): MeetingSignal[] {
+  return reportingIssueCount === null
+    ? project.signals
+    : project.signals.filter((signal) => signal.key !== "dataIssues");
+}
+
+/**
+ * Same rules as the red/amber flags: any red signal or an open reporting issue needs action,
+ * any other signal needs review, otherwise the project is on track.
+ */
+export function meetingProjectGroup(
+  project: Pick<MeetingProject, "signals">,
+  reportingIssueCount: number | null = null,
+): MeetingGroupKey {
+  const signals = countedSignals(project, reportingIssueCount);
+  if ((reportingIssueCount ?? 0) > 0 || signals.some((signal) => signal.tone === "red"))
+    return "action";
+  return signals.length ? "review" : "onTrack";
+}
+
+/** Projects under "Needs action", "Review" and "On track", worst first; order kept within each. */
+export function groupMeetingProjects<T extends Pick<MeetingProject, "id" | "signals">>(
+  projects: readonly T[],
+  reportingIssueCounts: ReadonlyMap<string, number> | null = null,
+): Array<{ key: MeetingGroupKey; label: string; projects: T[] }> {
+  return MEETING_GROUP_ORDER.map((key) => ({
+    key,
+    label: MEETING_GROUP_LABELS[key],
+    projects: projects.filter(
+      (project) =>
+        meetingProjectGroup(project, issueCountFor(project.id, reportingIssueCounts)) === key,
+    ),
+  })).filter((group) => group.projects.length > 0);
+}
+
+/** The lines listed in a project's "Action needed" box. */
+export function actionBoxSignals(
+  project: Pick<MeetingProject, "signals">,
+  reportingIssueCount: number | null = null,
+): MeetingSignal[] {
+  return countedSignals(project, reportingIssueCount).filter(
+    (signal) => !signal.key || !TASK_REVIEW_SIGNAL_KEYS.includes(signal.key),
+  );
+}
+
+/** Projected hours against the estimate as signed words: "+7 h over", "3 h under". */
+export function signedHoursVariance(minutes: number | null): string {
+  if (minutes === null) return "No estimate to compare";
+  if (minutes > 0) return `+${hours(minutes)} over`;
+  if (minutes < 0) return `${hours(-minutes)} under`;
+  return "At estimate";
+}
+
+/** Projected profit in words, without relying on colour: "−$4,200 loss", "$16,000 profit". */
+export function profitText(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "Missing";
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return "Missing";
+  if (parsed < 0) return `−${money(-parsed)} loss`;
+  if (parsed === 0) return `${money(0)} break-even`;
+  return `${money(parsed)} profit`;
+}
+
+const plural = (count: number, one: string, many = `${one}s`) =>
+  `${count} ${count === 1 ? one : many}`;
+
+/**
+ * Everything flagged on a project, in plain words, most important first. Reporting issues come
+ * from the Reporting Issues page source; pass null when they could not be loaded.
+ */
+export function meetingIssueItems(
+  project: Pick<
+    MeetingProject,
+    | "signals"
+    | "overdueTasks"
+    | "missingEstimateTasks"
+    | "varianceMinutes"
+    | "exhaustedEstimates"
+    | "unestimatedTasks"
+    | "undatedTasks"
+    | "uncalculatedTasks"
+    | "metrics"
+  >,
+  reportingIssues: readonly { code: string }[] | null,
+): string[] {
+  const has = (key: MeetingSignalKey) => project.signals.some((signal) => signal.key === key);
+  const items: string[] = [];
+  if (project.overdueTasks) items.push(`${project.overdueTasks} overdue`);
+  if (has("endPassed")) items.push("end date passed");
+  if (has("loss")) items.push("projected loss");
+  if (project.missingEstimateTasks.length)
+    items.push(plural(project.missingEstimateTasks.length, "missing estimate"));
+  if (project.varianceMinutes !== null && project.varianceMinutes > 0)
+    items.push(`${hours(project.varianceMinutes)} over estimate`);
+  else if (has("hoursOver")) items.push("projected hours over estimate");
+  if (reportingIssues === null) {
+    if (has("dataIssues"))
+      items.push(plural(project.metrics?.dataQualityIssueCount ?? 0, "reporting data issue"));
+  } else if (reportingIssues.length) {
+    const kinds = [...new Set(reportingIssues.map((issue) => shortIssueLabel(issue.code)))];
+    items.push(`${plural(reportingIssues.length, "reporting issue")}: ${kinds.join(", ")}`);
+  }
+  for (const signal of project.signals) {
+    const text: Partial<Record<MeetingSignalKey, string>> = {
+      estimateUsed: plural(project.exhaustedEstimates, "estimate") + " used up",
+      unestimated: plural(project.unestimatedTasks, "unestimated task"),
+      undated: plural(project.undatedTasks, "undated task"),
+      endMissing: "no end date",
+      adminShare: "high Admin share",
+      noTasks: "no tasks imported",
+      allComplete: "all tasks complete",
+      taskListChanged: "recalculation due",
+      syncNewer: "recalculation due",
+      notCalculated: "not calculated yet",
+      newTasks: `${plural(project.uncalculatedTasks, "new task")} since calculation`,
+      provisional: "provisional forecast",
+    };
+    const item = signal.key ? text[signal.key] : undefined;
+    if (item && !items.includes(item)) items.push(item);
+  }
+  return items;
+}
+
+/** The Issues column: items joined with " · ", "None" when nothing is flagged. */
+export function meetingIssuesText(
+  items: readonly string[],
+  limit = Number.POSITIVE_INFINITY,
+): string {
+  if (!items.length) return "None";
+  const shown = items.slice(0, limit);
+  const rest = items.length - shown.length;
+  return rest > 0 ? `${shown.join(" · ")} · +${rest} more` : shown.join(" · ");
 }

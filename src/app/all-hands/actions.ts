@@ -36,7 +36,18 @@ export async function saveAgendaNotes(input: unknown): Promise<SaveAgendaResult>
     return { ok: false, conflict: false, message: "Some notes were too long to save." };
   const sql = getSqlClient();
   const userId = session.user.id;
-  const json = sql.json(notes.data as Parameters<typeof sql.json>[0]);
+  const lock = await sql<{ locked: boolean }[]>`
+    select locked from all_hands_meetings where week_start = ${weekStart}::date
+  `;
+  if (lock[0]?.locked)
+    return {
+      ok: false,
+      // Treated like a conflict so autosave stops: nothing more is sent for a locked week.
+      conflict: true,
+      message: "This meeting was marked held, so its notes are locked. An admin can unlock it.",
+    };
+  const notesJson = notes.data as Parameters<typeof sql.json>[0];
+  const json = sql.json(notesJson);
   const rows =
     parsed.data.version === 0
       ? await sql<{ version: number; updatedAt: Date }[]>`
@@ -60,6 +71,7 @@ export async function saveAgendaNotes(input: unknown): Promise<SaveAgendaResult>
       message:
         "Someone else saved this week's notes after you opened the page. Copy anything you need, then reload to see their changes.",
     };
+  await recordHistory(weekStart, saved.version, notesJson, userId);
   await sql`
     insert into audit_log (actor_user_id, action, entity_type, entity_id, after)
     values (${userId}, 'ALL_HANDS_NOTES_SAVED', 'all_hands_notes', ${weekStart},
@@ -67,4 +79,34 @@ export async function saveAgendaNotes(input: unknown): Promise<SaveAgendaResult>
   `;
   revalidatePath("/all-hands");
   return { ok: true, version: saved.version, savedAt: saved.updatedAt.toISOString() };
+}
+
+/**
+ * Keeps earlier saves viewable. Autosaves by the same person within ten minutes update one
+ * history entry, so a typing session is one version rather than hundreds.
+ */
+async function recordHistory(
+  weekStart: string,
+  version: number,
+  notes: Parameters<ReturnType<typeof getSqlClient>["json"]>[0],
+  userId: string,
+): Promise<void> {
+  const sql = getSqlClient();
+  const merged = await sql`
+    update all_hands_notes_history
+    set notes = ${sql.json(notes)}, version = ${version}, saved_at = now()
+    where id = (
+      select id from all_hands_notes_history
+      where week_start = ${weekStart}::date
+      order by saved_at desc limit 1
+    )
+      and saved_by_user_id = ${userId}
+      and saved_at > now() - interval '10 minutes'
+    returning id
+  `;
+  if (merged.length) return;
+  await sql`
+    insert into all_hands_notes_history (week_start, version, notes, saved_by_user_id)
+    values (${weekStart}::date, ${version}, ${sql.json(notes)}, ${userId})
+  `;
 }
