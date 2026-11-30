@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { saveAgendaNotes } from "@/app/all-hands/actions";
+import { markMeetingHeld, unlockMeeting } from "@/app/all-hands/meeting-actions";
 import {
   hasItems,
+  LIST_SECTIONS,
   type ActionItem,
   type AllHandsNotes,
   type ListItem,
@@ -61,13 +64,28 @@ function ListInput({
   items,
   onChange,
   placeholder,
+  readOnly = false,
 }: {
   label: string;
   items: ListItem[];
   onChange: (items: ListItem[]) => void;
   placeholder: string;
+  /** Locked (meeting held): items shown, nothing editable. */
+  readOnly?: boolean;
 }) {
   const { focusId, setFocusId } = useFocusNew();
+  if (readOnly) {
+    const filled = items.filter((item) => item.text.trim());
+    return filled.length ? (
+      <ul className={styles.readOnlyList} aria-label={label}>
+        {filled.map((item) => (
+          <li key={item.id}>{item.text}</li>
+        ))}
+      </ul>
+    ) : (
+      <p className={styles.muted}>Nothing recorded.</p>
+    );
+  }
   // An empty list still shows one line with the hint, so it's obvious where to type. It only
   // becomes a saved item once something is typed (same id, so focus stays put).
   const rows = items.length ? items : [{ id: "first", text: "" }];
@@ -136,11 +154,33 @@ function ListInput({
 function ActionItems({
   items,
   onChange,
+  readOnly = false,
 }: {
   items: ActionItem[];
   onChange: (items: ActionItem[]) => void;
+  readOnly?: boolean;
 }) {
   const { focusId, setFocusId } = useFocusNew();
+  if (readOnly) {
+    const filled = items.filter((item) => item.text.trim());
+    return (
+      <div className={styles.actionItems}>
+        <h3>Action items</h3>
+        {filled.length ? (
+          <ul className={styles.readOnlyList}>
+            {filled.map((item) => (
+              <li key={item.id}>
+                {item.done ? "Done: " : "Open: "}
+                {item.text}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.muted}>No action items.</p>
+        )}
+      </div>
+    );
+  }
   const update = (id: string, change: Partial<ActionItem>) =>
     onChange(items.map((item) => (item.id === id ? { ...item, ...change } : item)));
   const add = () => {
@@ -236,6 +276,12 @@ export function AllHandsWorkspace({
   calendarFilled,
   pipeline,
   utilization,
+  archiveHref,
+  historyHref,
+  meeting,
+  keyNumbers,
+  emailSubject,
+  emailBody,
 }: {
   weekStart: string;
   weekLabel: string;
@@ -243,6 +289,14 @@ export function AllHandsWorkspace({
   nextWeekHref: string;
   /** Admins only: link to All-Hands settings. */
   settingsHref: string | null;
+  archiveHref: string;
+  historyHref: string;
+  /** Held = a snapshot exists; locked = notes read-only (admins can unlock). */
+  meeting: { held: boolean; locked: boolean; snapshotLabel: string | null; canUnlock: boolean };
+  /** Key numbers on one line, for the printed header. */
+  keyNumbers: string;
+  emailSubject: string;
+  emailBody: string;
   initialNotes: AllHandsNotes;
   initialVersion: number;
   carriedFrom: string | null;
@@ -276,7 +330,14 @@ export function AllHandsWorkspace({
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
 
+  const router = useRouter();
+  const locked = meeting.locked;
+  const [meetingMessage, setMeetingMessage] = useState<string | null>(null);
+  const [meetingPending, startMeetingTransition] = useTransition();
+  const [printTip, setPrintTip] = useState(false);
+
   const change = <K extends keyof AllHandsNotes>(key: K, value: AllHandsNotes[K]) => {
+    if (locked) return;
     setNotes((latest) => ({ ...latest, [key]: value }));
     // A conflict stops autosave until the page is reloaded, so nobody is overwritten.
     setState((latest) => (latest.kind === "error" && latest.conflict ? latest : { kind: "dirty" }));
@@ -337,8 +398,32 @@ export function AllHandsWorkspace({
       label={label}
       items={notes[key]}
       placeholder={placeholder}
+      readOnly={locked}
       onChange={(items) => change(key, items)}
     />
+  );
+
+  /** Saves pending notes, then snapshots and locks the week. */
+  const markHeld = () =>
+    startMeetingTransition(async () => {
+      if (state.kind === "dirty" || state.kind === "error") await save();
+      const result = await markMeetingHeld(weekStart).catch(
+        () => ({ ok: false, message: "Couldn't mark the meeting held. Try again." }) as const,
+      );
+      setMeetingMessage(result.ok ? null : result.message);
+      if (result.ok) router.refresh();
+    });
+  const unlock = () =>
+    startMeetingTransition(async () => {
+      const result = await unlockMeeting(weekStart).catch(
+        () => ({ ok: false, message: "Couldn't unlock. Try again." }) as const,
+      );
+      setMeetingMessage(result.ok ? null : result.message);
+      if (result.ok) router.refresh();
+    });
+  const mailto = `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+  const emptyTitles = LIST_SECTIONS.filter((section) => !hasItems(notes[section.key])).map(
+    (section) => section.title,
   );
   const filled = (key: ListSectionKey) => (hasItems(notes[key]) ? "filled" : "empty");
   const host = notes.hostOverride.trim() || scheduledHost;
@@ -392,6 +477,7 @@ export function AllHandsWorkspace({
           {pipeline}
           <ActionItems
             items={notes.actionItems}
+            readOnly={locked}
             onChange={(items) => change("actionItems", items)}
           />
         </>
@@ -486,15 +572,30 @@ export function AllHandsWorkspace({
 
   return (
     <div className={styles.workspace} data-presenting={presenting}>
+      {/* Print only: compact header with the key numbers on one line. */}
+      <div className={styles.printHeader}>
+        <strong>Prologue All-Hands · {weekLabel}</strong>
+        <span>
+          Host: {host} · Next week: {nextWeekHost}
+          {meeting.snapshotLabel ? ` · ${meeting.snapshotLabel}` : ""}
+        </span>
+        <span>{keyNumbers}</span>
+      </div>
       <header className={styles.pageHeader}>
         <div className={styles.pageTitle}>
           <p className={styles.eyebrow}>Monday all-hands · 10:00–11:00 · breakout 11:00–11:30</p>
           <h1>{weekLabel}</h1>
           <p className={styles.savedLine}>{savedLine}</p>
+          {meeting.snapshotLabel ? (
+            <p className={styles.snapshotLine}>
+              {meeting.snapshotLabel}
+              {locked ? " · notes locked" : " · unlocked for edits"}
+            </p>
+          ) : null}
         </div>
         <div className={styles.pageActions}>
           <span className={styles.saveStatus} data-state={state.kind} role="status">
-            {status}
+            {locked ? "Read-only" : status}
           </span>
           <Link className={styles.ghostButton} href={previousWeekHref}>
             ← Previous week
@@ -502,8 +603,13 @@ export function AllHandsWorkspace({
           <Link className={styles.ghostButton} href={nextWeekHref}>
             Next week →
           </Link>
-          <button type="button" className={styles.ghostButton} onClick={() => window.print()}>
-            Print
+          <button
+            type="button"
+            className={styles.ghostButton}
+            aria-expanded={printTip}
+            onClick={() => setPrintTip((value) => !value)}
+          >
+            {meeting.held ? "Download PDF" : "Print"}
           </button>
           <button
             type="button"
@@ -516,12 +622,68 @@ export function AllHandsWorkspace({
           >
             {presenting ? "Exit presenting" : `▶ Present · ${totalMinutes} min`}
           </button>
+          {!meeting.held || !locked ? (
+            <button
+              type="button"
+              className={styles.ghostButton}
+              disabled={meetingPending}
+              onClick={markHeld}
+              title="Saves this week's numbers and notes as shown, then locks the week"
+            >
+              {meetingPending ? "Saving…" : meeting.held ? "Mark held again" : "Mark meeting held"}
+            </button>
+          ) : null}
+          {meeting.held ? (
+            <a className={styles.ghostButton} href={mailto}>
+              Email summary to team
+            </a>
+          ) : null}
+          {meeting.held && locked && meeting.canUnlock ? (
+            <button
+              type="button"
+              className={styles.settingsLink}
+              disabled={meetingPending}
+              onClick={unlock}
+            >
+              Unlock
+            </button>
+          ) : null}
+          <Link className={styles.settingsLink} href={archiveHref}>
+            Archive
+          </Link>
+          <Link className={styles.settingsLink} href={historyHref}>
+            History
+          </Link>
           {settingsHref ? (
             <Link className={styles.settingsLink} href={settingsHref}>
               Settings
             </Link>
           ) : null}
         </div>
+        {printTip ? (
+          <div className={styles.printTip} role="note">
+            <span>
+              Tip: in the print dialog choose <b>Save as PDF</b> if you want a file, and turn off{" "}
+              <b>Headers and footers</b> (under More settings). The page prints its own footer with
+              page numbers.
+            </span>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => {
+                setPrintTip(false);
+                window.setTimeout(() => window.print(), 50);
+              }}
+            >
+              Print now
+            </button>
+          </div>
+        ) : null}
+        {meetingMessage ? (
+          <p className={styles.meetingMessage} role="alert">
+            {meetingMessage}
+          </p>
+        ) : null}
       </header>
 
       <section className={styles.hero} aria-label="This week at a glance">
@@ -539,6 +701,7 @@ export function AllHandsWorkspace({
               value={notes.hostOverride}
               placeholder="e.g. KEK"
               maxLength={40}
+              disabled={locked}
               onChange={(event) => change("hostOverride", event.target.value)}
             />
           </label>
@@ -590,6 +753,10 @@ export function AllHandsWorkspace({
           </section>
         ))}
       </div>
+
+      {emptyTitles.length ? (
+        <p className={styles.printOnly}>Nothing this week: {emptyTitles.join(", ")}.</p>
+      ) : null}
 
       {presenting ? (
         <div className={styles.presenter} role="region" aria-label="Presenter controls">

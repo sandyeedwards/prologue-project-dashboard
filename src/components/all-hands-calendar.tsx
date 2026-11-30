@@ -21,9 +21,12 @@ const SOURCE_NOTE: Record<CalendarEntry["source"], string | null> = {
 export function CalendarEntryLine({
   entry,
   withDates = false,
+  readOnly = false,
 }: {
   entry: CalendarEntry;
   withDates?: boolean;
+  /** Snapshot view: no Confirm / remove buttons. */
+  readOnly?: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -44,7 +47,7 @@ export function CalendarEntryLine({
     <span className={styles.calendarEntry} data-pending={pending}>
       <span>{entryLabel(entry, withDates)}</span>
       {note ? <small> · {note}</small> : null}
-      {entry.source === "manual" ? (
+      {entry.source === "manual" && !readOnly ? (
         <span className={styles.entryTools}>
           {entry.status === "TENTATIVE" ? (
             <button

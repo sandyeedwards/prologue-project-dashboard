@@ -1128,3 +1128,40 @@ export const allHandsCalendarEntries = pgTable(
     ),
   ],
 );
+
+/**
+ * A meeting marked held: a snapshot of that week's numbers as shown, plus the lock. Past weeks
+ * with a snapshot show it instead of recalculated live numbers.
+ */
+export const allHandsMeetings = pgTable(
+  "all_hands_meetings",
+  {
+    weekStart: date("week_start", { mode: "string" }).primaryKey(),
+    heldAt: timestamp("held_at", { withTimezone: true }).notNull(),
+    heldByUserId: uuid("held_by_user_id").references(() => appUsers.id, { onDelete: "set null" }),
+    snapshot: jsonb("snapshot").notNull(),
+    locked: boolean("locked").default(true).notNull(),
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }),
+    unlockedByUserId: uuid("unlocked_by_user_id").references(() => appUsers.id, {
+      onDelete: "set null",
+    }),
+    ...auditColumns,
+  },
+  (table) => [
+    check("all_hands_meetings_week_monday_check", sql`extract(isodow from ${table.weekStart}) = 1`),
+  ],
+);
+
+/** Earlier saves of a week's notes (autosaves by the same person within minutes are merged). */
+export const allHandsNotesHistory = pgTable(
+  "all_hands_notes_history",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    version: integer("version").notNull(),
+    notes: jsonb("notes").notNull(),
+    savedByUserId: uuid("saved_by_user_id").references(() => appUsers.id, { onDelete: "set null" }),
+    savedAt: timestamp("saved_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("all_hands_notes_history_week_idx").on(table.weekStart, table.savedAt)],
+);

@@ -7,7 +7,7 @@ import type {
   WeekHighlights,
 } from "@/lib/all-hands/all-hands-data";
 import { CalendarEntryLine, CalendarQuickAdd } from "@/components/all-hands-calendar";
-import type { CalendarEntry, PlacedCalendar } from "@/lib/all-hands/calendar";
+import { entryLabel, type CalendarEntry, type PlacedCalendar } from "@/lib/all-hands/calendar";
 import type { CalendarState } from "@/lib/all-hands/calendar-data";
 import { dateLabel, hours, money, reportingTimestamp } from "@/lib/reporting/format";
 import styles from "./all-hands.module.css";
@@ -241,12 +241,15 @@ export function WeekAhead({
   highlights,
   teamworkBase,
   calendar,
+  readOnly = false,
 }: {
   weekStart: string;
   highlights: WeekHighlights | null;
   teamworkBase: string | null;
   /** Calendar entries for each day, shown above that day's tasks. */
   calendar: PlacedCalendar["byDay"] | null;
+  /** Snapshot view: no confirm/remove buttons. */
+  readOnly?: boolean;
 }) {
   const due = highlights?.dueThisWeek ?? [];
   const days = weekDays(weekStart).map((day) => ({
@@ -287,7 +290,7 @@ export function WeekAhead({
               <ul className={styles.dayEntries}>
                 {day.entries.map((entry) => (
                   <li key={entry.id}>
-                    <CalendarEntryLine entry={entry} />
+                    <CalendarEntryLine entry={entry} readOnly={readOnly} />
                   </li>
                 ))}
               </ul>
@@ -312,6 +315,47 @@ export function WeekAhead({
       </div>
       {weekend.length ? (
         <p className={styles.muted}>{weekend.length} more due over the weekend.</p>
+      ) : null}
+      {/* Print: one Mon–Fri table listing every task, calendar entries first. */}
+      <table className={styles.printWeek}>
+        <thead>
+          <tr>
+            {days.map((day) => (
+              <th key={day.iso} scope="col">
+                {day.name} {dateLabel(day.iso).replace(/, \d{4}$/, "")}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            {days.map((day) => (
+              <td key={day.iso}>
+                {day.entries.map((entry) => (
+                  <p key={entry.id} className={styles.printEntry}>
+                    {entryLabel(entry)}
+                  </p>
+                ))}
+                {day.tasks.map((task) => (
+                  <p key={task.id}>
+                    {task.name}
+                    <small>
+                      {" "}
+                      · {task.projectName}
+                      {task.assignees.length ? ` · ${task.assignees.join(", ")}` : ""}
+                    </small>
+                  </p>
+                ))}
+                {!day.entries.length && !day.tasks.length ? <p>—</p> : null}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      {weekend.length ? (
+        <p className={styles.printOnly}>
+          Weekend: {weekend.map((task) => `${task.name} (${task.projectName})`).join("; ")}
+        </p>
       ) : null}
     </div>
   );
@@ -493,9 +537,13 @@ export function CalendarSection({
   longRange,
   earlierNotes,
   isAdmin,
+  frozen = false,
 }: {
   weekStart: string;
+  /** Live calendar (null in a snapshot, or when it couldn't load). */
   calendar: CalendarState | null;
+  /** Snapshot of a held meeting: show what was there, no adding or removing. */
+  frozen?: boolean;
   longRange: CalendarEntry[];
   /** Free-text calendar notes saved before structured entries, shown read-only. */
   earlierNotes: { calendar: string; longRange: string };
@@ -510,7 +558,7 @@ export function CalendarSection({
           team={calendar.team}
           defaultDate={weekStart}
         />
-      ) : (
+      ) : frozen ? null : (
         <Unavailable>The calendar could not be loaded.</Unavailable>
       )}
       <div>
@@ -519,7 +567,7 @@ export function CalendarSection({
           <ul className={styles.longRange}>
             {longRange.map((entry) => (
               <li key={entry.id}>
-                <CalendarEntryLine entry={entry} withDates />
+                <CalendarEntryLine entry={entry} withDates readOnly={frozen} />
               </li>
             ))}
           </ul>
