@@ -1,19 +1,17 @@
-import Link from "next/link";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type {
   DueTask,
   PipelineState,
-  ProjectInsights,
+  UtilizationPerson,
   UtilizationSnapshot,
   WeekHighlights,
 } from "@/lib/all-hands/all-hands-data";
 import { dateLabel, hours, money, reportingTimestamp } from "@/lib/reporting/format";
-import { projectDisplayName } from "@/lib/reporting/project-number";
 import styles from "./all-hands.module.css";
 
-/** Read-only agenda sections filled in from HubSpot, MMM and Time Reporting. */
+/** Read-only agenda sections filled in from Teamwork, HubSpot and Time & Payroll. */
 
-const compact = (value: number) =>
+export const compactMoney = (value: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
@@ -21,12 +19,21 @@ const compact = (value: number) =>
     maximumFractionDigits: Math.abs(value) >= 10_000 ? 1 : 0,
   }).format(value);
 
-function percentOf(part: number, whole: number): number | null {
-  return whole > 0 ? (part / whole) * 100 : null;
+function percentText(value: number | null): string {
+  return value === null ? "—" : `${value.toFixed(0)}%`;
 }
 
 function Unavailable({ children }: { children: ReactNode }) {
   return <p className={styles.unavailable}>{children}</p>;
+}
+
+/** Open pipeline totals across pipelines, or null when HubSpot is unavailable. */
+export function openPipelineTotals(pipeline: PipelineState) {
+  if (!pipeline.ok) return null;
+  return pipeline.overview.pipelines.reduce(
+    (total, row) => ({ deals: total.deals + row.openCount, amount: total.amount + row.amount }),
+    { deals: 0, amount: 0 },
+  );
 }
 
 /* ---------- At a glance ---------- */
@@ -35,13 +42,11 @@ function Tile({
   label,
   value,
   note,
-  tone,
   href,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   note?: ReactNode;
-  tone?: "good" | "watch" | "neutral";
   href?: string;
 }) {
   const body = (
@@ -52,13 +57,11 @@ function Tile({
     </>
   );
   return href ? (
-    <a className={styles.tile} data-tone={tone ?? "neutral"} href={href}>
+    <a className={styles.tile} href={href}>
       {body}
     </a>
   ) : (
-    <div className={styles.tile} data-tone={tone ?? "neutral"}>
-      {body}
-    </div>
+    <div className={styles.tile}>{body}</div>
   );
 }
 
@@ -66,78 +69,70 @@ export function Glance({
   highlights,
   utilization,
   pipeline,
-  insights,
 }: {
   highlights: WeekHighlights | null;
   utilization: UtilizationSnapshot | null;
   pipeline: PipelineState;
-  insights: ProjectInsights | null;
 }) {
   const trend =
-    utilization && utilization.priorTotalMinutes !== null && utilization.priorTotalMinutes > 0
+    utilization && utilization.priorTotalMinutes
       ? ((utilization.totalMinutes - utilization.priorTotalMinutes) /
           utilization.priorTotalMinutes) *
         100
       : null;
-  const billable = utilization
-    ? percentOf(utilization.billableMinutes, utilization.totalMinutes)
-    : null;
-  const openDeals = pipeline.ok
-    ? pipeline.pipelines.reduce((sum, row) => sum + row.openCount, 0)
-    : null;
-  const openAmount = pipeline.ok
-    ? pipeline.pipelines.reduce((sum, row) => sum + row.amount, 0)
-    : null;
+  const open = openPipelineTotals(pipeline);
   return (
     <div className={styles.glance}>
       <Tile
         label="Hours logged last week"
-        value={utilization ? hours(utilization.totalMinutes) : "Missing"}
+        value={utilization ? hours(utilization.totalMinutes) : "—"}
         href="#section-projects"
         note={
-          trend === null ? null : (
-            <em data-direction={trend >= 0 ? "up" : "down"}>
-              {trend >= 0 ? "▲" : "▼"} {Math.abs(trend).toFixed(0)}% vs week before
-            </em>
-          )
+          trend === null
+            ? undefined
+            : `${trend >= 0 ? "+" : "−"}${Math.abs(trend).toFixed(0)}% vs week before`
         }
       />
       <Tile
         label="Billable"
-        value={billable === null ? "Missing" : `${billable.toFixed(0)}%`}
-        tone={billable === null ? "neutral" : billable >= 75 ? "good" : "watch"}
+        value={utilization ? percentText(utilization.team.billablePercent) : "—"}
         href="#section-projects"
-        note="of hours logged"
-      />
-      <Tile
-        label="Tasks finished last week"
-        value={highlights ? String(highlights.tasksCompleted) : "Missing"}
-        tone="good"
-        href="#section-wins"
         note={
-          highlights?.projectsCompleted.length
-            ? `${highlights.projectsCompleted.length} project${highlights.projectsCompleted.length === 1 ? "" : "s"} wrapped up`
-            : undefined
+          utilization && utilization.targetPercent !== null
+            ? `target ${utilization.targetPercent}%`
+            : "billable staff"
         }
       />
       <Tile
+        label="Tasks finished last week"
+        value={highlights ? String(highlights.tasksCompleted) : "—"}
+        href="#section-wins"
+      />
+      <Tile
         label="Due this week"
-        value={highlights ? String(highlights.dueThisWeek.length) : "Missing"}
+        value={highlights ? String(highlights.dueThisWeekCount) : "—"}
         href="#section-calendar"
-        tone={insights && insights.overdueTasks > 0 ? "watch" : "neutral"}
-        note={insights ? `${insights.overdueTasks} overdue` : undefined}
+        note={
+          highlights ? (
+            <>
+              <b className={styles.overdue}>{highlights.overdueCount}</b> overdue
+            </>
+          ) : undefined
+        }
       />
       <Tile
         label="Open pipeline"
-        value={openAmount === null ? "Missing" : compact(openAmount)}
+        value={open ? compactMoney(open.amount) : "—"}
         href="#section-pipeline"
-        note={openDeals === null ? "HubSpot unavailable" : `${openDeals} open deals`}
+        note={open ? `${open.deals} open deals` : undefined}
       />
     </div>
   );
 }
 
 /* ---------- Wins ---------- */
+
+const TASKS_PER_PROJECT = 5;
 
 export function Wins({
   highlights,
@@ -158,67 +153,68 @@ export function Wins({
       <p className={styles.muted}>
         {dateLabel(highlights.lastWeekStart)} – {dateLabel(highlights.lastWeekEnd)}
       </p>
-      {nothing ? (
-        <p className={styles.quiet}>A quiet week on paper. Share a win from the floor!</p>
-      ) : null}
-      <div className={styles.winGrid}>
+      {nothing ? <p className={styles.muted}>Nothing recorded last week.</p> : null}
+      <div className={styles.winColumns}>
         {won && won.deals.length ? (
-          <div className={styles.winCard} data-kind="deal">
-            <strong>
-              {won.deals.length} deal{won.deals.length === 1 ? "" : "s"} won
-              {won.amount > 0 ? ` · ${compact(won.amount)}` : ""}
-            </strong>
-            <ul>
-              {won.deals.slice(0, 6).map((deal) => (
+          <div>
+            <h3>
+              Deals won · {won.deals.length}
+              {won.amount > 0 ? ` · ${money(won.amount)}` : ""}
+            </h3>
+            <ul className={styles.plainList}>
+              {won.deals.map((deal) => (
                 <li key={deal.id}>
-                  {deal.name}
-                  <small>{deal.amount === null ? "Amount missing" : money(deal.amount)}</small>
+                  {deal.name}{" "}
+                  <small>{deal.amount === null ? "amount missing" : money(deal.amount)}</small>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
         {highlights.projectsCompleted.length ? (
-          <div className={styles.winCard} data-kind="done">
-            <strong>
-              {highlights.projectsCompleted.length} project
-              {highlights.projectsCompleted.length === 1 ? "" : "s"} completed
-            </strong>
-            <ul>
-              {highlights.projectsCompleted.slice(0, 6).map((project) => (
+          <div>
+            <h3>Projects completed · {highlights.projectsCompleted.length}</h3>
+            <ul className={styles.plainList}>
+              {highlights.projectsCompleted.map((project) => (
                 <li key={project.id}>
-                  <Link href={`/projects/${project.id}`}>
-                    {projectDisplayName(project.name, project.projectNumber)}
-                  </Link>
+                  <a href={`/projects/${project.id}`}>{project.name}</a>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
         {highlights.projectsStarted.length ? (
-          <div className={styles.winCard} data-kind="new">
-            <strong>
-              {highlights.projectsStarted.length} new project
-              {highlights.projectsStarted.length === 1 ? "" : "s"} kicked off
-            </strong>
-            <ul>
-              {highlights.projectsStarted.slice(0, 6).map((project) => (
+          <div>
+            <h3>Projects kicked off · {highlights.projectsStarted.length}</h3>
+            <ul className={styles.plainList}>
+              {highlights.projectsStarted.map((project) => (
                 <li key={project.id}>
-                  <Link href={`/projects/${project.id}`}>
-                    {projectDisplayName(project.name, project.projectNumber)}
-                  </Link>
+                  <a href={`/projects/${project.id}`}>{project.name}</a>
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
-        <div className={styles.winCard} data-kind="tasks">
-          <strong>{highlights.tasksCompleted} tasks finished</strong>
-          <p>Across all reporting projects in Teamwork.</p>
-        </div>
       </div>
-      {!pipeline.ok ? (
-        <p className={styles.muted}>Deals won are missing: {pipeline.message}</p>
+      {highlights.finishedByProject.length ? (
+        <div>
+          <h3>Tasks finished · {highlights.tasksCompleted}</h3>
+          <ul className={styles.finished}>
+            {highlights.finishedByProject.map((project) => (
+              <li key={project.id}>
+                <strong>
+                  {project.name} <small>({project.tasks.length})</small>
+                </strong>
+                <span>
+                  {project.tasks.slice(0, TASKS_PER_PROJECT).join(" · ")}
+                  {project.tasks.length > TASKS_PER_PROJECT
+                    ? ` · +${project.tasks.length - TASKS_PER_PROJECT} more`
+                    : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   );
@@ -227,6 +223,15 @@ export function Wins({
 /* ---------- This week by day ---------- */
 
 const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const TASKS_PER_DAY = 6;
+
+export function weekDays(weekStart: string) {
+  return DAY_NAMES.map((name, index) => {
+    const date = new Date(`${weekStart}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + index);
+    return { name, iso: date.toISOString().slice(0, 10) };
+  });
+}
 
 export function WeekAhead({
   weekStart,
@@ -239,16 +244,14 @@ export function WeekAhead({
 }) {
   if (!highlights)
     return <Unavailable>This week&apos;s due dates could not be loaded.</Unavailable>;
-  const days = DAY_NAMES.map((name, index) => {
-    const date = new Date(`${weekStart}T00:00:00.000Z`);
-    date.setUTCDate(date.getUTCDate() + index);
-    const iso = date.toISOString().slice(0, 10);
-    return { name, iso, tasks: highlights.dueThisWeek.filter((task) => task.dueDate === iso) };
-  });
+  const days = weekDays(weekStart).map((day) => ({
+    ...day,
+    tasks: highlights.dueThisWeek.filter((task) => task.dueDate === day.iso),
+  }));
   const weekend = highlights.dueThisWeek.filter(
     (task) => !days.some((day) => day.iso === task.dueDate),
   );
-  const taskLabel = (task: DueTask) => (
+  const taskLine = (task: DueTask) => (
     <li key={task.id}>
       {teamworkBase ? (
         <a href={`${teamworkBase}/app/tasks/${task.teamworkId}`} target="_blank" rel="noreferrer">
@@ -258,8 +261,7 @@ export function WeekAhead({
         <span>{task.name}</span>
       )}
       <small>
-        {task.projectNumber ?? task.projectName}
-        {task.assignees.length ? ` · ${task.assignees.join(", ")}` : " · Unassigned"}
+        {task.projectName} · {task.assignees.length ? task.assignees.join(", ") : "Unassigned"}
       </small>
     </li>
   );
@@ -268,7 +270,7 @@ export function WeekAhead({
       <h3>Due this week in Teamwork</h3>
       <div className={styles.days}>
         {days.map((day) => (
-          <div key={day.iso} className={styles.day} data-empty={day.tasks.length === 0}>
+          <div key={day.iso} className={styles.day}>
             <header>
               <strong>{day.name}</strong>
               <small>{dateLabel(day.iso).replace(/, \d{4}$/, "")}</small>
@@ -276,9 +278,14 @@ export function WeekAhead({
             </header>
             {day.tasks.length ? (
               <ul>
-                {day.tasks.slice(0, 6).map(taskLabel)}
-                {day.tasks.length > 6 ? (
-                  <li className={styles.more}>+{day.tasks.length - 6} more</li>
+                {day.tasks.slice(0, TASKS_PER_DAY).map(taskLine)}
+                {day.tasks.length > TASKS_PER_DAY ? (
+                  <li className={styles.moreTasks}>
+                    <details>
+                      <summary>+{day.tasks.length - TASKS_PER_DAY} more</summary>
+                      <ul>{day.tasks.slice(TASKS_PER_DAY).map(taskLine)}</ul>
+                    </details>
+                  </li>
                 ) : null}
               </ul>
             ) : (
@@ -288,10 +295,7 @@ export function WeekAhead({
         ))}
       </div>
       {weekend.length ? (
-        <p className={styles.muted}>
-          {weekend.length} more due over the weekend.
-          {highlights.dueThisWeek.length >= 80 ? " Showing the first 80 tasks." : ""}
-        </p>
+        <p className={styles.muted}>{weekend.length} more due over the weekend.</p>
       ) : null}
     </div>
   );
@@ -299,188 +303,167 @@ export function WeekAhead({
 
 /* ---------- Pipeline ---------- */
 
-export function Pipeline({ state }: { state: PipelineState }) {
-  if (!state.ok) return <Unavailable>Pipeline unavailable: {state.message}</Unavailable>;
-  if (!state.pipelines.length) return <p className={styles.muted}>HubSpot has no open deals.</p>;
+export function Pipeline({
+  state,
+  boardUrl,
+}: {
+  state: PipelineState;
+  /** HubSpot deals board; null when HUBSPOT_PORTAL_ID is not set. */
+  boardUrl: string | null;
+}) {
+  const goTo = boardUrl ? (
+    <a className={styles.goTo} href={boardUrl} target="_blank" rel="noreferrer">
+      Go to pipeline ↗
+    </a>
+  ) : null;
+  if (!state.ok)
+    return (
+      <div className={styles.pipelines}>
+        <div className={styles.sectionTools}>{goTo}</div>
+        <Unavailable>Pipeline unavailable: {state.message}</Unavailable>
+      </div>
+    );
+  const { pipelines, excluded } = state.overview;
   return (
     <div className={styles.pipelines}>
-      {state.pipelines.map((pipeline) => {
+      <div className={styles.sectionTools}>{goTo}</div>
+      {!pipelines.length ? <p className={styles.muted}>HubSpot has no open deals.</p> : null}
+      {pipelines.map((pipeline) => {
         const widest = Math.max(1, ...pipeline.stages.map((stage) => stage.amount));
         return (
-          <details key={pipeline.id} className={styles.pipeline} open>
-            <summary>
-              <strong>{pipeline.label}</strong>
-              <span>
-                {pipeline.openCount} open · {compact(pipeline.amount)}
+          <div key={pipeline.id} className={styles.pipeline}>
+            <h3>
+              {pipeline.label}{" "}
+              <small>
+                {pipeline.openCount} open · {money(pipeline.amount)}
                 {pipeline.unpriced ? ` + ${pipeline.unpriced} without an amount` : ""}
-              </span>
-            </summary>
-            <ol className={styles.funnel}>
-              {pipeline.stages.map((stage) => (
-                <li key={stage.label}>
-                  <span className={styles.funnelLabel}>{stage.label}</span>
-                  <span className={styles.funnelTrack} aria-hidden="true">
-                    <span style={{ width: `${Math.max((stage.amount / widest) * 100, 2)}%` }} />
-                  </span>
-                  <span className={styles.funnelValue}>
-                    <strong>{compact(stage.amount)}</strong>
-                    <small>
-                      {stage.count} deal{stage.count === 1 ? "" : "s"}
-                      {stage.unpriced ? ` · ${stage.unpriced} no amount` : ""}
-                    </small>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <div className={styles.dealLists}>
-              <div className={styles.dealList} data-kind="soon">
-                <h3>Closing in the next 30 days ({pipeline.closingSoonCount})</h3>
-                {pipeline.closingSoon.length ? (
-                  <ul>
-                    {pipeline.closingSoon.map((deal) => (
-                      <li key={deal.id}>
-                        <span>{deal.name}</span>
-                        <small>
-                          {dateLabel(deal.closeDate)} · {deal.stage} ·{" "}
-                          {deal.amount === null ? "Amount missing" : money(deal.amount)}
-                        </small>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className={styles.muted}>None.</p>
-                )}
-              </div>
-              <div className={styles.dealList} data-kind="late">
-                <h3>Past close date, still open ({pipeline.pastCloseCount})</h3>
-                {pipeline.pastClose.length ? (
-                  <ul>
-                    {pipeline.pastClose.map((deal) => (
-                      <li key={deal.id}>
-                        <span>{deal.name}</span>
-                        <small>
-                          was {dateLabel(deal.closeDate)} · {deal.stage}
-                        </small>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className={styles.muted}>None. Nice!</p>
-                )}
-                {pipeline.undated ? (
-                  <p className={styles.muted}>
-                    {pipeline.undated} open deal{pipeline.undated === 1 ? " has" : "s have"} no
-                    close date.
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          </details>
+              </small>
+            </h3>
+            <table className={styles.stageTable}>
+              <thead>
+                <tr>
+                  <th scope="col">Stage</th>
+                  <th scope="col" className={styles.barCol}>
+                    <span className={styles.srOnly}>Share</span>
+                  </th>
+                  <th scope="col">Deals</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pipeline.stages.map((stage) => (
+                  <tr key={stage.label}>
+                    <td>{stage.label}</td>
+                    <td className={styles.barCol} aria-hidden="true">
+                      <span className={styles.bar}>
+                        <span style={{ width: `${Math.max((stage.amount / widest) * 100, 2)}%` }} />
+                      </span>
+                    </td>
+                    <td>{stage.count}</td>
+                    <td>
+                      {money(stage.amount)}
+                      {stage.unpriced ? <small> · {stage.unpriced} no amount</small> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         );
       })}
       <p className={styles.muted}>
-        Read from HubSpot at {reportingTimestamp(state.loadedAt)} (refreshes every 10 minutes).
+        {excluded.length
+          ? `Not counted as open: ${excluded
+              .map(
+                (row) =>
+                  `${row.stage} (${row.count} deal${row.count === 1 ? "" : "s"}, ${compactMoney(row.amount)})`,
+              )
+              .join("; ")}. `
+          : ""}
+        Read from HubSpot at {reportingTimestamp(state.loadedAt)}; refreshes every 10 minutes.
       </p>
     </div>
   );
 }
 
-/* ---------- Projects ---------- */
+/* ---------- Utilization ---------- */
 
-export function Insights({ insights }: { insights: ProjectInsights | null }) {
-  if (!insights) return <Unavailable>Project data could not be loaded.</Unavailable>;
+export function changeText(
+  person: Pick<UtilizationPerson, "billablePercent" | "priorBillablePercent">,
+): string {
+  if (person.billablePercent === null || person.priorBillablePercent === null) return "—";
+  const points = person.billablePercent - person.priorBillablePercent;
+  if (Math.abs(points) < 0.5) return "no change";
+  return `${points > 0 ? "+" : "−"}${Math.abs(points).toFixed(0)} pts`;
+}
+
+function PeopleTable({ people, caption }: { people: UtilizationPerson[]; caption: string }) {
   return (
-    <div className={styles.insights}>
-      <div className={styles.stats}>
-        <div>
-          <strong>{insights.activeProjects}</strong>
-          <small>Active projects</small>
-        </div>
-        <div data-tone={insights.needingAttention ? "watch" : "good"}>
-          <strong>{insights.needingAttention}</strong>
-          <small>Need attention</small>
-        </div>
-        <div data-tone={insights.overdueTasks ? "alert" : "good"}>
-          <strong>{insights.overdueTasks}</strong>
-          <small>Overdue tasks</small>
-        </div>
-        <div>
-          <strong>{insights.dueThisWeek}</strong>
-          <small>Due this week</small>
-        </div>
-      </div>
-      {insights.watchList.length ? (
-        <>
-          <h3>Watch list</h3>
-          <ul className={styles.watchList}>
-            {insights.watchList.map((project) => (
-              <li key={project.id}>
-                <Link href={`/projects/${project.id}`}>
-                  <strong>{projectDisplayName(project.name, project.projectNumber)}</strong>
-                  <small>{project.reason}</small>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : (
-        <p className={styles.quiet}>No projects with red flags this week.</p>
-      )}
-      <p>
-        <Link href="/mmm">Open MMM for the full project review →</Link>
-      </p>
-    </div>
+    <table className={styles.utilTable}>
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Person</th>
+          <th scope="col">Logged</th>
+          <th scope="col">Billable h</th>
+          <th scope="col">Billable %</th>
+          <th scope="col">Expected</th>
+          <th scope="col">Change vs week before</th>
+        </tr>
+      </thead>
+      <tbody>
+        {people.map((person) => (
+          <tr key={person.personId}>
+            <td>{person.name}</td>
+            <td>{hours(person.totalMinutes)}</td>
+            <td>{hours(person.billableMinutes)}</td>
+            <td>{percentText(person.billablePercent)}</td>
+            <td>{hours(person.expectedMinutes)}</td>
+            <td>{changeText(person)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
   if (!data) return <Unavailable>Utilization could not be loaded.</Unavailable>;
-  const team = percentOf(data.billableMinutes, data.totalMinutes);
-  const widest = Math.max(1, ...(data.people ?? []).map((person) => person.totalMinutes));
+  const teamChange =
+    data.team.billablePercent !== null && data.team.priorBillablePercent !== null
+      ? data.team.billablePercent - data.team.priorBillablePercent
+      : null;
   return (
     <div className={styles.utilization}>
       <h3>
-        Utilization last week ({dateLabel(data.startDate)} – {dateLabel(data.endDate)})
+        Utilization · week of {dateLabel(data.startDate)} – {dateLabel(data.endDate)}
       </h3>
-      <div className={styles.utilTeam}>
-        <div
-          className={styles.ring}
-          style={{ "--ring": `${team ?? 0}` } as CSSProperties}
-          role="img"
-          aria-label={team === null ? "No time logged" : `${team.toFixed(0)}% billable`}
-        >
-          <span>{team === null ? "—" : `${team.toFixed(0)}%`}</span>
-        </div>
-        <p>
-          <strong>billable</strong> · {hours(data.totalMinutes)} logged of{" "}
-          {hours(data.expectedMinutes)} expected
-        </p>
-      </div>
-      {data.people?.length ? (
-        <ul className={styles.people}>
-          {data.people.map((person) => {
-            const share = percentOf(person.billableMinutes, person.totalMinutes);
-            return (
-              <li key={person.name}>
-                <span>{person.name}</span>
-                <span
-                  className={styles.personBar}
-                  style={{ width: `${(person.totalMinutes / widest) * 100}%` }}
-                  aria-hidden="true"
-                >
-                  <span style={{ width: `${share ?? 0}%` }} />
-                </span>
-                <small>
-                  {hours(person.totalMinutes)} · {share === null ? "—" : `${share.toFixed(0)}%`}
-                </small>
-              </li>
-            );
-          })}
-        </ul>
+      <p className={styles.utilTeam}>
+        <strong>{percentText(data.team.billablePercent)} billable</strong>
+        {data.targetPercent !== null ? <span> · target {data.targetPercent}%</span> : null}
+        {teamChange !== null ? (
+          <span>
+            {" "}
+            · {teamChange >= 0 ? "+" : "−"}
+            {Math.abs(teamChange).toFixed(0)} pts vs week before
+          </span>
+        ) : null}
+        <span>
+          {" "}
+          · {hours(data.team.totalMinutes)} logged of {hours(data.team.expectedMinutes)} expected
+          (billable staff)
+        </span>
+      </p>
+      {data.staff?.length ? <PeopleTable people={data.staff} caption="Billable staff" /> : null}
+      {data.otherRoles?.length ? (
+        <PeopleTable
+          people={data.otherRoles}
+          caption="Other roles (not counted in the team billable %)"
+        />
       ) : null}
       <p className={styles.muted}>
-        Dark = billable, light = other time. Billable ÷ logged hours, the same rule as{" "}
-        <Link href="/time-reporting">Time &amp; Payroll</Link>.
+        Billable ÷ logged hours, the same rule as <a href="/time-reporting">Time &amp; Payroll</a>.
+        Sorted by billable %.
       </p>
     </div>
   );

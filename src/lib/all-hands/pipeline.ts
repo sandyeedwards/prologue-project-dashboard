@@ -11,15 +11,6 @@ export type PipelineDefinition = {
   stages: Array<{ id: string; label: string; displayOrder: number }>;
 };
 
-export type PipelineDeal = {
-  id: string;
-  name: string;
-  stage: string;
-  /** Null when HubSpot has no amount: shown as missing, never as $0. */
-  amount: number | null;
-  closeDate: string | null;
-};
-
 export type PipelineStageSummary = {
   label: string;
   count: number;
@@ -35,17 +26,15 @@ export type PipelineSummary = {
   amount: number;
   unpriced: number;
   stages: PipelineStageSummary[];
-  /** Open deals expected to close in the next 30 days. */
-  closingSoon: PipelineDeal[];
-  /** Open deals whose expected close date has passed: need a new date or an outcome. */
-  pastClose: PipelineDeal[];
-  closingSoonCount: number;
-  pastCloseCount: number;
-  /** Open deals with no expected close date. */
-  undated: number;
 };
 
-const LIST_LIMIT = 12;
+export type ExcludedStage = { pipeline: string; stage: string; count: number; amount: number };
+
+export type PipelineOverview = {
+  pipelines: PipelineSummary[];
+  /** Open deals in stages that don't count as open pipeline (e.g. "Hosting - Terminated"). */
+  excluded: ExcludedStage[];
+};
 
 function textValue(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -69,81 +58,85 @@ export function closeDateValue(value: unknown): string | null {
   return easternIsoDate(parsed);
 }
 
-function plusDays(date: string, days: number): string {
-  const value = new Date(`${date}T00:00:00.000Z`);
-  value.setUTCDate(value.getUTCDate() + days);
-  return value.toISOString().slice(0, 10);
-}
-
+/**
+ * Open deals by pipeline and stage. Deals in stages that don't count as open (per the admin
+ * setting) are left out of every total and listed separately so the page can say so.
+ */
 export function summarizePipelines(
   deals: readonly PipelineDealInput[],
   pipelines: readonly PipelineDefinition[],
-  today: string,
-): PipelineSummary[] {
-  const soonEnd = plusDays(today, 30);
+  countsAsOpen: (stage: { id: string; label: string }) => boolean = () => true,
+): PipelineOverview {
+  const definitions = new Map(pipelines.map((pipeline) => [pipeline.id, pipeline]));
   const byPipeline = new Map<string, PipelineDealInput[]>();
   for (const deal of deals) {
     const key = textValue(deal.properties?.pipeline) || "unknown";
     byPipeline.set(key, [...(byPipeline.get(key) ?? []), deal]);
   }
-  const definitions = new Map(pipelines.map((pipeline) => [pipeline.id, pipeline]));
-  return [...byPipeline.entries()]
+  const excluded = new Map<string, ExcludedStage>();
+  const summaries = [...byPipeline.entries()]
     .map(([pipelineId, rows]) => {
       const definition = definitions.get(pipelineId);
-      const stageOrder = new Map(
-        (definition?.stages ?? []).map((stage) => [stage.id, stage] as const),
-      );
-      const parsed = rows.map((deal) => {
-        const stageId = textValue(deal.properties?.dealstage);
-        return {
-          stageId,
-          deal: {
-            id: deal.id,
-            name: textValue(deal.properties?.dealname) || "Unnamed deal",
-            stage: stageOrder.get(stageId)?.label ?? (stageId || "No stage"),
-            amount: amountValue(deal.properties?.amount),
-            closeDate: closeDateValue(deal.properties?.closedate),
-          } satisfies PipelineDeal,
-        };
-      });
+      const pipelineLabel = definition?.label ?? "Unknown pipeline";
+      const stageById = new Map((definition?.stages ?? []).map((stage) => [stage.id, stage]));
       const stages = new Map<string, PipelineStageSummary & { order: number }>();
-      for (const { stageId, deal } of parsed) {
+      let openCount = 0;
+      let amount = 0;
+      let unpriced = 0;
+      for (const deal of rows) {
+        const stageId = textValue(deal.properties?.dealstage);
+        const stageLabel = stageById.get(stageId)?.label ?? (stageId || "No stage");
+        const dealAmount = amountValue(deal.properties?.amount);
+        if (!countsAsOpen({ id: stageId, label: stageLabel })) {
+          const key = `${pipelineId}:${stageId}`;
+          const current = excluded.get(key) ?? {
+            pipeline: pipelineLabel,
+            stage: stageLabel,
+            count: 0,
+            amount: 0,
+          };
+          current.count += 1;
+          current.amount += dealAmount ?? 0;
+          excluded.set(key, current);
+          continue;
+        }
         const current = stages.get(stageId) ?? {
-          label: deal.stage,
+          label: stageLabel,
           count: 0,
           amount: 0,
           unpriced: 0,
-          order: stageOrder.get(stageId)?.displayOrder ?? Number.MAX_SAFE_INTEGER,
+          order: stageById.get(stageId)?.displayOrder ?? Number.MAX_SAFE_INTEGER,
         };
         current.count += 1;
-        if (deal.amount === null) current.unpriced += 1;
-        else current.amount += deal.amount;
+        openCount += 1;
+        if (dealAmount === null) {
+          current.unpriced += 1;
+          unpriced += 1;
+        } else {
+          current.amount += dealAmount;
+          amount += dealAmount;
+        }
         stages.set(stageId, current);
       }
-      const all = parsed.map((row) => row.deal);
-      const byClose = (a: PipelineDeal, b: PipelineDeal) =>
-        (a.closeDate ?? "").localeCompare(b.closeDate ?? "") || a.name.localeCompare(b.name);
-      const soon = all.filter(
-        (deal) => deal.closeDate && deal.closeDate >= today && deal.closeDate <= soonEnd,
-      );
-      const past = all.filter((deal) => deal.closeDate && deal.closeDate < today);
       return {
         id: pipelineId,
-        label: definition?.label ?? "Unknown pipeline",
-        openCount: all.length,
-        amount: all.reduce((sum, deal) => sum + (deal.amount ?? 0), 0),
-        unpriced: all.filter((deal) => deal.amount === null).length,
+        label: pipelineLabel,
+        openCount,
+        amount,
+        unpriced,
         stages: [...stages.values()]
           .sort((a, b) => a.order - b.order || a.label.localeCompare(b.label))
-          .map(({ label, count, amount, unpriced }) => ({ label, count, amount, unpriced })),
-        closingSoon: soon.sort(byClose).slice(0, LIST_LIMIT),
-        pastClose: past.sort(byClose).slice(0, LIST_LIMIT),
-        closingSoonCount: soon.length,
-        pastCloseCount: past.length,
-        undated: all.filter((deal) => !deal.closeDate).length,
-      };
+          .map(({ label, count, amount: total, unpriced: missing }) => ({
+            label,
+            count,
+            amount: total,
+            unpriced: missing,
+          })),
+      } satisfies PipelineSummary;
     })
+    .filter((pipeline) => pipeline.openCount > 0)
     .sort((a, b) => b.openCount - a.openCount || a.label.localeCompare(b.label));
+  return { pipelines: summaries, excluded: [...excluded.values()] };
 }
 
 export type WonDeals = {

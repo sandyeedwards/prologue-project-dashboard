@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { saveAgendaNotes } from "@/app/all-hands/actions";
 import {
-  NOTE_SECTIONS,
+  hasItems,
   type ActionItem,
   type AllHandsNotes,
-  type NoteSectionKey,
+  type ListItem,
+  type ListSectionKey,
 } from "@/lib/all-hands/agenda";
 import styles from "@/app/all-hands/all-hands.module.css";
 
@@ -33,40 +35,101 @@ function timeLabel(iso: string): string {
   }).format(new Date(iso));
 }
 
-function NoteField({
-  title,
-  value,
+/** Keeps a list's focus on the row that was just added. */
+function useFocusNew() {
+  const [focusId, setFocusId] = useState<string | null>(null);
+  return { focusId, setFocusId };
+}
+
+function CarriedTag({ onKeep, onDone }: { onKeep: () => void; onDone: () => void }) {
+  return (
+    <span className={styles.carried}>
+      <em>from last week</em>
+      <button type="button" onClick={onKeep}>
+        Keep
+      </button>
+      <button type="button" onClick={onDone}>
+        Done
+      </button>
+    </span>
+  );
+}
+
+/** One item per line; Enter adds the next item, Backspace on an empty line removes it. */
+function ListInput({
+  label,
+  items,
   onChange,
   placeholder,
-  hideTitle = false,
 }: {
-  title: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  /** When the section heading already says it, keep the label for screen readers only. */
-  hideTitle?: boolean;
+  label: string;
+  items: ListItem[];
+  onChange: (items: ListItem[]) => void;
+  placeholder: string;
 }) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    element.style.height = "auto";
-    element.style.height = `${Math.max(element.scrollHeight, 64)}px`;
-  }, [value]);
+  const { focusId, setFocusId } = useFocusNew();
+  // An empty list still shows one line with the hint, so it's obvious where to type. It only
+  // becomes a saved item once something is typed (same id, so focus stays put).
+  const rows = items.length ? items : [{ id: "first", text: "" }];
+  const add = (afterIndex: number) => {
+    const id = newId();
+    setFocusId(id);
+    const next = [...rows];
+    next.splice(afterIndex + 1, 0, { id, text: "" });
+    onChange(next);
+  };
+  const update = (id: string, change: Partial<ListItem>) =>
+    onChange(rows.map((item) => (item.id === id ? { ...item, ...change } : item)));
+  const remove = (id: string) => onChange(rows.filter((item) => item.id !== id));
   return (
-    <label className={styles.note}>
-      <span className={hideTitle ? styles.srOnly : undefined}>{title}</span>
-      <textarea
-        ref={ref}
-        value={value}
-        placeholder={placeholder}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <div className={styles.printText} aria-hidden="true">
-        {value.trim() || "Nothing this week."}
-      </div>
-    </label>
+    <div className={styles.list} role="group" aria-label={label}>
+      <ul>
+        {rows.map((item, index) => (
+          <li key={item.id} data-carried={Boolean(item.fromWeek)}>
+            <span className={styles.bullet} aria-hidden="true">
+              •
+            </span>
+            <input
+              type="text"
+              value={item.text}
+              aria-label={`${label} item ${index + 1}`}
+              autoFocus={item.id === focusId}
+              placeholder={placeholder}
+              onChange={(event) => update(item.id, { text: event.target.value })}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  add(index);
+                }
+                if (event.key === "Backspace" && !item.text) {
+                  event.preventDefault();
+                  remove(item.id);
+                }
+              }}
+            />
+            <span className={styles.printText}>{item.text}</span>
+            {item.fromWeek ? (
+              <CarriedTag
+                onKeep={() => update(item.id, { fromWeek: undefined })}
+                onDone={() => remove(item.id)}
+              />
+            ) : items.length ? (
+              <button
+                type="button"
+                className={styles.remove}
+                aria-label={`Remove ${item.text || "item"}`}
+                onClick={() => remove(item.id)}
+              >
+                ×
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <button type="button" className={styles.addButton} onClick={() => add(rows.length - 1)}>
+        + Add {rows.length ? "another" : "an item"}
+      </button>
+    </div>
   );
 }
 
@@ -77,18 +140,20 @@ function ActionItems({
   items: ActionItem[];
   onChange: (items: ActionItem[]) => void;
 }) {
-  const [focusId, setFocusId] = useState<string | null>(null);
+  const { focusId, setFocusId } = useFocusNew();
   const update = (id: string, change: Partial<ActionItem>) =>
     onChange(items.map((item) => (item.id === id ? { ...item, ...change } : item)));
+  const add = () => {
+    const id = newId();
+    setFocusId(id);
+    onChange([...items, { id, text: "", done: false }]);
+  };
   const open = items.filter((item) => !item.done).length;
   return (
     <div className={styles.actionItems}>
       <h3>
         Action items <span className={styles.count}>{open} open</span>
       </h3>
-      {items.length ? null : (
-        <p className={styles.muted}>No follow-ups yet. Add one as deals come up.</p>
-      )}
       <ul>
         {items.map((item) => (
           <li key={item.id} data-done={item.done}>
@@ -102,15 +167,13 @@ function ActionItems({
               type="text"
               value={item.text}
               autoFocus={item.id === focusId}
-              placeholder="e.g. St. Christophers master planning: send proposal"
+              placeholder="e.g. St. Christophers – send proposal"
               aria-label="Action item"
               onChange={(event) => update(item.id, { text: event.target.value })}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
-                  const id = newId();
-                  setFocusId(id);
-                  onChange([...items, { id, text: "", done: false }]);
+                  add();
                 }
               }}
             />
@@ -118,91 +181,137 @@ function ActionItems({
               {item.done ? "✓ " : "☐ "}
               {item.text}
             </span>
-            <button
-              type="button"
-              className={styles.remove}
-              aria-label={`Remove ${item.text || "action item"}`}
-              onClick={() => onChange(items.filter((row) => row.id !== item.id))}
-            >
-              ×
-            </button>
+            {item.fromWeek ? (
+              <CarriedTag
+                onKeep={() => update(item.id, { fromWeek: undefined })}
+                onDone={() => update(item.id, { done: true, fromWeek: undefined })}
+              />
+            ) : (
+              <button
+                type="button"
+                className={styles.remove}
+                aria-label={`Remove ${item.text || "action item"}`}
+                onClick={() => onChange(items.filter((row) => row.id !== item.id))}
+              >
+                ×
+              </button>
+            )}
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className={styles.addButton}
-        onClick={() => {
-          const id = newId();
-          setFocusId(id);
-          onChange([...items, { id, text: "", done: false }]);
-        }}
-      >
+      <button type="button" className={styles.addButton} onClick={add}>
         + Add action item
       </button>
-      <p className={styles.muted}>
-        Press Enter for another. Open items carry into next week; checked ones drop off.
-      </p>
     </div>
+  );
+}
+
+function NoteText({
+  label,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${Math.max(element.scrollHeight, 56)}px`;
+  }, [value]);
+  return (
+    <label className={styles.note}>
+      <span>{label}</span>
+      <textarea
+        ref={ref}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <div className={styles.printText} aria-hidden="true">
+        {value.trim()}
+      </div>
+    </label>
   );
 }
 
 type AgendaSection = {
   id: string;
   title: string;
+  short: string;
   minutes: number;
-  accent: string;
+  /** "filled" / "empty" for typed sections; "auto" for sections that fill themselves. */
+  status: "filled" | "empty" | "auto";
   body: ReactNode;
 };
 
 export function AllHandsWorkspace({
   weekStart,
+  weekLabel,
+  previousWeekHref,
+  nextWeekHref,
+  settingsHref,
   initialNotes,
   initialVersion,
   carriedFrom,
-  lastSaved,
+  lastSavedAt,
+  lastSavedBy,
   scheduledHost,
   nextWeekHost,
   glance,
   wins,
   weekAhead,
   pipeline,
-  insights,
   utilization,
 }: {
   weekStart: string;
+  weekLabel: string;
+  previousWeekHref: string;
+  nextWeekHref: string;
+  /** Admins only: link to All-Hands settings. */
+  settingsHref: string | null;
   initialNotes: AllHandsNotes;
   initialVersion: number;
   carriedFrom: string | null;
-  lastSaved: string | null;
+  lastSavedAt: string | null;
+  lastSavedBy: string | null;
   scheduledHost: string;
   nextWeekHost: string;
   glance: ReactNode;
   wins: ReactNode;
   weekAhead: ReactNode;
   pipeline: ReactNode;
-  insights: ReactNode;
   utilization: ReactNode;
 }) {
   const [notes, setNotes] = useState(initialNotes);
   const [version, setVersion] = useState(initialVersion);
   const [state, setState] = useState<SaveState>({ kind: "clean" });
-  const [savedLabel, setSavedLabel] = useState(lastSaved);
-  const edits = useRef(0);
+  const [saved, setSaved] = useState<{ at: string; by: string | null } | null>(
+    lastSavedAt ? { at: lastSavedAt, by: lastSavedBy } : null,
+  );
+  // The latest notes, read after a save to see whether anything changed while it ran.
+  const latestNotes = useRef(notes);
+  useEffect(() => {
+    latestNotes.current = notes;
+  }, [notes]);
   const [presenting, setPresenting] = useState(false);
   const [current, setCurrent] = useState(0);
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
 
   const change = <K extends keyof AllHandsNotes>(key: K, value: AllHandsNotes[K]) => {
-    edits.current += 1;
     setNotes((latest) => ({ ...latest, [key]: value }));
     // A conflict stops autosave until the page is reloaded, so nobody is overwritten.
     setState((latest) => (latest.kind === "error" && latest.conflict ? latest : { kind: "dirty" }));
   };
 
   const save = useCallback(async () => {
-    const editsAtStart = edits.current;
+    const notesAtStart = notes;
     setState({ kind: "saving" });
     let result: Awaited<ReturnType<typeof saveAgendaNotes>>;
     try {
@@ -217,9 +326,9 @@ export function AllHandsWorkspace({
     }
     if (result.ok) {
       setVersion(result.version);
-      setSavedLabel(`Saved ${timeLabel(result.savedAt)}`);
+      setSaved({ at: result.savedAt, by: "you" });
       // Typing during the save leaves the page dirty, so the next autosave picks it up.
-      setState(edits.current === editsAtStart ? { kind: "clean" } : { kind: "dirty" });
+      setState(latestNotes.current === notesAtStart ? { kind: "clean" } : { kind: "dirty" });
     } else {
       setState({ kind: "error", conflict: result.conflict, message: result.message });
     }
@@ -251,53 +360,55 @@ export function AllHandsWorkspace({
     };
   }, [unsaved, save, state]);
 
-  const field = (key: NoteSectionKey, placeholder?: string, hideTitle = true) => {
-    const section = NOTE_SECTIONS.find((item) => item.key === key)!;
-    return (
-      <NoteField
-        title={section.title}
-        placeholder={placeholder}
-        hideTitle={hideTitle}
-        value={notes[key]}
-        onChange={(value) => change(key, value)}
-      />
-    );
-  };
-
+  const list = (key: ListSectionKey, label: string, placeholder: string) => (
+    <ListInput
+      label={label}
+      items={notes[key]}
+      placeholder={placeholder}
+      onChange={(items) => change(key, items)}
+    />
+  );
+  const filled = (key: ListSectionKey) => (hasItems(notes[key]) ? "filled" : "empty");
   const host = notes.hostOverride.trim() || scheduledHost;
 
   const sections: AgendaSection[] = [
     {
       id: "mission",
       title: "Mission Moment",
+      short: "Mission",
       minutes: 5,
-      accent: "violet",
-      body: (
-        <div className={styles.mission}>
-          {field(
-            "missionMoment",
-            "A client story, a thank-you, or why our work mattered this week…",
-          )}
-        </div>
-      ),
+      status: filled("missionMoment"),
+      body: list("missionMoment", "Mission Moment", "e.g. A thank-you from a client"),
     },
     {
       id: "wins",
       title: "Last week's wins",
+      short: "Wins",
       minutes: 5,
-      accent: "green",
+      status: "auto",
       body: wins,
     },
     {
       id: "calendar",
       title: "Calendar & week ahead",
+      short: "Week ahead",
       minutes: 5,
-      accent: "blue",
+      status: notes.calendar.trim() || notes.longRange.trim() ? "filled" : "auto",
       body: (
         <>
           <div className={styles.twoCol}>
-            {field("calendar", "Tue – AEE WFH\nWed – HHM PTO\nThu/Fri – Office closed", false)}
-            {field("longRange", "CPS – 12/2–12/4\nRBT – 12/10 (tent.)", false)}
+            <NoteText
+              label="WFH / PTO this week"
+              value={notes.calendar}
+              placeholder="e.g. Tue – AEE WFH"
+              onChange={(value) => change("calendar", value)}
+            />
+            <NoteText
+              label="Long range"
+              value={notes.longRange}
+              placeholder="e.g. CPS – Dec 2–4"
+              onChange={(value) => change("longRange", value)}
+            />
           </div>
           {weekAhead}
         </>
@@ -306,15 +417,17 @@ export function AllHandsWorkspace({
     {
       id: "announcements",
       title: "Announcements & requests",
+      short: "Announcements",
       minutes: 5,
-      accent: "amber",
-      body: field("announcements", "Office news, team requests, reminders…"),
+      status: filled("announcements"),
+      body: list("announcements", "Announcements & requests", "e.g. Office closed Friday"),
     },
     {
       id: "pipeline",
       title: "Pipeline",
+      short: "Pipeline",
       minutes: 15,
-      accent: "teal",
+      status: "auto",
       body: (
         <>
           {pipeline}
@@ -327,46 +440,47 @@ export function AllHandsWorkspace({
     },
     {
       id: "projects",
-      title: "Projects & utilization",
+      title: "Project updates & utilization",
+      short: "Projects",
       minutes: 15,
-      accent: "navy",
+      status: filled("projectUpdates"),
       body: (
         <>
-          <div className={styles.twoCol}>
-            {insights}
-            {utilization}
-          </div>
-          {field("projectUpdates", "Updates the team should hear about…", false)}
+          <h3>Project updates</h3>
+          {list("projectUpdates", "Project updates", "e.g. Ritz Carlton – scan moved to Dec 8")}
+          {utilization}
         </>
       ),
     },
     {
       id: "initiatives",
       title: "Special initiatives",
+      short: "Initiatives",
       minutes: 5,
-      accent: "pink",
-      body: field("specialInitiatives", "Zoomhub, marketing, LinkedIn, client portal…"),
+      status: filled("specialInitiatives"),
+      body: list("specialInitiatives", "Special initiatives", "e.g. Client portal beta"),
     },
     {
       id: "technology",
       title: "Technology & equipment",
+      short: "Tech",
       minutes: 3,
-      accent: "slate",
-      body: field("technology", "Software releases and equipment news worth sharing…"),
+      status: filled("technology"),
+      body: list("technology", "Technology & equipment", "e.g. New IVION release"),
     },
     {
       id: "breakouts",
       title: "Breakout sessions",
+      short: "Breakouts",
       minutes: 2,
-      accent: "gray",
-      body: field("breakouts", "Topics for the 11:00 breakout…"),
+      status: filled("breakouts"),
+      body: list("breakouts", "Breakout sessions", "e.g. Archiving data"),
     },
   ];
   const totalMinutes = sections.reduce((sum, section) => sum + section.minutes, 0);
 
   const go = (index: number) => {
-    const next = Math.min(Math.max(index, 0), sections.length - 1);
-    setCurrent(next);
+    setCurrent(Math.min(Math.max(index, 0), sections.length - 1));
     setSectionStarted(Date.now());
     if (presenting) window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -404,14 +518,53 @@ export function AllHandsWorkspace({
         ? state.message
         : state.kind === "dirty"
           ? "Editing…"
-          : version === 0
-            ? carriedFrom
-              ? "Carried over from last meeting · edits save automatically"
-              : "Edits save automatically"
-            : (savedLabel ?? "All changes saved");
+          : "Edits save automatically";
+  const savedLine = saved
+    ? `Last saved by ${saved.by ?? "someone"} at ${timeLabel(saved.at)}`
+    : carriedFrom
+      ? "Not saved yet this week · open items carried over from last meeting"
+      : "Not saved yet this week";
 
   return (
     <div className={styles.workspace} data-presenting={presenting}>
+      <header className={styles.pageHeader}>
+        <div className={styles.pageTitle}>
+          <p className={styles.eyebrow}>Monday all-hands · 10:00–11:00 · breakout 11:00–11:30</p>
+          <h1>{weekLabel}</h1>
+          <p className={styles.savedLine}>{savedLine}</p>
+        </div>
+        <div className={styles.pageActions}>
+          <span className={styles.saveStatus} data-state={state.kind} role="status">
+            {status}
+          </span>
+          <Link className={styles.ghostButton} href={previousWeekHref}>
+            ← Previous week
+          </Link>
+          <Link className={styles.ghostButton} href={nextWeekHref}>
+            Next week →
+          </Link>
+          <button type="button" className={styles.ghostButton} onClick={() => window.print()}>
+            Print
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => {
+              setPresenting((value) => !value);
+              setSectionStarted(Date.now());
+              setNow(Date.now());
+            }}
+          >
+            {presenting ? "Exit presenting" : `▶ Present · ${totalMinutes} min`}
+          </button>
+          {settingsHref ? (
+            <Link className={styles.settingsLink} href={settingsHref}>
+              Settings
+            </Link>
+          ) : null}
+        </div>
+      </header>
+
       <section className={styles.hero} aria-label="This week at a glance">
         <div className={styles.hostCard}>
           <small>Hosting this week</small>
@@ -425,7 +578,7 @@ export function AllHandsWorkspace({
             <input
               type="text"
               value={notes.hostOverride}
-              placeholder="Initials"
+              placeholder="e.g. KEK"
               maxLength={40}
               onChange={(event) => change("hostOverride", event.target.value)}
             />
@@ -440,7 +593,6 @@ export function AllHandsWorkspace({
             <li key={section.id}>
               <a
                 href={`#section-${section.id}`}
-                data-accent={section.accent}
                 aria-current={presenting && index === current ? "step" : undefined}
                 onClick={(event) => {
                   if (presenting) {
@@ -449,30 +601,16 @@ export function AllHandsWorkspace({
                   }
                 }}
               >
-                <b>{index + 1}</b> {section.title} <small>{section.minutes}m</small>
+                <b>{index + 1}</b>
+                <span className={styles.fullName}>{section.title}</span>
+                <span className={styles.shortName}>{section.short}</span>
+                <small data-status={section.status}>
+                  {section.status === "filled" ? "✓" : section.status === "empty" ? "empty" : ""}
+                </small>
               </a>
             </li>
           ))}
         </ol>
-        <div className={styles.agendaActions}>
-          <span className={styles.saveStatus} data-state={state.kind} role="status">
-            {status}
-          </span>
-          <button type="button" className={styles.ghostButton} onClick={() => window.print()}>
-            Print
-          </button>
-          <button
-            type="button"
-            className="button button--primary button--small"
-            onClick={() => {
-              setPresenting((value) => !value);
-              setSectionStarted(Date.now());
-              setNow(Date.now());
-            }}
-          >
-            {presenting ? "Exit presenting" : `▶ Present (${totalMinutes} min)`}
-          </button>
-        </div>
       </nav>
 
       <div className={styles.agenda}>
@@ -481,8 +619,8 @@ export function AllHandsWorkspace({
             key={section.id}
             id={`section-${section.id}`}
             className={styles.block}
-            data-accent={section.accent}
             data-active={!presenting || index === current}
+            data-empty={section.status === "empty"}
           >
             <header className={styles.blockHeader}>
               <span className={styles.number}>{index + 1}</span>

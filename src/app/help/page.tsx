@@ -173,6 +173,13 @@ export default async function HelpPage() {
                     <p>Review the central reporting connection and synchronization status.</p>
                   </div>
                 </Link>
+                <Link className="tool-card" href="/admin/all-hands">
+                  <span className="tool-card__icon">A</span>
+                  <div>
+                    <strong>All-Hands settings</strong>
+                    <p>Open deal stages, billable staff and the billable target.</p>
+                  </div>
+                </Link>
               </>
             ) : null}
           </div>
