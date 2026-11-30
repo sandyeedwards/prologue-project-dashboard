@@ -7587,6 +7587,24 @@ textarea {
   .app-frame__content {
     min-height: calc(100vh - 126px);
   }
+  /* Ten destinations share the row, so each link takes the width its label needs. */
+  .app-nav a.app-nav__link {
+    flex: 1 1 auto;
+  }
+}
+
+/* Mid-width screens: labels only, so the navigation row does not overlap itself. */
+@media (min-width: 1001px) and (max-width: 1439px) {
+  .app-nav a.app-nav__link small {
+    display: none;
+  }
+}
+
+/* Narrow screens: links keep their width and the row scrolls sideways instead of overlapping. */
+@media (max-width: 1000px) {
+  .app-nav a.app-nav__link {
+    flex: 0 0 auto;
+  }
 }
 
 /* Company Overview: restrained executive hierarchy and financial color semantics. */

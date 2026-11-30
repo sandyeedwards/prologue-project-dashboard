@@ -8,6 +8,7 @@ import {
 import { hours, money } from "@/lib/reporting/format";
 import { MISSING, projectedProfitLabel, REPORT_LABELS } from "@/lib/reporting/labels";
 import { marginTone } from "@/lib/reporting/margin-status";
+import { projectDisplayName } from "@/lib/reporting/project-number";
 
 export function MarginBadge({
   value,
@@ -190,11 +191,6 @@ export function ProjectTable({
                   : row.isProvisional
                     ? "provisional"
                     : "profit";
-            const projectPrefix = row.projectNumber ? `${row.projectNumber} - ` : "";
-            const projectName =
-              projectPrefix && row.name.startsWith(projectPrefix)
-                ? row.name.slice(projectPrefix.length)
-                : row.name;
             return (
               <tr className="project-table__row" key={row.id}>
                 {selectable ? (
@@ -211,10 +207,7 @@ export function ProjectTable({
                 ) : null}
                 <td>
                   <Link className="project-link" href={`/projects/${row.id}`}>
-                    <strong>
-                      {row.projectNumber ? `${row.projectNumber} · ` : ""}
-                      {projectName}
-                    </strong>
+                    <strong>{projectDisplayName(row.name, row.projectNumber)}</strong>
                     <span>{row.companyName ?? "No client company"}</span>
                   </Link>
                   <div className="tag-row">
