@@ -9568,6 +9568,13 @@ body {
   font-size: 0.72rem;
 }
 
+.hosting-sync-list__message {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 900px) {
   .hosting-controls,
   .hosting-grouping,
