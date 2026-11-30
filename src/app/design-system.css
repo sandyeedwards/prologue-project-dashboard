@@ -324,3 +324,180 @@ summary:focus-visible,
 small {
   font-size: max(var(--ds-text-caption), 0.8333em);
 }
+
+/* ---------- Tables ---------- */
+
+:root .data-table,
+:root .company-watchlist__table {
+  font-size: var(--ds-text-body);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:root .data-table th,
+:root .company-watchlist__table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ds-border-strong);
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-subtle);
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+:root .data-table td,
+:root .company-watchlist__table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ds-border);
+  vertical-align: top;
+}
+
+:root .data-table tbody tr:last-child > td,
+:root .company-watchlist__table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+:root .data-table tbody tr:hover > td,
+:root .company-watchlist__table tbody tr:hover > td {
+  background: var(--ds-surface-hover);
+}
+
+/* Numbers line up on the right. */
+:root th.num,
+:root td.num {
+  text-align: right;
+}
+
+/* A short note under a column header, e.g. "to date". */
+.th-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Long tables scroll inside their card so the header row stays in view. */
+.ds-scroll-table {
+  max-height: min(78vh, 960px);
+  overflow: auto;
+}
+
+.ds-scroll-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* ---------- Badges ---------- */
+
+/*
+ * Status badges use colour and a shape, so they read without colour:
+ * ● good, ◆ watch, ▲ problem. The shape is decorative (empty alt text).
+ */
+:root .company-watchlist__signal,
+:root .margin-badge,
+:root .issue-count--warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+:root .company-watchlist__signal {
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+}
+
+:root .company-watchlist__signal--red,
+:root .margin-badge--red {
+  color: var(--ds-bad);
+  background: var(--ds-bad-soft);
+  border-color: #f5c6c2;
+}
+
+:root .company-watchlist__signal--amber,
+:root .margin-badge--yellow,
+:root .issue-count--warning {
+  color: var(--ds-warn);
+  background: var(--ds-warn-soft);
+  border-color: #f6d9a8;
+}
+
+:root .margin-badge--green {
+  color: var(--ds-good);
+  background: var(--ds-good-soft);
+  border-color: #bfe3cb;
+}
+
+:root .margin-badge--neutral {
+  color: var(--ds-text-muted);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+}
+
+.company-watchlist__signal--red::before,
+.margin-badge--red::before {
+  content: "\25B2" / "";
+  font-size: 0.7em;
+}
+
+.company-watchlist__signal--amber::before,
+.margin-badge--yellow::before,
+.issue-count--warning::before {
+  content: "\25C6" / "";
+  font-size: 0.75em;
+}
+
+.margin-badge--green::before {
+  content: "\25CF" / "";
+  font-size: 0.75em;
+}
+
+/* Zero issues stays quiet; any issues read as a link-styled amber badge. */
+:root .issue-count:not(.issue-count--warning) {
+  color: var(--ds-text-muted);
+  background: transparent;
+  font-weight: 500;
+}
+
+:root .issue-count--link:hover {
+  border-color: var(--ds-warn);
+  text-decoration: underline;
+}
+
+/*
+ * A healthy project on the watch list is there for a data or forecast reason, so its badge
+ * stays neutral rather than reading as "good".
+ */
+:root .company-watchlist__signal--green {
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+}
+
+/* Project names in tables: one style everywhere — ink, semibold, underline on hover. */
+:root .company-watchlist__table td > a,
+:root .project-link strong {
+  color: var(--ds-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:root .company-watchlist__table td > a:hover,
+:root .project-link:hover strong {
+  color: var(--ds-accent);
+  text-decoration: underline;
+}

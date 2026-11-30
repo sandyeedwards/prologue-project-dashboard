@@ -381,3 +381,31 @@
     font-size: 1.4rem;
   }
 }
+
+/* Renewals: header row and readable spacing, matching the shared table style. */
+.renewals th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ds-border-strong);
+  background: var(--ds-surface-subtle);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.renewals td {
+  padding: 11px 12px;
+  border-top: 0;
+  border-bottom: 1px solid var(--ds-border);
+}
+.renewals tbody tr:hover > td {
+  background: var(--ds-surface-hover);
+}
+.renewals thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+/* Ending within 30 days: shape and weight as well as colour. */
+.soon::before {
+  content: "\25B2" / "";
+  margin-right: 5px;
+  font-size: 0.7em;
+}

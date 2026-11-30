@@ -269,14 +269,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             <Link href="/projects?health=AMBER&health=RED">View flagged projects</Link>
           </div>
           {projectsToWatch.length ? (
-            <div className="company-watchlist__table-wrap">
+            <div className="company-watchlist__table-wrap ds-scroll-table">
               <table className="company-watchlist__table">
                 <thead>
                   <tr>
                     <th>Project</th>
-                    <th>{REPORT_LABELS.projectedProfit}</th>
-                    <th>{REPORT_LABELS.forecastMargin}</th>
-                    <th>{REPORT_LABELS.plannedHoursUsed}</th>
+                    <th className="num">{REPORT_LABELS.projectedProfit}</th>
+                    <th className="num">{REPORT_LABELS.forecastMargin}</th>
+                    <th className="num">{REPORT_LABELS.plannedHoursUsed}</th>
                     <th>Signal / why flagged</th>
                   </tr>
                 </thead>
@@ -301,9 +301,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                           <Link href={`/projects/${project.id}`}>{project.name}</Link>
                           <small>{project.companyName ?? project.projectNumber ?? "Project"}</small>
                         </td>
-                        <td>{money(project.forecastProfit)}</td>
-                        <td>{percent(numberValue(project.forecastMarginPercent))}</td>
-                        <td>{formatHoursUsed(projectHours)}</td>
+                        <td className="num">{money(project.forecastProfit)}</td>
+                        <td className="num">
+                          {percent(numberValue(project.forecastMarginPercent))}
+                        </td>
+                        <td className="num">{formatHoursUsed(projectHours)}</td>
                         <td>
                           <span
                             className={`company-watchlist__signal company-watchlist__signal--${project.healthBand.toLowerCase()}`}
