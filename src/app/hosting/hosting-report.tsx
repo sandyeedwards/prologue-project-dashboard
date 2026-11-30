@@ -507,7 +507,13 @@ export function HostingReport({
       title: "The latest hosting refresh failed.",
       detail: latestSync.message ?? "Review the Render job log for details.",
     });
-  } else if (hostingStale) {
+  } else if (latestSync.status === "SUCCEEDED_WITH_WARNINGS") {
+    dataNotes.push({
+      title: "The latest hosting refresh finished with a warning.",
+      detail: latestSync.message ?? "Review the Render job log for details.",
+    });
+  }
+  if (latestSync && latestSync.status !== "FAILED" && hostingStale) {
     dataNotes.push({
       title: "Hosting data is overdue for refresh.",
       detail: "The last successful refresh was more than eight hours ago.",
@@ -1229,6 +1235,10 @@ export function HostingReport({
                         {dateTimeLabel(run.completed_at ?? run.started_at)} · {run.records_read}{" "}
                         read · {run.records_upserted} saved
                       </span>
+                      {run.message &&
+                      (run.warnings > 0 || run.errors > 0 || run.status === "FAILED") ? (
+                        <p className="hosting-sync-list__message">{run.message}</p>
+                      ) : null}
                     </li>
                   ))}
                 </ul>

@@ -380,6 +380,35 @@ async function removeDealsNoLongerInSegment(
   return removedIds;
 }
 
+/**
+ * The stored message for a completed hosting sync: says what each warning was, so the Hosting
+ * page can show it without opening the Render log.
+ */
+export function hostingSyncMessage({
+  companyLookupError,
+  missingDealIds,
+}: {
+  companyLookupError: string | null;
+  missingDealIds: string[];
+}): string {
+  const warnings: string[] = [];
+  if (companyLookupError) {
+    warnings.push(
+      `client companies could not be read from HubSpot, so stored client names were kept (${companyLookupError.slice(0, 300)})`,
+    );
+  }
+  if (missingDealIds.length) {
+    const shown = missingDealIds.slice(0, 10).join(", ");
+    const more = missingDealIds.length > 10 ? ` and ${missingDealIds.length - 10} more` : "";
+    warnings.push(
+      `${missingDealIds.length} deal${missingDealIds.length === 1 ? "" : "s"} on the hosting list could not be read from HubSpot (${shown}${more})`,
+    );
+  }
+  return warnings.length
+    ? `Hosting synchronization completed, but ${warnings.join("; and ")}.`
+    : "Hosting synchronization completed.";
+}
+
 export async function runHostingSync(
   kind: HostingSyncKind,
   triggeredByUserId: string | null = null,
@@ -451,13 +480,7 @@ export async function runHostingSync(
         records_removed_from_segment = ${removedIds.length},
         warnings = ${warningCount},
         errors = 0,
-        message = ${
-          companyLookupError
-            ? `Hosting synchronization completed, but client companies could not be read from HubSpot (stored names kept): ${companyLookupError.slice(0, 300)}`
-            : warningCount > 0
-              ? `Hosting synchronization completed with ${warningCount} warning(s).`
-              : "Hosting synchronization completed."
-        },
+        message = ${hostingSyncMessage({ companyLookupError, missingDealIds })},
         property_map = ${JSON.stringify(propertyMap)}::jsonb,
         summary = ${JSON.stringify(summary)}::jsonb
       where id = ${runId}
