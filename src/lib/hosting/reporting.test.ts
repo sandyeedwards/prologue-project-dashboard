@@ -20,6 +20,32 @@ import {
   BENACO_PREVIOUSLY_PAID,
   BENACO_CATCH_UP_PAYMENT,
 } from "./benaco-billing-history";
+import { HOSTING_REPORT_START } from "./report-start";
+
+// The part of the recorded Benaco charges covering days in [from, to] (inclusive ISO dates).
+// Each charge covers `billedDays` days from its billing date and is spread evenly over them;
+// a charge with no billed days counts in full on its billing date. Written independently of
+// recordedCostBetween so the tests check it rather than repeat it.
+function recordedChargesCovering(from: string, to: string): number {
+  const day = 86_400_000;
+  const rangeStart = Date.parse(`${from}T00:00:00Z`);
+  const rangeEnd = Date.parse(`${to}T00:00:00Z`) + day;
+  return BENACO_BILLING_HISTORY.reduce((sum, record) => {
+    const created = Date.parse(`${record.created}T00:00:00Z`);
+    if (record.billedDays <= 0) {
+      return created >= rangeStart && created < rangeEnd ? sum + record.panoCost : sum;
+    }
+    const coveredEnd = created + record.billedDays * day;
+    const overlap = Math.max(0, Math.min(coveredEnd, rangeEnd) - Math.max(created, rangeStart));
+    return sum + (record.panoCost * overlap) / (record.billedDays * day);
+  }, 0);
+}
+
+describe("hosting report start", () => {
+  it("begins hosting reporting in January 2025", () => {
+    expect(HOSTING_REPORT_START).toBe("2025-01-01");
+  });
+});
 
 function deal(overrides: Partial<HostingDealRow> = {}): HostingDealRow {
   return {
@@ -195,10 +221,14 @@ describe("buildHostingReport", () => {
       );
     });
     expect(totals[0].revenue).toBe(1200);
-    for (const total of totals) expect(total).toEqual(totals[0]);
+    // Recorded Benaco charges are spread by day, so sums can differ in the last float digit.
+    for (const total of totals) {
+      expect(total.revenue).toBe(totals[0].revenue);
+      expect(total.costs).toBeCloseTo(totals[0].costs, 6);
+    }
   });
 
-  it("counts only 2024-onward invoices in historical IVION costs and keeps rates in the forecast", () => {
+  it("counts only 2025-onward invoices in historical IVION costs and keeps rates in the forecast", () => {
     const sites = [16185, 16185, 10905, 11985].map((annual_cost, index) =>
       site({
         id: `instance-${index}`,
@@ -207,15 +237,16 @@ describe("buildHostingReport", () => {
       }),
     );
     const deals = [
-      deal({ id: "old", ivion_hosting_start: "2023-06-01", ivion_contracted_fee: 50000 }),
-      deal({ id: "new", ivion_hosting_start: "2024-01-01", ivion_contracted_fee: 1000 }),
+      deal({ id: "old", ivion_hosting_start: "2024-06-01", ivion_contracted_fee: 50000 }),
+      deal({ id: "new", ivion_hosting_start: "2025-01-01", ivion_contracted_fee: 1000 }),
     ];
     const reference = new Date("2026-11-02T12:00:00Z");
     for (const grouping of ["month", "quarter", "year"] as const) {
       const actual = buildHostingReport(deals, grouping, sites, reference, "all", {}, [], false);
-      expect(actual[0].periodStart).toBe("2024-01-01");
+      expect(actual[0].periodStart).toBe("2025-01-01");
       expect(actual.reduce((sum, row) => sum + row.ivionRevenue, 0)).toBe(1000);
-      expect(actual.reduce((sum, row) => sum + row.ivionCost, 0)).toBeCloseTo(147398.57, 2);
+      // $147,398.57 of hosting bills since 2024 less the $53,226.83 billed in 2024.
+      expect(actual.reduce((sum, row) => sum + row.ivionCost, 0)).toBeCloseTo(94171.74, 2);
       expect(actual.reduce((sum, row) => sum + (row.ivionEstimatedCost ?? 0), 0)).toBe(0);
     }
     const projected = buildHostingReport(deals, "month", sites, reference, "all", {}, [], true);
@@ -256,8 +287,11 @@ describe("buildHostingReport", () => {
       ),
     );
     expect(totals[0].revenue).toBe(1200);
-    expect(totals[1]).toEqual(totals[0]);
-    expect(totals[2]).toEqual(totals[0]);
+    // Recorded Benaco charges are spread by day, so sums can differ in the last float digit.
+    for (const total of totals.slice(1)) {
+      expect(total.revenue).toBe(totals[0].revenue);
+      expect(total.cost).toBeCloseTo(totals[0].cost, 6);
+    }
     for (const rows of reports) {
       expect(rows.at(-1)?.periodEnd).toBe("2026-11-02");
       expect(rows.every((row) => !row.forecast)).toBe(true);
@@ -309,22 +343,23 @@ describe("buildHostingReport", () => {
         deal({
           id: "existing-2025",
           hubspot_deal_id: "existing-2025",
+          // End dates are the last covered day.
           benaco_hosting_start: "2025-01-01",
-          benaco_hosting_end: "2028-01-01",
+          benaco_hosting_end: "2027-12-31",
           benaco_counted_grid_panos: 1000,
         }),
         deal({
           id: "existing-2026",
           hubspot_deal_id: "existing-2026",
           benaco_hosting_start: "2026-06-01",
-          benaco_hosting_end: "2028-06-01",
+          benaco_hosting_end: "2028-05-31",
           benaco_counted_grid_panos: 2000,
         }),
         deal({
           id: "new-tour",
           hubspot_deal_id: "new-tour",
           benaco_hosting_start: "2026-11-01",
-          benaco_hosting_end: "2027-11-01",
+          benaco_hosting_end: "2027-10-31",
           benaco_counted_grid_panos: 500,
         }),
       ],
@@ -346,7 +381,12 @@ describe("buildHostingReport", () => {
       ],
     );
     expect(report.reduce((sum, row) => sum + row.benacoHistoricalCost, 0)).toBe(0);
-    expect(report.find((row) => row.period === "2026-08")?.benacoCost).toBeCloseTo(100, 2);
+    // The entered August bill is evidence only: August costs are the subscription plus the
+    // recorded charges covering August days, never the bill total again.
+    expect(report.find((row) => row.period === "2026-08")?.benacoCost).toBeCloseTo(
+      100 + recordedChargesCovering("2026-08-01", "2026-08-31"),
+      2,
+    );
     expect(report.find((row) => row.period === "2025-01")?.benacoPanoCosts).toBe(1140);
     expect(report.find((row) => row.period === "2026-06")?.benacoPanoCosts).toBeCloseTo(
       (2000 * 0.38 * 731) / 365,
@@ -365,8 +405,10 @@ describe("buildHostingReport", () => {
       "custom",
       { from: "2024-01-01", to: "2026-09-30" },
     );
-    expect(report[0].ivionCost).toBeCloseTo(53226.83, 2);
-    expect(report[1].ivionCost).toBeCloseTo(31296.74, 2);
+    // A custom range reaching into 2024 is clipped to the 2025 report start.
+    expect(report.map((row) => row.period)).toEqual(["2025", "2026"]);
+    expect(report[0].ivionCost).toBeCloseTo(31296.74, 2);
+    expect(report[1].ivionCost).toBeCloseTo(62875, 2);
   });
 
   it("does not add instance estimates to recorded invoices after coverage ends", () => {
@@ -408,7 +450,7 @@ describe("buildHostingReport", () => {
       [
         deal({
           benaco_hosting_start: "2026-06-10",
-          benaco_hosting_end: "2026-09-10",
+          benaco_hosting_end: "2026-09-09", // last covered day: 92 days
           benaco_contracted_fee: 900,
           ivion_total_panos: 100,
           benaco_total_panos: 400,
@@ -520,7 +562,7 @@ describe("buildHostingReport", () => {
   it("calculates the full tour cost from counted panos and the complete term", () => {
     const hostingDeal = deal({
       benaco_hosting_start: "2026-01-01",
-      benaco_hosting_end: "2028-01-01",
+      benaco_hosting_end: "2027-12-31", // last covered day: 730 days
       benaco_counted_grid_panos: 1000,
     });
 
@@ -546,20 +588,55 @@ describe("buildHostingReport", () => {
       { from: "2024-01-01", to: "2026-12-31" },
     );
 
-    const year2024 = report.find((row) => row.period === "2024");
-    expect(year2024?.benacoHistoricalCost).toBe(0);
-    expect(year2024?.benacoOverhead).toBe(BENACO_MONTHLY_OVERHEAD * 12);
+    expect(report.some((row) => row.period === "2024")).toBe(false);
+    const year2025 = report.find((row) => row.period === "2025");
+    expect(year2025?.benacoHistoricalCost).toBe(0);
+    expect(year2025?.benacoOverhead).toBe(BENACO_MONTHLY_OVERHEAD * 12);
     const year2026 = report.find((row) => row.period === "2026");
     expect(year2026?.benacoHistoricalCost).toBe(0);
-    expect(report.reduce((sum, row) => sum + row.benacoBilledCost, 0)).toBeCloseTo(9961.59, 2);
+    // Recorded charges are spread over the days they cover: the report holds exactly the part
+    // covering days from 2025 on, and with the pre-2025 part they add up to the full record.
+    const fromReportStart = recordedChargesCovering("2025-01-01", "2026-12-31");
+    const beforeReportStart = recordedChargesCovering("2000-01-01", "2024-12-31");
+    expect(report.reduce((sum, row) => sum + row.benacoBilledCost, 0)).toBeCloseTo(
+      fromReportStart,
+      2,
+    );
+    expect(fromReportStart + beforeReportStart).toBeCloseTo(10859.75, 2);
   });
 
-  it("requires a billing match instead of waiving all tours that started in 2024", () => {
+  it("spreads a recorded Benaco charge over the days it covers", () => {
+    // Four Seasons Maui (0e57eeb5): billed $2,907.34 from 2025-02-14.
+    const maui = BENACO_BILLING_HISTORY.find((record) => record.shortId === "0e57eeb5")!;
+    const report = buildHostingReport(
+      [],
+      "month",
+      [],
+      new Date("2026-11-15T12:00:00.000Z"),
+      "all",
+      {},
+      [],
+      false,
+    );
+    const february = report.find((row) => row.period === "2025-02")!;
+    // Feb 14-28 is 15 of Maui's billed days, so February holds at least that share of Maui's
+    // charge (other tours billed that month add to it) but not the whole charge.
+    expect(february.benacoBilledCost).toBeCloseTo(
+      recordedChargesCovering("2025-02-01", "2025-02-28"),
+      6,
+    );
+    expect(february.benacoBilledCost).toBeLessThan(maui.panoCost);
+    expect(february.benacoBilledCost).toBeGreaterThanOrEqual(
+      (maui.panoCost * 15) / maui.billedDays,
+    );
+  });
+
+  it("requires a billing match instead of waiving all tours that started in the first report year", () => {
     const report = buildHostingReport(
       [
         deal({
-          benaco_hosting_start: "2024-04-01",
-          benaco_hosting_end: "2025-04-01",
+          benaco_hosting_start: "2025-04-01",
+          benaco_hosting_end: "2026-03-31",
           benaco_counted_grid_panos: 2000,
         }),
       ],
@@ -567,18 +644,18 @@ describe("buildHostingReport", () => {
       [],
       new Date("2026-10-01T12:00:00.000Z"),
       "custom",
-      { from: "2024-01-01", to: "2026-12-31" },
+      { from: "2025-01-01", to: "2026-12-31" },
     );
 
-    expect(report.find((row) => row.period === "2024")?.benacoPanoCosts).toBe(760);
+    expect(report.find((row) => row.period === "2025")?.benacoPanoCosts).toBe(760);
     expect(report.find((row) => row.period === "2026")?.benacoHistoricalCost).toBe(0);
   });
 
-  it("excludes 2023 while retaining the Benaco subscription overhead from 2024 onward", () => {
-    const report = buildHostingReport([], "month", [], new Date("2024-02-15T12:00:00.000Z"), "all");
+  it("excludes 2024 while retaining the Benaco subscription overhead from 2025 onward", () => {
+    const report = buildHostingReport([], "month", [], new Date("2025-02-15T12:00:00.000Z"), "all");
 
-    expect(report.some((row) => row.period.startsWith("2023-"))).toBe(false);
-    expect(report.find((row) => row.period === "2024-01")?.benacoOverhead).toBe(
+    expect(report.some((row) => row.period.startsWith("2024-"))).toBe(false);
+    expect(report.find((row) => row.period === "2025-01")?.benacoOverhead).toBe(
       BENACO_MONTHLY_OVERHEAD,
     );
   });
@@ -610,14 +687,16 @@ describe("buildHostingReport", () => {
       ],
     );
 
-    const june = report.find((row) => row.period === "2026-06");
+    const june = report.find((row) => row.period === "2026-06")!;
+    const coveringJune = recordedChargesCovering("2026-06-01", "2026-06-30");
     expect(june).toMatchObject({
-      benacoBilledCost: 19.89,
       benacoEstimatedCost: 100,
       benacoBilledMonths: 1,
       benacoEstimatedMonths: 0,
-      benacoCost: 119.89,
     });
+    // Recorded charges covering June days, not the $875.50 bill total again.
+    expect(june.benacoBilledCost).toBeCloseTo(coveringJune, 6);
+    expect(june.benacoCost).toBeCloseTo(coveringJune + 100, 6);
   });
 
   it("retains three subscription months when a monthly bill is entered", () => {
@@ -648,12 +727,12 @@ describe("buildHostingReport", () => {
     });
   });
 
-  it("limits all-history reporting to 2024 and later", () => {
+  it("limits all-history reporting to 2025 and later", () => {
     const report = buildHostingReport(
       [
         deal({
           ivion_hosting_start: "2020-01-15",
-          ivion_hosting_end: "2024-01-15",
+          ivion_hosting_end: "2025-01-15",
           ivion_contracted_fee: 300,
         }),
       ],
@@ -663,64 +742,70 @@ describe("buildHostingReport", () => {
       "all",
     );
 
-    expect(report[0]?.period).toBe("2024-01");
+    expect(report[0]?.period).toBe("2025-01");
   });
 
-  it("excludes 2023 client revenue and Benaco bills from all-history totals", () => {
+  it("excludes 2024 client revenue and Benaco bills from all-history totals", () => {
     const report = buildHostingReport(
       [
         deal({
-          id: "2023-deal",
-          hubspot_deal_id: "2023-deal",
-          ivion_hosting_start: "2023-06-01",
-          ivion_hosting_end: "2023-07-01",
+          id: "2024-deal",
+          hubspot_deal_id: "2024-deal",
+          ivion_hosting_start: "2024-06-01",
+          ivion_hosting_end: "2024-07-01",
           ivion_contracted_fee: 16000,
         }),
         deal({
-          id: "2024-deal",
-          hubspot_deal_id: "2024-deal",
-          ivion_hosting_start: "2024-02-01",
-          ivion_hosting_end: "2024-03-01",
+          id: "2025-deal",
+          hubspot_deal_id: "2025-deal",
+          ivion_hosting_start: "2025-02-01",
+          ivion_hosting_end: "2025-03-01",
           ivion_contracted_fee: 500,
         }),
       ],
       "month",
       [],
-      new Date("2024-06-15T12:00:00.000Z"),
+      new Date("2025-06-15T12:00:00.000Z"),
       "all",
       {},
       [
         {
-          id: "2023-bill",
-          billing_month: "2023-12-01",
+          id: "2024-bill",
+          billing_month: "2024-12-01",
           billed_amount: 900,
           active_panos: 1000,
           notes: null,
-          created_at: "2024-01-01T00:00:00.000Z",
-          updated_at: "2024-01-01T00:00:00.000Z",
+          created_at: "2025-01-01T00:00:00.000Z",
+          updated_at: "2025-01-01T00:00:00.000Z",
         },
       ],
     );
 
-    expect(report.some((row) => row.period.startsWith("2023-"))).toBe(false);
+    expect(report.some((row) => row.period.startsWith("2024-"))).toBe(false);
     expect(report.reduce((sum, row) => sum + row.revenue, 0)).toBe(500);
-    expect(report.reduce((sum, row) => sum + row.benacoBilledCost, 0)).toBeCloseTo(2347.14, 2);
+    // "All available history" runs from the 2025 report start through the end of the reference
+    // year, so it holds the recorded charges covering 2025 days and none covering 2024 days.
+    expect(report.at(-1)?.period).toBe("2025-12");
+    expect(report.reduce((sum, row) => sum + row.benacoBilledCost, 0)).toBeCloseTo(
+      recordedChargesCovering("2025-01-01", "2025-12-31"),
+      2,
+    );
   });
 
-  it("returns no periods when a custom reporting range ends before 2024", () => {
+  it("returns no periods when a custom reporting range ends before the 2025 report start", () => {
     const report = buildHostingReport(
       [],
       "month",
       [],
       new Date("2026-06-15T12:00:00.000Z"),
       "custom",
-      { from: "2020-01-01", to: "2023-03-31" },
+      { from: "2020-01-01", to: "2024-12-31" },
     );
 
     expect(report).toEqual([]);
   });
 
-  it("does not extend all available history before 2024 for IVION hosting records", () => {
+  it("does not extend all available history before 2025 for IVION hosting records", () => {
     const report = buildHostingReport(
       [
         deal({
@@ -735,10 +820,10 @@ describe("buildHostingReport", () => {
       "all",
     );
 
-    expect(report[0]?.period).toBe("2024-01");
+    expect(report[0]?.period).toBe("2025-01");
   });
 
-  it("does not extend all available history before 2024 for IVION cost records", () => {
+  it("does not extend all available history before 2025 for IVION cost records", () => {
     const report = buildHostingReport(
       [],
       "month",
@@ -752,7 +837,7 @@ describe("buildHostingReport", () => {
       "all",
     );
 
-    expect(report[0]?.period).toBe("2024-01");
+    expect(report[0]?.period).toBe("2025-01");
   });
 
   it("uses complimentary dates for active status without creating revenue", () => {

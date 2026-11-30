@@ -1,0 +1,719 @@
+/* All-Hands: minimal colour. Status is shown by words and order; colour only for bars and the
+   overdue number. */
+.page {
+  display: grid;
+  gap: 1rem;
+}
+.workspace {
+  --ah-ink: var(--text);
+  --ah-muted: var(--muted);
+  --ah-line: var(--border);
+  --ah-accent: #3158c8;
+  --ah-bar-track: #e6e9ef;
+  --ah-overdue: #b42318;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+.muted {
+  margin: 0.35rem 0 0;
+  color: var(--ah-muted);
+  font-size: 0.8rem;
+}
+.unavailable {
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.5rem;
+  color: var(--ah-ink);
+  font-size: 0.85rem;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.overdue {
+  color: var(--ah-overdue);
+}
+
+/* ---------- Page header ---------- */
+.pageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+.pageTitle h1 {
+  margin: 0.1rem 0 0;
+  font-size: 1.8rem;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--ah-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.savedLine {
+  margin: 0.25rem 0 0;
+  color: var(--ah-muted);
+  font-size: 0.82rem;
+}
+.pageActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.saveStatus {
+  margin-right: 0.3rem;
+  color: var(--ah-muted);
+  font-size: 0.8rem;
+}
+.saveStatus[data-state="error"] {
+  color: var(--ah-ink);
+  font-weight: 700;
+}
+.ghostButton,
+.primaryButton,
+.settingsLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.5rem;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primaryButton {
+  border-color: var(--ah-ink);
+  color: #fff;
+  background: var(--ah-ink);
+  font-weight: 700;
+}
+.settingsLink {
+  border-style: dashed;
+}
+
+/* ---------- Host + at a glance ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.hostCard,
+.tile {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.75rem;
+  color: var(--ah-ink);
+  background: var(--surface);
+  text-decoration: none;
+}
+.hostCard small,
+.tile small {
+  color: var(--ah-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.hostCard strong {
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+}
+.tile strong {
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+.hostCard > span,
+.tile span {
+  color: var(--ah-muted);
+  font-size: 0.78rem;
+}
+a.tile:hover {
+  border-color: var(--ah-ink);
+}
+.hostOverride {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  color: var(--ah-muted);
+  font-size: 0.75rem;
+}
+.hostOverride input {
+  width: 5.5rem;
+  min-height: 1.9rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+.glance {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+/* ---------- Section bar: wraps, never scrolls sideways ---------- */
+.agendaBar {
+  position: sticky;
+  top: 0.4rem;
+  z-index: 6;
+  padding: 0.4rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+.agendaBar ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.agendaBar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.3rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 999px;
+  color: var(--ah-ink);
+  font-size: 0.78rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.agendaBar a:hover,
+.agendaBar a[aria-current="step"] {
+  border-color: var(--ah-ink);
+}
+.agendaBar a b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  color: var(--surface);
+  background: var(--ah-ink);
+  font-size: 0.68rem;
+}
+.agendaBar a small {
+  color: var(--ah-muted);
+  font-size: 0.7rem;
+}
+.shortName {
+  display: none;
+}
+
+/* ---------- Sections ---------- */
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+}
+.block {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.95rem 1.1rem 1.1rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  scroll-margin-top: 4.5rem;
+}
+.blockHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.blockHeader h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.blockHeader small {
+  margin-left: auto;
+  color: var(--ah-muted);
+  font-size: 0.74rem;
+}
+.number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--ah-ink);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.block h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.88rem;
+}
+.block h3 small {
+  color: var(--ah-muted);
+  font-weight: 400;
+}
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.sectionTools {
+  display: flex;
+  justify-content: flex-end;
+}
+.goTo {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--ah-ink);
+  border-radius: 0.5rem;
+  color: var(--ah-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Inputs: placeholders look like hints, not entries */
+.note {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.note textarea,
+.list input[type="text"],
+.actionItems input[type="text"] {
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.45rem;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+.note textarea {
+  min-height: 3.5rem;
+  resize: vertical;
+  overflow: hidden;
+  line-height: 1.45;
+}
+.note textarea::placeholder,
+.list input::placeholder,
+.actionItems input::placeholder,
+.hostOverride input::placeholder {
+  color: #9aa3b2;
+  font-style: italic;
+}
+.note textarea:focus,
+.list input:focus,
+.actionItems input[type="text"]:focus,
+.hostOverride input:focus {
+  outline: 2px solid var(--ah-accent);
+  outline-offset: 0;
+}
+.printText {
+  display: none;
+}
+.list ul,
+.actionItems ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+.list li,
+.actionItems li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+}
+.bullet {
+  color: var(--ah-muted);
+}
+.carried {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.74rem;
+}
+.carried em {
+  color: var(--ah-muted);
+}
+.carried button,
+.addButton {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.4rem;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.addButton {
+  border-style: dashed;
+}
+.remove {
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 0;
+  border-radius: 0.4rem;
+  color: var(--ah-muted);
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.actionItems h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.count {
+  color: var(--ah-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.actionItems li[data-done="true"] input[type="text"] {
+  color: var(--ah-muted);
+  text-decoration: line-through;
+}
+
+/* Wins */
+.wins {
+  display: grid;
+  gap: 0.75rem;
+}
+.winColumns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+.plainList {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.86rem;
+}
+.plainList small {
+  color: var(--ah-muted);
+}
+.finished {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+.finished li {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+.finished small,
+.finished span {
+  color: var(--ah-muted);
+}
+
+/* Week ahead */
+.days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.day {
+  min-width: 0;
+  padding: 0.55rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.6rem;
+}
+.day header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+.day header small,
+.day p {
+  color: var(--ah-muted);
+  font-size: 0.74rem;
+}
+.day header span {
+  margin-left: auto;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.day p {
+  margin: 0;
+}
+.day ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+.day li {
+  display: grid;
+  min-width: 0;
+}
+.day li > a,
+.day li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.day li small {
+  overflow: hidden;
+  color: var(--ah-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.moreTasks summary {
+  color: var(--ah-muted);
+  cursor: pointer;
+}
+.moreTasks ul {
+  margin-top: 0.35rem;
+}
+
+/* Pipeline */
+.pipelines {
+  display: grid;
+  gap: 0.75rem;
+}
+.stageTable,
+.utilTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.stageTable th,
+.stageTable td,
+.utilTable th,
+.utilTable td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--ah-line);
+  text-align: left;
+}
+.stageTable th,
+.utilTable th {
+  color: var(--ah-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.stageTable td:nth-child(n + 3),
+.stageTable th:nth-child(n + 3),
+.utilTable td:nth-child(n + 2),
+.utilTable th:nth-child(n + 2) {
+  text-align: right;
+}
+.stageTable small {
+  color: var(--ah-muted);
+}
+.stageTable {
+  table-layout: fixed;
+}
+.stageTable th:first-child {
+  width: 28%;
+}
+.barCol {
+  width: 40%;
+}
+.stageTable th:nth-child(3) {
+  width: 10%;
+}
+.bar {
+  display: block;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--ah-bar-track);
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ah-accent);
+}
+
+/* Utilization */
+.utilization {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.utilTeam {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.utilTeam span {
+  color: var(--ah-muted);
+}
+.utilTable {
+  table-layout: fixed;
+}
+.utilTable th:first-child {
+  width: 26%;
+}
+.utilTable caption {
+  padding: 0.3rem 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+/* ---------- Presenter mode ---------- */
+.workspace[data-presenting="true"] .block[data-active="false"],
+.workspace[data-presenting="true"] .hero {
+  display: none;
+}
+.workspace[data-presenting="true"] .block {
+  min-height: 60vh;
+  padding: 1.4rem 1.7rem 5rem;
+  font-size: 1.06rem;
+}
+.workspace[data-presenting="true"] .blockHeader h2 {
+  font-size: 1.6rem;
+}
+.presenter {
+  position: fixed;
+  bottom: 1.2rem;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 999px;
+  color: #fff;
+  background: #1d2533;
+  transform: translateX(-50%);
+}
+.presenter div {
+  display: grid;
+  min-width: 14rem;
+  text-align: center;
+}
+.presenter span {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.presenter span[data-over="true"] {
+  font-weight: 700;
+  opacity: 1;
+}
+.presenter button {
+  padding: 0.4rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  color: #1d2533;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.presenter button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Narrower screens ---------- */
+@media (max-width: 1100px) {
+  .glance {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fullName {
+    display: none;
+  }
+  .shortName {
+    display: inline;
+  }
+}
+@media (max-width: 820px) {
+  .hero,
+  .twoCol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .days {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .agendaBar {
+    position: static;
+  }
+  .finished li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+  .presenter {
+    right: 0.75rem;
+    left: 0.75rem;
+    justify-content: space-between;
+    transform: none;
+  }
+  .presenter div {
+    min-width: 0;
+  }
+}
+
+/* ---------- Print ---------- */
+@media print {
+  :global(.app-header),
+  :global(.app-nav),
+  .agendaBar,
+  .pageActions,
+  .hostOverride,
+  .remove,
+  .addButton,
+  .carried button,
+  .presenter,
+  .sectionTools {
+    display: none !important;
+  }
+  .note textarea,
+  .list input,
+  .actionItems input {
+    display: none;
+  }
+  .printText {
+    display: block;
+    font-weight: 400;
+    white-space: pre-wrap;
+  }
+  .block {
+    display: grid !important;
+    break-inside: avoid;
+    border: 0;
+    padding: 0.4rem 0;
+  }
+}

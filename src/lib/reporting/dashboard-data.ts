@@ -90,6 +90,8 @@ export type ProjectGroupRow = {
   forecastCost: string | null;
   varianceToTarget: string | null;
   progressPercent: string | null;
+  /** Recorded outsourced-modeling vendor bills in this group; null when unknown. */
+  outsourcedExpenseCost: string | null;
 };
 
 export type ProjectExpenseRow = {
@@ -324,6 +326,13 @@ export type PortfolioOperationalGroupRow = {
   incompleteProjectCount: number;
   allocatedRevenue: number | null;
   actualCostToDate: number | null;
+  /** Outsourced modeling vendor bills within the actual cost (Modeling); null when unknown. */
+  outsourcedCost: number | null;
+  /**
+   * Admin: cost with no share of the fee (fee $0 by design, profit = −cost so totals still
+   * reconcile). Shown as cost only, never as a loss.
+   */
+  costOnly: boolean;
   remainingCost: number | null;
   forecastCost: number | null;
   forecastProfit: number | null;
@@ -1098,6 +1107,8 @@ type RawPortfolioGroupMetric = {
   actualLaborCost: string | null;
   actualNonLaborCost: string | null;
   forecastCost: string | null;
+  /** Outsourced vendor bills (actual cost). Missing on rows calculated before Nov 2026. */
+  outsourcedExpenseCost?: string | null;
 };
 
 type GroupAccumulator = {
@@ -1107,6 +1118,10 @@ type GroupAccumulator = {
   actualCostToDate: number;
   /** True once any project with known financials lacks a current-cost figure for this group. */
   actualCostMissing: boolean;
+  outsourcedCost: number;
+  outsourcedCostMissing: boolean;
+  /** True once any project assigns part of its fee to this group (never for Admin). */
+  feeAssigned: boolean;
   forecastCost: number;
   forecastProfit: number;
   estimatedMinutes: number;
@@ -1161,7 +1176,8 @@ async function getOperationalGroupMetricRows(
       logged_minutes as "loggedMinutes",
       actual_labor_cost as "actualLaborCost",
       actual_non_labor_cost as "actualNonLaborCost",
-      forecast_cost as "forecastCost"
+      forecast_cost as "forecastCost",
+      details->>'outsourcedExpenseCost' as "outsourcedExpenseCost"
     from operational_group_metrics
     where project_id = any(${projectIds}::uuid[])
   `;
@@ -1193,6 +1209,9 @@ export async function getPortfolioOperationalGroups(
       allocatedRevenue: 0,
       actualCostToDate: 0,
       actualCostMissing: false,
+      outsourcedCost: 0,
+      outsourcedCostMissing: false,
+      feeAssigned: false,
       forecastCost: 0,
       forecastProfit: 0,
       estimatedMinutes: 0,
@@ -1224,6 +1243,10 @@ export async function getPortfolioOperationalGroups(
           : null;
         current.estimatedMinutes += row.estimatedMinutes;
         current.loggedMinutes += row.loggedMinutes;
+        const currentVendor = numberOrNull(current.outsourcedExpenseCost ?? null);
+        const rowVendor = numberOrNull(row.outsourcedExpenseCost ?? null);
+        current.outsourcedExpenseCost =
+          currentVendor === null || rowVendor === null ? null : String(currentVendor + rowVendor);
         const actualLaborValues = [
           numberOrNull(current.actualLaborCost),
           numberOrNull(row.actualLaborCost),
@@ -1296,6 +1319,7 @@ export async function getPortfolioOperationalGroups(
           actualLaborCost: "0",
           actualNonLaborCost: "0",
           forecastCost: "0",
+          outsourcedExpenseCost: "0",
         };
         current.estimatedMinutes += estimateGap;
         current.loggedMinutes += loggedGap;
@@ -1308,19 +1332,27 @@ export async function getPortfolioOperationalGroups(
     }
 
     const groups = [...grouped.values()];
-    const targets = groups.map((group) => numberOrNull(group.targetCost));
+    // The client fee is split across delivery work only. Admin carries cost but no fee (the
+    // admin fee is profit), including on older projects that still have an Admin budget or
+    // estimate; a project with nothing but Admin keeps its fee on Admin.
+    const deliveryGroups = groups.filter((group) => group.groupName !== "Admin");
+    const feeGroups = deliveryGroups.length ? deliveryGroups : groups;
+    const feeRows = deliveryGroups.length
+      ? projectRows.filter((row) => portfolioGroupName(project, row.groupName) !== "Admin")
+      : projectRows;
+    const targets = feeGroups.map((group) => numberOrNull(group.targetCost));
     const sourceTargetsComplete =
-      projectRows.length > 0 && projectRows.every((row) => numberOrNull(row.targetCost) !== null);
+      feeRows.length > 0 && feeRows.every((row) => numberOrNull(row.targetCost) !== null);
     const completeTargets =
       sourceTargetsComplete &&
       targets.every((value) => value !== null) &&
       targets.some((value) => (value ?? 0) > 0);
     const targetTotal = targets.reduce<number>((sum, value) => sum + (value ?? 0), 0);
-    const estimateTotal = groups.reduce(
+    const estimateTotal = feeGroups.reduce(
       (sum, group) => sum + Math.max(group.estimatedMinutes, 0),
       0,
     );
-    const costTotal = groups.reduce(
+    const costTotal = feeGroups.reduce(
       (sum, group) => sum + Math.max(numberOrNull(group.forecastCost) ?? 0, 0),
       0,
     );
@@ -1339,7 +1371,7 @@ export async function getPortfolioOperationalGroups(
           ? estimateTotal
           : allocationMethod === "Forecast cost"
             ? costTotal
-            : groups.length;
+            : feeGroups.length;
     const clientFee = numberOrNull(project.clientFee);
     // Missing is never zero: a project without a client fee or forecast cost is counted as
     // incomplete and left out of the money totals instead of adding $0 revenue or $0 cost.
@@ -1358,14 +1390,17 @@ export async function getPortfolioOperationalGroups(
       const actual = Math.max((groupActualLabor ?? 0) + (groupActualNonLabor ?? 0), 0);
       const groupForecast = numberOrNull(group.forecastCost);
       const forecast = Math.max(groupForecast ?? 0, 0);
-      const basis =
-        allocationMethod === "Task-list target cost"
+      const getsFee = feeGroups.includes(group);
+      const basis = !getsFee
+        ? 0
+        : allocationMethod === "Task-list target cost"
           ? target
           : allocationMethod === "Estimated hours"
             ? Math.max(group.estimatedMinutes, 0)
             : allocationMethod === "Forecast cost"
               ? forecast
               : 1;
+      if (getsFee) accumulator.feeAssigned = true;
       accumulator.projectIds.add(project.id);
       if (projectFinancialsKnown && clientFee !== null && groupForecast !== null) {
         const allocatedRevenue = clientFee * (basis / allocationTotal);
@@ -1375,6 +1410,9 @@ export async function getPortfolioOperationalGroups(
         accumulator.forecastProfit += allocatedRevenue - forecast;
         if (actualKnown) accumulator.actualCostToDate += actual;
         else accumulator.actualCostMissing = true;
+        const vendor = numberOrNull(group.outsourcedExpenseCost ?? null);
+        if (vendor === null) accumulator.outsourcedCostMissing = true;
+        else accumulator.outsourcedCost += vendor;
       } else {
         accumulator.incompleteProjectIds.add(project.id);
       }
@@ -1407,6 +1445,7 @@ export async function getPortfolioOperationalGroups(
         incompleteProjectCount: value.incompleteProjectIds.size,
         allocatedRevenue: hasFinancials ? value.allocatedRevenue : null,
         actualCostToDate: actualKnown ? value.actualCostToDate : null,
+        outsourcedCost: hasFinancials && !value.outsourcedCostMissing ? value.outsourcedCost : null,
         remainingCost: actualKnown
           ? Math.max(value.forecastCost - value.actualCostToDate, 0)
           : null,
@@ -1416,6 +1455,7 @@ export async function getPortfolioOperationalGroups(
           !hasFinancials || value.allocatedRevenue === 0
             ? null
             : (value.forecastProfit / value.allocatedRevenue) * 100,
+        costOnly: !value.feeAssigned,
         estimatedMinutes: value.estimatedMinutes,
         loggedMinutes: value.loggedMinutes,
         provisionalProjectCount: value.provisionalProjectIds.size,
@@ -1475,7 +1515,8 @@ export async function getProjectGroups(projectId: string): Promise<ProjectGroupR
       actual_non_labor_cost as "actualNonLaborCost",
       forecast_cost as "forecastCost",
       variance_to_target as "varianceToTarget",
-      progress_percent as "progressPercent"
+      progress_percent as "progressPercent",
+      details->>'outsourcedExpenseCost' as "outsourcedExpenseCost"
     from operational_group_metrics
     where project_id = ${projectId}
     order by group_name

@@ -19,8 +19,39 @@ export function isClearlyAdministrativeTaskList(taskListName: string): boolean {
   return containsAny(taskListName, REPORTING_RULES.administrativeTaskListPatterns);
 }
 
+/**
+ * Ready Set mobilization lists: "Mob 3", and the names used since Nov 2026 such as
+ * "Mob 1 – Level 1 SOG" or "Mob 10 SOG Pour 6 (11-19-26)".
+ */
 export function isReadySetMobilizationTaskList(taskListName: string): boolean {
-  return /^mob\s+\d+$/i.test(taskListName.replace(/\s+/g, " ").trim());
+  return /^mob\s*\d+(?!\d)(?![a-z])/i.test(taskListName.replace(/\s+/g, " ").trim());
+}
+
+/**
+ * Lists the estimating app names "Modeling", "Modeling - <group>" (including
+ * "Modeling - Project Setup & Sheeting") are modeling work, even when the group name contains
+ * an admin phrase such as "project setup".
+ */
+export function isNamedModelingTaskList(taskListName: string): boolean {
+  return /^model(l)?ing(?![a-z0-9])/.test(normalizedWords(taskListName));
+}
+
+/**
+ * Ready Set and Data Hall projects have no Admin: their Admin, Project Setup and "Project
+ * Management" lists are project management, counted as Fieldwork (never a mobilization or an
+ * area), so they carry no Admin cost or budget. ("Model Setup" stays Modeling.)
+ */
+export function isSpecialProjectManagementTaskList(
+  taskListName: string,
+  context: { isDataHall?: boolean; isReadySet?: boolean } = {},
+): boolean {
+  if (!context.isReadySet && !context.isDataHall) return false;
+  if (isReadySetModelSetupTaskList(taskListName) || isNamedModelingTaskList(taskListName))
+    return false;
+  return (
+    normalizedWords(taskListName) === "project management" ||
+    isClearlyAdministrativeTaskList(taskListName)
+  );
 }
 
 function isReadySetModelSetupTaskList(taskListName: string): boolean {
@@ -60,8 +91,16 @@ export function classifyTaskList(
 ): OperationalGroup {
   const cleanName = taskListName.replace(/\s+/g, " ").trim() || "Unnamed task list";
 
-  if (context.isReadySet && isReadySetModelSetupTaskList(cleanName)) {
+  if ((context.isReadySet || context.isDataHall) && isReadySetModelSetupTaskList(cleanName)) {
     return "Modeling";
+  }
+
+  if (isNamedModelingTaskList(cleanName)) {
+    return "Modeling";
+  }
+
+  if (isSpecialProjectManagementTaskList(cleanName, context)) {
+    return "Fieldwork";
   }
 
   if (isClearlyAdministrativeTaskList(cleanName)) {
@@ -102,6 +141,8 @@ export function classifyTaskListFromTasks(
 
   if (
     baseGroup === "Admin" ||
+    (baseGroup === "Modeling" && isNamedModelingTaskList(taskListName)) ||
+    isSpecialProjectManagementTaskList(taskListName, context) ||
     context.isDataHall ||
     (context.isReadySet &&
       (isReadySetMobilizationTaskList(taskListName) || isReadySetModelSetupTaskList(taskListName)))

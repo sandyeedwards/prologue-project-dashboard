@@ -38,12 +38,14 @@ describe("classifyTaskList", () => {
     ).toBe("Fieldwork");
   });
 
-  it("keeps Data Hall Admin outside the area rollup", () => {
+  it("counts Data Hall Admin as project management in Fieldwork, not Admin", () => {
     expect(
       classifyTaskList("Admin", {
         isDataHall: true,
       }),
-    ).toBe("Admin");
+    ).toBe("Fieldwork");
+    expect(classifyTaskList("Model Setup", { isDataHall: true })).toBe("Modeling");
+    expect(classifyTaskList("Modeling - Level 1", { isDataHall: true })).toBe("Modeling");
   });
 
   it("treats Ready Set Mob lists as Fieldwork containers", () => {
@@ -60,12 +62,12 @@ describe("classifyTaskList", () => {
     ).toBe("Fieldwork");
   });
 
-  it("keeps Ready Set Project Setup as Admin", () => {
+  it("counts Ready Set Admin and Project Setup as project management in Fieldwork", () => {
+    expect(classifyTaskList("Project Setup", { isReadySet: true })).toBe("Fieldwork");
+    expect(classifyTaskList("Admin", { isReadySet: true })).toBe("Fieldwork");
     expect(
-      classifyTaskList("Project Setup", {
-        isReadySet: true,
-      }),
-    ).toBe("Admin");
+      classifyTaskListFromTasks("Admin", ["Project Management (log time)"], { isReadySet: true }),
+    ).toBe("Fieldwork");
   });
 
   it("treats Ready Set Model Setup as Modeling", () => {
@@ -141,4 +143,55 @@ describe("helpers", () => {
       expect(isTravelTask(name)).toBe(true);
     },
   );
+});
+
+describe("estimating app task-list names", () => {
+  it.each([
+    "Modeling - Project Setup & Sheeting",
+    "Modeling - Level 1",
+    "Modeling - Base Scope",
+    "Modeling - Main House (Option A)",
+    "Modeling",
+  ])("files %s under Modeling, even with an admin phrase in the name", (name) => {
+    expect(classifyTaskList(name)).toBe("Modeling");
+    expect(
+      classifyTaskListFromTasks(name, ["Prologue Model Management & Production (log time)"]),
+    ).toBe("Modeling");
+  });
+
+  it("keeps Admin, Project Management and template Model Setup where they were", () => {
+    expect(classifyTaskList("Admin")).toBe("Admin");
+    expect(classifyTaskList("Project Management")).toBe("Admin");
+    expect(classifyTaskList("Model Setup")).toBe("Admin");
+    expect(classifyTaskList("Model Setup", { isReadySet: true })).toBe("Modeling");
+  });
+
+  it.each(["Mob 1 – Level 1 SOG", "Mob 10 SOG Pour 6 (11-19-26)", "Mob 3", "MOB 2 (trip 1 of 2)"])(
+    "recognizes Ready Set mobilization list %s",
+    (name) => {
+      expect(isReadySetMobilizationTaskList(name)).toBe(true);
+      expect(classifyTaskList(name, { isReadySet: true })).toBe("Fieldwork");
+    },
+  );
+
+  it.each(["Mobilization", "Mobile Scanning", "Mob10x", "Mob 1a"])(
+    "does not treat %s as a Mob list",
+    (name) => {
+      expect(isReadySetMobilizationTaskList(name)).toBe(false);
+    },
+  );
+});
+
+describe("Ready Set Project Management", () => {
+  it("is budgeted delivery work: Fieldwork, not Admin and not a mobilization", () => {
+    expect(classifyTaskList("Project Management", { isReadySet: true })).toBe("Fieldwork");
+    expect(
+      classifyTaskListFromTasks(
+        "Project Management",
+        ["Revit Project Setup (log time to task)", "Project Management (log time)"],
+        { isReadySet: true },
+      ),
+    ).toBe("Fieldwork");
+    expect(isReadySetMobilizationTaskList("Project Management")).toBe(false);
+  });
 });

@@ -36,7 +36,7 @@ export default async function HelpPage() {
                 <strong>Company Overview</strong>
                 <span>
                   A quick read of company profit, project health, workload, and data confidence. The
-                  MMM button opens the Monday Morning Meeting page.
+                  MMM and All-Hands buttons open the Monday meeting pages.
                 </span>
               </li>
               <li>
@@ -102,6 +102,25 @@ export default async function HelpPage() {
           </article>
 
           <article className="help-card">
+            <p className="eyebrow">Costs</p>
+            <h2>How costs are counted</h2>
+            <p>
+              Profit is the client fee minus all labor and all expenses. Outsourced modeling vendor
+              bills count as actual cost once they are entered as expenses in Teamwork Finance; they
+              are never estimated. Outsourced Modeling hours are left out of remaining hours and
+              remaining cost.
+            </p>
+            <p>
+              Task-list budgets cover Prologue cost only, so work-group budget comparisons leave
+              vendor bills out and show them on their own line. Admin has no budget and no share of
+              the fee (the admin fee is profit), on old and new projects alike: its hours are cost,
+              shown as a share of all hours. On Ready Set and Data Hall projects there is no Admin:
+              their Admin, Project Setup and Project Management lists count as Fieldwork (project
+              management), never as a mobilization or an area.
+            </p>
+          </article>
+
+          <article className="help-card">
             <p className="eyebrow">Data</p>
             <h2>When a number looks wrong</h2>
             <p>
@@ -152,6 +171,13 @@ export default async function HelpPage() {
                   <div>
                     <strong>Teamwork connection</strong>
                     <p>Review the central reporting connection and synchronization status.</p>
+                  </div>
+                </Link>
+                <Link className="tool-card" href="/admin/all-hands">
+                  <span className="tool-card__icon">A</span>
+                  <div>
+                    <strong>All-Hands settings</strong>
+                    <p>Open deal stages, billable staff and the billable target.</p>
                   </div>
                 </Link>
               </>

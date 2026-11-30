@@ -260,6 +260,8 @@ export function CombinedPortfolioReport({
     revenue: group.allocatedRevenue,
     cost: group.forecastCost,
     actualCost: group.actualCostToDate,
+    outsourcedCost: group.outsourcedCost,
+    costOnly: group.costOnly,
     remainingCost: group.remainingCost,
     profit: group.forecastProfit,
     margin: group.marginPercent,
@@ -313,6 +315,7 @@ export function CombinedPortfolioReport({
   const effortRows = groups.map((group) => ({
     label: group.groupName,
     detail: `${group.projectCount} project${group.projectCount === 1 ? "" : "s"}`,
+    tracking: group.groupName === "Admin" ? ("share" as const) : undefined,
     values: {
       estimated: group.estimatedMinutes / 60,
       logged: group.loggedMinutes / 60,

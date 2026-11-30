@@ -932,6 +932,10 @@ export const hostingDeals = pgTable(
     hostingNotes: text("hosting_notes"),
     hostingCommunicationsContact: text("hosting_communications_contact"),
 
+    // The deal's associated HubSpot company (the client): its only company, or the Primary one.
+    hubspotCompanyId: text("hubspot_company_id"),
+    companyName: text("company_name"),
+
     raw: jsonb("raw").notNull(),
     ...auditColumns,
   },
@@ -1054,3 +1058,38 @@ export const oauthStates = pgTable(
   },
   (table) => [uniqueIndex("oauth_states_hash_unique").on(table.stateHash)],
 );
+
+/**
+ * Typed notes for the Monday all-hands agenda, one row per meeting week (the Monday). Everyone
+ * signed in can edit; `version` stops two people silently overwriting each other.
+ */
+export const allHandsNotes = pgTable(
+  "all_hands_notes",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    weekStart: date("week_start", { mode: "string" }).notNull(),
+    notes: jsonb("notes").default({}).notNull(),
+    version: integer("version").default(1).notNull(),
+    updatedByUserId: uuid("updated_by_user_id").references(() => appUsers.id, {
+      onDelete: "set null",
+    }),
+    ...auditColumns,
+  },
+  (table) => [
+    uniqueIndex("all_hands_notes_week_unique").on(table.weekStart),
+    check("all_hands_notes_week_monday_check", sql`extract(isodow from ${table.weekStart}) = 1`),
+  ],
+);
+
+/**
+ * Small admin settings stored as JSON by key (e.g. which HubSpot deal stages count as open
+ * pipeline, which people count as billable staff on the All-Hands page).
+ */
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedByUserId: uuid("updated_by_user_id").references(() => appUsers.id, {
+    onDelete: "set null",
+  }),
+  ...auditColumns,
+});
