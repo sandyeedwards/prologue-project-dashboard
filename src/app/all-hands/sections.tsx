@@ -8,6 +8,7 @@ import type {
   WeekHighlights,
 } from "@/lib/all-hands/all-hands-data";
 import { dateLabel, hours, money, reportingTimestamp } from "@/lib/reporting/format";
+import { projectDisplayName } from "@/lib/reporting/project-number";
 import styles from "./all-hands.module.css";
 
 /** Read-only agenda sections filled in from HubSpot, MMM and Time Reporting. */
@@ -187,8 +188,7 @@ export function Wins({
               {highlights.projectsCompleted.slice(0, 6).map((project) => (
                 <li key={project.id}>
                   <Link href={`/projects/${project.id}`}>
-                    {project.projectNumber ? `${project.projectNumber} · ` : ""}
-                    {project.name}
+                    {projectDisplayName(project.name, project.projectNumber)}
                   </Link>
                 </li>
               ))}
@@ -205,8 +205,7 @@ export function Wins({
               {highlights.projectsStarted.slice(0, 6).map((project) => (
                 <li key={project.id}>
                   <Link href={`/projects/${project.id}`}>
-                    {project.projectNumber ? `${project.projectNumber} · ` : ""}
-                    {project.name}
+                    {projectDisplayName(project.name, project.projectNumber)}
                   </Link>
                 </li>
               ))}
@@ -417,10 +416,7 @@ export function Insights({ insights }: { insights: ProjectInsights | null }) {
             {insights.watchList.map((project) => (
               <li key={project.id}>
                 <Link href={`/projects/${project.id}`}>
-                  <strong>
-                    {project.projectNumber ? `${project.projectNumber} · ` : ""}
-                    {project.name}
-                  </strong>
+                  <strong>{projectDisplayName(project.name, project.projectNumber)}</strong>
                   <small>{project.reason}</small>
                 </Link>
               </li>
