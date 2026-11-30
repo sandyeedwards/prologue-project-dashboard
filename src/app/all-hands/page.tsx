@@ -7,13 +7,15 @@ import {
   getPipelineState,
   getWeekHighlights,
 } from "@/lib/all-hands/all-hands-data";
+import { placeCalendarEntries } from "@/lib/all-hands/calendar";
+import { getCalendar } from "@/lib/all-hands/calendar-data";
 import { hubspotPipelineUrl } from "@/lib/all-hands/settings";
 import { getAllHandsSettings } from "@/lib/all-hands/settings-data";
 import { roleAllows } from "@/lib/auth/authorization";
 import { requireUser } from "@/lib/auth/session";
 import { dateLabel, easternIsoDate } from "@/lib/reporting/format";
 import styles from "./all-hands.module.css";
-import { Glance, Pipeline, Utilization, WeekAhead, Wins } from "./sections";
+import { CalendarSection, Glance, Pipeline, Utilization, WeekAhead, Wins } from "./sections";
 
 export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -42,12 +44,17 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   const isAdmin = roleAllows(session.user.role, "ADMIN");
   const settings = await getAllHandsSettings();
 
-  const [notes, pipeline, utilization, highlights] = await Promise.all([
+  const [notes, pipeline, utilization, highlights, calendar] = await Promise.all([
     getAgendaNotes(weekStart),
     getPipelineState(weekStart, settings),
     settle(getLastWeekUtilization(weekStart, canSeePeople, settings)),
     settle(getWeekHighlights(weekStart)),
+    settle(getCalendar(weekStart, settings)),
   ]);
+  const placed = calendar ? placeCalendarEntries(calendar.entries, weekStart) : null;
+  const calendarFilled = Boolean(
+    placed && (placed.longRange.length || Object.values(placed.byDay).some((day) => day.length)),
+  );
   let teamworkBase: string | null = null;
   try {
     const source = new URL(process.env.TEAMWORK_SITE_URL ?? "");
@@ -76,7 +83,22 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           glance={<Glance highlights={highlights} utilization={utilization} pipeline={pipeline} />}
           wins={<Wins highlights={highlights} pipeline={pipeline} />}
           weekAhead={
-            <WeekAhead weekStart={weekStart} highlights={highlights} teamworkBase={teamworkBase} />
+            <WeekAhead
+              weekStart={weekStart}
+              highlights={highlights}
+              teamworkBase={teamworkBase}
+              calendar={placed ? placed.byDay : null}
+            />
+          }
+          calendarFilled={calendarFilled}
+          calendar={
+            <CalendarSection
+              weekStart={weekStart}
+              calendar={calendar}
+              longRange={placed ? placed.longRange : []}
+              earlierNotes={{ calendar: notes.notes.calendar, longRange: notes.notes.longRange }}
+              isAdmin={isAdmin}
+            />
           }
           pipeline={
             <Pipeline

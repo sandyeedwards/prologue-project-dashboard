@@ -1093,3 +1093,38 @@ export const appSettings = pgTable("app_settings", {
   }),
   ...auditColumns,
 });
+
+/**
+ * All-Hands calendar entries (WFH, PTO, travel…), stored by date rather than by meeting week, so
+ * they show in the right week automatically and disappear once their end date passes.
+ */
+export const allHandsCalendarEntries = pgTable(
+  "all_hands_calendar_entries",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    category: text("category").notNull(),
+    /** [{ personId: uuid | null, label: "AEE" }]; personId null = "Whole office". */
+    people: jsonb("people").default([]).notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }).notNull(),
+    halfDay: text("half_day"),
+    status: text("status").default("CONFIRMED").notNull(),
+    note: text("note"),
+    createdByUserId: uuid("created_by_user_id").references(() => appUsers.id, {
+      onDelete: "set null",
+    }),
+    ...auditColumns,
+  },
+  (table) => [
+    index("all_hands_calendar_entries_dates_idx").on(table.startDate, table.endDate),
+    check("all_hands_calendar_entries_dates_check", sql`${table.endDate} >= ${table.startDate}`),
+    check(
+      "all_hands_calendar_entries_status_check",
+      sql`${table.status} in ('TENTATIVE', 'CONFIRMED')`,
+    ),
+    check(
+      "all_hands_calendar_entries_half_day_check",
+      sql`${table.halfDay} is null or (${table.halfDay} in ('AM', 'PM') and ${table.startDate} = ${table.endDate})`,
+    ),
+  ],
+);

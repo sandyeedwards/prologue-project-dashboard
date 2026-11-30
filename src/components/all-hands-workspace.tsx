@@ -206,40 +206,6 @@ function ActionItems({
   );
 }
 
-function NoteText({
-  label,
-  value,
-  onChange,
-  placeholder,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    element.style.height = "auto";
-    element.style.height = `${Math.max(element.scrollHeight, 56)}px`;
-  }, [value]);
-  return (
-    <label className={styles.note}>
-      <span>{label}</span>
-      <textarea
-        ref={ref}
-        value={value}
-        placeholder={placeholder}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <div className={styles.printText} aria-hidden="true">
-        {value.trim()}
-      </div>
-    </label>
-  );
-}
-
 type AgendaSection = {
   id: string;
   title: string;
@@ -266,6 +232,8 @@ export function AllHandsWorkspace({
   glance,
   wins,
   weekAhead,
+  calendar,
+  calendarFilled,
   pipeline,
   utilization,
 }: {
@@ -285,6 +253,10 @@ export function AllHandsWorkspace({
   glance: ReactNode;
   wins: ReactNode;
   weekAhead: ReactNode;
+  /** Quick add, Long range and earlier notes. */
+  calendar: ReactNode;
+  /** Whether this week or Long range has any calendar entries. */
+  calendarFilled: boolean;
   pipeline: ReactNode;
   utilization: ReactNode;
 }) {
@@ -393,24 +365,11 @@ export function AllHandsWorkspace({
       title: "Calendar & week ahead",
       short: "Week ahead",
       minutes: 5,
-      status: notes.calendar.trim() || notes.longRange.trim() ? "filled" : "auto",
+      status: calendarFilled ? "filled" : "auto",
       body: (
         <>
-          <div className={styles.twoCol}>
-            <NoteText
-              label="WFH / PTO this week"
-              value={notes.calendar}
-              placeholder="e.g. Tue – AEE WFH"
-              onChange={(value) => change("calendar", value)}
-            />
-            <NoteText
-              label="Long range"
-              value={notes.longRange}
-              placeholder="e.g. CPS – Dec 2–4"
-              onChange={(value) => change("longRange", value)}
-            />
-          </div>
           {weekAhead}
+          {calendar}
         </>
       ),
     },

@@ -6,6 +6,9 @@ import type {
   UtilizationSnapshot,
   WeekHighlights,
 } from "@/lib/all-hands/all-hands-data";
+import { CalendarEntryLine, CalendarQuickAdd } from "@/components/all-hands-calendar";
+import type { CalendarEntry, PlacedCalendar } from "@/lib/all-hands/calendar";
+import type { CalendarState } from "@/lib/all-hands/calendar-data";
 import { dateLabel, hours, money, reportingTimestamp } from "@/lib/reporting/format";
 import styles from "./all-hands.module.css";
 
@@ -237,20 +240,21 @@ export function WeekAhead({
   weekStart,
   highlights,
   teamworkBase,
+  calendar,
 }: {
   weekStart: string;
   highlights: WeekHighlights | null;
   teamworkBase: string | null;
+  /** Calendar entries for each day, shown above that day's tasks. */
+  calendar: PlacedCalendar["byDay"] | null;
 }) {
-  if (!highlights)
-    return <Unavailable>This week&apos;s due dates could not be loaded.</Unavailable>;
+  const due = highlights?.dueThisWeek ?? [];
   const days = weekDays(weekStart).map((day) => ({
     ...day,
-    tasks: highlights.dueThisWeek.filter((task) => task.dueDate === day.iso),
+    entries: calendar?.[day.iso] ?? [],
+    tasks: due.filter((task) => task.dueDate === day.iso),
   }));
-  const weekend = highlights.dueThisWeek.filter(
-    (task) => !days.some((day) => day.iso === task.dueDate),
-  );
+  const weekend = due.filter((task) => !days.some((day) => day.iso === task.dueDate));
   const taskLine = (task: DueTask) => (
     <li key={task.id}>
       {teamworkBase ? (
@@ -267,7 +271,10 @@ export function WeekAhead({
   );
   return (
     <div className={styles.weekAhead}>
-      <h3>Due this week in Teamwork</h3>
+      <h3>This week: calendar and Teamwork tasks due</h3>
+      {!highlights ? (
+        <Unavailable>This week&apos;s due dates could not be loaded.</Unavailable>
+      ) : null}
       <div className={styles.days}>
         {days.map((day) => (
           <div key={day.iso} className={styles.day}>
@@ -276,6 +283,15 @@ export function WeekAhead({
               <small>{dateLabel(day.iso).replace(/, \d{4}$/, "")}</small>
               <span>{day.tasks.length}</span>
             </header>
+            {day.entries.length ? (
+              <ul className={styles.dayEntries}>
+                {day.entries.map((entry) => (
+                  <li key={entry.id}>
+                    <CalendarEntryLine entry={entry} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {day.tasks.length ? (
               <ul>
                 {day.tasks.slice(0, TASKS_PER_DAY).map(taskLine)}
@@ -289,7 +305,7 @@ export function WeekAhead({
                 ) : null}
               </ul>
             ) : (
-              <p>Nothing due</p>
+              <p>No tasks due</p>
             )}
           </div>
         ))}
@@ -465,6 +481,82 @@ export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
         Billable ÷ logged hours, the same rule as <a href="/time-reporting">Time &amp; Payroll</a>.
         Sorted by billable %.
       </p>
+    </div>
+  );
+}
+
+/* ---------- Calendar: quick add, Long range, earlier notes ---------- */
+
+export function CalendarSection({
+  weekStart,
+  calendar,
+  longRange,
+  earlierNotes,
+  isAdmin,
+}: {
+  weekStart: string;
+  calendar: CalendarState | null;
+  longRange: CalendarEntry[];
+  /** Free-text calendar notes saved before structured entries, shown read-only. */
+  earlierNotes: { calendar: string; longRange: string };
+  isAdmin: boolean;
+}) {
+  const earlier = [earlierNotes.calendar, earlierNotes.longRange].filter((text) => text.trim());
+  return (
+    <div className={styles.calendar}>
+      {calendar ? (
+        <CalendarQuickAdd
+          categories={calendar.categories}
+          team={calendar.team}
+          defaultDate={weekStart}
+        />
+      ) : (
+        <Unavailable>The calendar could not be loaded.</Unavailable>
+      )}
+      <div>
+        <h3>Long range</h3>
+        {longRange.length ? (
+          <ul className={styles.longRange}>
+            {longRange.map((entry) => (
+              <li key={entry.id}>
+                <CalendarEntryLine entry={entry} withDates />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.muted}>Nothing planned after this week yet.</p>
+        )}
+      </div>
+      {isAdmin && calendar?.review.length ? (
+        <div>
+          <h3>Needs review (Outlook)</h3>
+          <p className={styles.muted}>
+            These events couldn&apos;t be sorted automatically. Add them above with the right
+            category and people.
+          </p>
+          <ul className={styles.longRange}>
+            {calendar.review.map((item) => (
+              <li key={item.id}>
+                {item.subject || "Untitled event"}{" "}
+                <small>
+                  · {item.startDate}
+                  {item.endDate && item.endDate !== item.startDate
+                    ? ` – ${item.endDate}`
+                    : ""} · {item.reason}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {earlier.length ? (
+        <div className={styles.earlierNotes}>
+          <h3>Earlier notes</h3>
+          {earlier.map((text, index) => (
+            <p key={index}>{text}</p>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

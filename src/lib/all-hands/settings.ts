@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEFAULT_CALENDAR_CATEGORIES } from "./calendar";
 
 /** Settings key in app_settings for everything the All-Hands page can be tuned with. */
 export const ALL_HANDS_SETTINGS_KEY = "all_hands";
@@ -16,6 +17,12 @@ export const allHandsSettingsSchema = z.object({
   nonBillablePersonIds: z.array(z.string().max(64)).max(500).catch([]),
   /** Optional team billable target, 0–100. */
   targetBillablePercent: z.number().min(0).max(100).nullable().catch(null),
+  /** Calendar categories offered in the quick-add row. Empty = the default list. */
+  calendarCategories: z.array(z.string().trim().min(1).max(60)).max(40).catch([]),
+  /** Initials shown on the calendar (as used in the host rotation), by people.id. */
+  personInitials: z.record(z.string(), z.string().trim().max(6)).catch({}),
+  /** Read the shared Outlook calendar too (also needs the OUTLOOK_* settings). Off by default. */
+  outlookEnabled: z.boolean().catch(false),
 });
 export type AllHandsSettings = z.infer<typeof allHandsSettingsSchema>;
 
@@ -51,4 +58,12 @@ export function hubspotPipelineUrl(portalId: string | undefined | null): string 
   const id = (portalId ?? "").trim();
   if (!/^\d+$/.test(id)) return null;
   return `https://app.hubspot.com/contacts/${id}/objects/0-3/views/all/board`;
+}
+
+export function calendarCategories(
+  settings: Pick<AllHandsSettings, "calendarCategories">,
+): string[] {
+  return settings.calendarCategories.length
+    ? settings.calendarCategories
+    : DEFAULT_CALENDAR_CATEGORIES;
 }
