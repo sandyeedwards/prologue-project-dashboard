@@ -17,7 +17,7 @@
 }
 
 .kpiLabel {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -35,7 +35,7 @@
 }
 
 .kpiSub {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.78rem;
 }
 
@@ -46,7 +46,7 @@
   border-radius: 999px;
   background: #fff4dd;
   color: #8a5300;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   vertical-align: middle;
 }
@@ -127,7 +127,7 @@
 
 .cardHeader p {
   margin: 0;
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.82rem;
 }
 
@@ -215,8 +215,8 @@
 
 .renewals th {
   padding: 0 10px 8px 0;
-  color: #607089;
-  font-size: 0.74rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
 }
@@ -242,7 +242,7 @@
 }
 
 .included {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-style: italic;
 }
 
@@ -257,7 +257,7 @@
 
 .footnote {
   margin: 12px 0 0;
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.78rem;
 }
 
@@ -297,7 +297,7 @@
 
 .empty {
   margin: 0;
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.86rem;
 }
 
@@ -341,7 +341,7 @@
 }
 
 .fold > summary small {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.8rem;
 }
 

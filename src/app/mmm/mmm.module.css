@@ -43,7 +43,7 @@
 }
 .overdue {
   color: var(--mmm-overdue);
-  font-weight: 800;
+  font-weight: 700;
 }
 .filters {
   display: grid;
@@ -88,14 +88,14 @@
 }
 .forecastFigures dt {
   color: var(--mmm-sub);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .forecastFigures dd {
   margin: 0.2rem 0 0;
   color: var(--mmm-ink);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .costBar {
   height: 0.55rem;
@@ -132,8 +132,8 @@
 .columnHeader {
   padding: 0 1rem 0.4rem 1rem;
   color: var(--mmm-sub);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -197,7 +197,7 @@
   text-align: left;
   font: inherit;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .projectToggle > span:last-child {
@@ -342,14 +342,14 @@
   display: block;
   margin-bottom: 0.45rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .stats strong {
   font-size: 1.25rem;
 }
 .stats small {
   margin-top: 0.3rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 /* Work-group progress: one bar per group on a shared hours scale. */
@@ -367,7 +367,7 @@
   gap: 0.35rem 1rem;
   margin-bottom: 0.4rem;
   color: var(--mmm-sub);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .groupLegend span::before {
   content: "";
@@ -475,7 +475,7 @@
 }
 .groupStatus > span {
   color: var(--mmm-sub);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -504,7 +504,7 @@
   background: none;
   color: var(--mmm-ink);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .taskChips {
@@ -519,7 +519,7 @@
   background: var(--surface, #fff);
   color: #2c4a68;
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -585,8 +585,8 @@
   background: rgb(255 255 255 / 8%);
   color: #fff;
   font: inherit;
-  font-size: 0.67rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
 }
 .notes h2 {
@@ -627,8 +627,8 @@
     display: block;
     margin-bottom: 0.2rem;
     color: var(--mmm-sub);
-    font-size: 0.66rem;
-    font-weight: 800;
+    font-size: 0.75rem;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }

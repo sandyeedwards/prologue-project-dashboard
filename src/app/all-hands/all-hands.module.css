@@ -60,7 +60,7 @@
 .eyebrow {
   margin: 0;
   color: var(--ah-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -132,7 +132,7 @@
 .hostCard small,
 .tile small {
   color: var(--ah-muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .hostCard strong {
@@ -216,11 +216,11 @@ a.tile:hover {
   border-radius: 50%;
   color: var(--surface);
   background: var(--ah-ink);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 .agendaBar a small {
   color: var(--ah-muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .shortName {
   display: none;
@@ -254,7 +254,7 @@ a.tile:hover {
 .blockHeader small {
   margin-left: auto;
   color: var(--ah-muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 .number {
   display: inline-grid;
@@ -264,7 +264,7 @@ a.tile:hover {
   border: 1px solid var(--ah-ink);
   border-radius: 50%;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .block h3 {
   margin: 0 0 0.4rem;
@@ -359,7 +359,7 @@ a.tile:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 .carried em {
   color: var(--ah-muted);
@@ -462,11 +462,11 @@ a.tile:hover {
 .day header small,
 .day p {
   color: var(--ah-muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 .day header span {
   margin-left: auto;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .day p {
@@ -493,7 +493,7 @@ a.tile:hover {
 .day li small {
   overflow: hidden;
   color: var(--ah-muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -527,7 +527,7 @@ a.tile:hover {
 .stageTable th,
 .utilTable th {
   color: var(--ah-muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .stageTable td:nth-child(n + 3),
@@ -646,6 +646,15 @@ a.tile:hover {
 }
 
 /* ---------- Narrower screens ---------- */
+/* Short names keep the section bar on one row; each section heading still shows the full name. */
+@media (max-width: 1700px) {
+  .agendaBar .fullName {
+    display: none;
+  }
+  .agendaBar .shortName {
+    display: inline;
+  }
+}
 @media (max-width: 1100px) {
   .glance {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -775,7 +784,7 @@ a.tile:hover {
   color: var(--ah-muted);
   background: transparent;
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 .dayEntries {

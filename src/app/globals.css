@@ -58,7 +58,7 @@ textarea {
   margin: 0 0 10px;
   color: var(--accent);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -74,13 +74,13 @@ h1 {
   margin-bottom: 20px;
   font-size: clamp(2.5rem, 7vw, 5.6rem);
   line-height: 0.95;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.01em;
 }
 
 h2 {
   margin-bottom: 0;
   font-size: clamp(1.35rem, 2.5vw, 2rem);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 .lede {
@@ -124,8 +124,8 @@ h2 {
   margin-bottom: 8px;
   color: var(--success);
   font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .status-card__detail {
@@ -213,7 +213,7 @@ code {
 
 .brand {
   color: var(--text);
-  font-weight: 900;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -250,8 +250,8 @@ code {
 
 .user-menu small {
   color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -264,7 +264,7 @@ code {
   border: 1px solid transparent;
   border-radius: 10px;
   cursor: pointer;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -453,8 +453,8 @@ code {
   min-height: 32px;
   margin-bottom: 18px;
   color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -462,8 +462,8 @@ code {
 .metric-card__value {
   margin-bottom: 8px;
   font-size: clamp(1.45rem, 2vw, 2.1rem);
-  font-weight: 900;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .metric-card__detail {
@@ -487,7 +487,7 @@ code {
 
 .section-heading a {
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -568,8 +568,8 @@ code {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -602,7 +602,7 @@ code {
 
 .coverage-badge {
   padding: 5px 8px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .coverage-badge--complete {
@@ -681,7 +681,7 @@ code {
 
 .table-subvalue--warning {
   color: #93600a;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .issue-count {
@@ -733,8 +733,8 @@ code {
 
 .filter-field span {
   color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -771,7 +771,7 @@ code {
 
 .breadcrumb a {
   color: var(--accent);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -793,7 +793,7 @@ code {
   border: 1px solid var(--border);
   border-radius: 14px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 
@@ -876,8 +876,8 @@ code {
 .issue-card > div span,
 .issue-card small {
   color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .issue-card p {
@@ -928,7 +928,7 @@ code {
 
 .comparison-list dd {
   margin: 0;
-  font-weight: 900;
+  font-weight: 700;
   text-align: right;
 }
 
@@ -1106,15 +1106,15 @@ code {
 
 .unplanned-work-card dt {
   color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .unplanned-work-card dd {
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @media (max-width: 960px) {
@@ -1165,7 +1165,7 @@ code {
 .chart-panel__header h3 {
   margin: 0;
   font-size: 1.25rem;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 .chart-panel__header p:not(.eyebrow) {
@@ -1256,7 +1256,7 @@ code {
 
 .bar-chart__label small {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .bar-chart__tracks {
@@ -1289,8 +1289,8 @@ code {
 
 .bar-chart__value {
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-align: right;
 }
 
@@ -1399,7 +1399,7 @@ code {
   margin-left: -2px;
   transform: translateX(-100%);
   color: var(--accent);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .operation-group[open] summary::before {
@@ -1416,7 +1416,7 @@ code {
 
 .operation-group__identity span {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .operation-group__summary-metrics,
@@ -1435,8 +1435,8 @@ code {
 .operation-group__summary-metrics small,
 .operation-group__metric-strip small {
   color: var(--muted);
-  font-size: 0.65rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -1555,8 +1555,8 @@ code {
   min-height: 26px;
   padding: 4px 9px;
   border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   line-height: 1.2;
   text-align: right;
 }
@@ -1572,7 +1572,7 @@ code {
 }
 
 .cost-performance__status--neutral {
-  color: #667085;
+  color: var(--ds-text-muted);
   background: #f2f4f7;
 }
 
@@ -1659,7 +1659,7 @@ code {
   display: grid;
   gap: 2px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .cost-performance__values strong {
@@ -1695,8 +1695,8 @@ code {
   gap: 8px;
   min-width: 94px;
   color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -1727,7 +1727,7 @@ code {
 .button--small {
   min-height: 34px;
   padding: 7px 11px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .issue-evidence {
@@ -1740,7 +1740,7 @@ code {
   cursor: pointer;
   color: var(--accent);
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .issue-evidence__table-wrap {
@@ -1823,7 +1823,7 @@ code {
 .filter-panel__reset {
   color: var(--accent);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -1917,7 +1917,7 @@ code {
   background: var(--accent);
   content: counter(help-step);
   font-size: 0.78rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .help-steps span {
@@ -1968,7 +1968,7 @@ code {
   border-radius: 12px;
   color: var(--accent);
   background: var(--accent-soft);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .tool-card strong {
@@ -2050,15 +2050,15 @@ code {
 .prologue-brand__copy strong {
   color: var(--text);
   font-size: clamp(2rem, 4.8vw, 4.75rem);
-  font-weight: 950;
-  letter-spacing: -0.055em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 0.98;
 }
 
 .prologue-brand__copy small {
   color: var(--accent);
   font-size: 0.76rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
@@ -2069,7 +2069,7 @@ code {
 
 .prologue-brand--compact .prologue-brand__copy strong {
   font-size: 1rem;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
 }
 
 .brand {
@@ -2236,7 +2236,7 @@ code {
 .single-value-chart__value {
   color: var(--text);
   font-size: 0.82rem;
-  font-weight: 900;
+  font-weight: 700;
   text-align: right;
   white-space: nowrap;
 }
@@ -2330,7 +2330,7 @@ body {
   margin: 0;
   color: #172033;
   font-size: clamp(1.35rem, 2vw, 1.7rem);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.01em;
 }
 
 .scope-panel__header p:not(.eyebrow) {
@@ -2345,7 +2345,7 @@ body {
   padding: 8px 2px;
   color: var(--accent);
   font-size: 0.82rem;
-  font-weight: 850;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -2365,8 +2365,8 @@ body {
 .scope-field > span,
 .scope-label {
   color: #566176;
-  font-size: 0.7rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -2445,7 +2445,7 @@ body {
   background: #f1f5ff;
   cursor: pointer;
   font-size: 0.78rem;
-  font-weight: 750;
+  font-weight: 650;
 }
 
 .project-chip span {
@@ -2554,7 +2554,7 @@ body {
   color: #506079;
   background: #fff;
   font-size: 0.84rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .project-result--selected .project-result__check {
@@ -2582,14 +2582,14 @@ body {
 
 .project-result__copy small {
   color: var(--muted);
-  font-size: 0.73rem;
+  font-size: 0.75rem;
 }
 
 .project-result__health {
   padding: 5px 8px;
   border-radius: 999px;
-  font-size: 0.65rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -2819,7 +2819,7 @@ summary:focus-visible {
   border-radius: 11px;
   color: var(--muted);
   font-size: 0.9rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-decoration: none;
 }
@@ -2830,7 +2830,7 @@ summary:focus-visible {
 
 .app-nav a.app-nav__link--active {
   color: var(--text);
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .user-menu {
@@ -2853,8 +2853,8 @@ summary:focus-visible {
 
 .user-menu small {
   color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -2889,16 +2889,16 @@ summary:focus-visible {
   max-width: 780px;
   color: var(--text);
   font-size: clamp(2.25rem, 5vw, 5rem);
-  font-weight: 900;
-  letter-spacing: -0.06em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 0.94;
   text-wrap: balance;
 }
 
 .prologue-brand__copy small {
   color: var(--accent);
-  font-size: 0.73rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -2982,7 +2982,7 @@ summary:focus-visible {
   margin: 0 0 18px;
   font-size: clamp(2.25rem, 4vw, 3.75rem);
   line-height: 0.98;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
 }
 
 .auth-card__content .lede {
@@ -3061,8 +3061,8 @@ summary:focus-visible {
 }
 
 .data-table th {
-  font-size: 0.7rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .data-table tbody tr:hover {
@@ -3313,7 +3313,7 @@ body {
 }
 
 .selection-action-bar__buttons .button small {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   opacity: 0.72;
 }
@@ -3358,7 +3358,7 @@ body {
 .selection-report__heading h2 {
   margin: 3px 0 5px;
   font-size: clamp(1.65rem, 2.6vw, 2.3rem);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
 }
 
 .selection-report__heading p:not(.eyebrow) {
@@ -3727,8 +3727,8 @@ body {
   min-height: auto;
   margin-bottom: 14px;
   color: var(--metric-accent, #52627a);
-  font-size: 0.72rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.095em;
 }
 
@@ -3767,7 +3767,7 @@ body {
   box-shadow: 0 3px 10px rgb(16 33 61 / 10%);
   cursor: pointer;
   font-size: 0.75rem;
-  font-weight: 900;
+  font-weight: 700;
   list-style: none;
 }
 
@@ -3854,8 +3854,8 @@ body {
 
 .donut-chart__legend > div > small {
   color: var(--muted);
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .bar-chart__rows {
@@ -3965,8 +3965,8 @@ body {
   gap: 10px;
   margin: 0 100px 10px 150px;
   color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -4006,7 +4006,7 @@ body {
 .diverging-profit__label small,
 .diverging-profit__value small {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .diverging-profit__plot {
@@ -4068,8 +4068,8 @@ body {
 
 .operational-breakdown__metrics span {
   color: var(--muted);
-  font-size: 0.65rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -4086,17 +4086,17 @@ body {
 .operational-breakdown__table th,
 .operational-breakdown__table td {
   padding: 9px 10px;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .operational-breakdown__profit {
   color: #1b7a4b;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .operational-breakdown__loss {
   color: #b42318;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 @media (max-width: 1050px) {
@@ -4244,14 +4244,14 @@ body {
 .app-header__brand-copy strong {
   color: #142a4a;
   font-size: 1.68rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: 0.22em;
 }
 
 .app-header__brand-copy small {
   color: #1769e0;
   font-size: 0.8rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -4277,7 +4277,7 @@ body {
   border-radius: 0;
   color: #4e5e77;
   font-size: 0.98rem;
-  font-weight: 780;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -4310,8 +4310,8 @@ body {
 .report-titlebar h1 {
   margin: 0 0 6px;
   font-size: clamp(1.75rem, 2.5vw, 2.45rem);
-  font-weight: 900;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.05;
 }
 
@@ -4356,7 +4356,7 @@ body {
   background: #fff;
   box-shadow: 0 5px 16px rgb(19 95 207 / 7%);
   font-size: 0.78rem;
-  font-weight: 850;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -4421,7 +4421,7 @@ body {
 .executive-kpis .metric-card__label,
 .combined-metrics .metric-card__label {
   margin-bottom: 13px;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   letter-spacing: 0.07em;
 }
 
@@ -4433,7 +4433,7 @@ body {
 
 .executive-kpis .metric-card__detail,
 .combined-metrics .metric-card__detail {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .executive-report-grid {
@@ -4462,11 +4462,11 @@ body {
 
 .executive-report-grid .chart-panel__header h3 {
   font-size: 1rem;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .executive-report-grid .chart-panel__header p:not(.eyebrow) {
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -4484,7 +4484,7 @@ body {
   grid-template-columns: minmax(0, 1fr) 26px minmax(96px, 118px);
   gap: 8px;
   padding: 7px 0;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 .executive-report-grid__health .donut-chart__center strong {
@@ -4512,13 +4512,13 @@ body {
 .additional-data-views__heading h3 {
   margin: 0;
   font-size: 1rem;
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .additional-data-views__heading span {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .analysis-disclosure--single {
@@ -4537,7 +4537,7 @@ body {
 }
 
 .analysis-disclosure--single > summary small {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .analysis-disclosure__content--takeaway {
@@ -4573,7 +4573,7 @@ body {
   color: #1e8f58;
   background: #e8f7ee;
   font-size: 1.15rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .analysis-takeaway strong {
@@ -4585,7 +4585,7 @@ body {
 .analysis-takeaway p {
   margin: 0 0 10px;
   color: #43536c;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -4597,7 +4597,7 @@ body {
 .project-performance-table th,
 .project-performance-table td {
   padding: 9px 10px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   white-space: nowrap;
 }
 
@@ -4612,8 +4612,8 @@ body {
   justify-content: center;
   padding: 4px 8px;
   border-radius: 999px;
-  font-size: 0.64rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .project-health-label--green {
@@ -4641,7 +4641,7 @@ body {
   padding: 14px 4px 0;
   border-top: 1px solid #d8e1ee;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .report-footer span:last-child {
@@ -4682,7 +4682,7 @@ body {
   }
 
   .app-header__brand-copy small {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
   }
 
   .app-nav {
@@ -4845,12 +4845,12 @@ body {
   flex: 0 0 auto;
   padding: 8px 2px 11px;
   border: 0;
-  color: #66758b;
+  color: var(--ds-text-muted);
   background: transparent;
   cursor: pointer;
   font: inherit;
   font-size: 0.96rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: -0.018em;
   transition:
     color 140ms ease,
@@ -4893,7 +4893,7 @@ body {
 .dashboard-profitability-tabs__description {
   min-height: 2.1em;
   margin: 9px 2px 5px;
-  color: #607087;
+  color: var(--ds-text-muted);
   font-size: 0.76rem;
   line-height: 1.5;
   text-wrap: pretty;
@@ -4931,8 +4931,8 @@ body {
   min-width: 210px;
   gap: 5px;
   color: #526178;
-  font-size: 0.66rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.035em;
   text-transform: uppercase;
 }
@@ -4947,7 +4947,7 @@ body {
   background: #fff;
   font: inherit;
   font-size: 0.76rem;
-  font-weight: 780;
+  font-weight: 700;
   letter-spacing: normal;
   text-transform: none;
 }
@@ -4974,8 +4974,8 @@ body {
   background: #fff;
   cursor: pointer;
   font: inherit;
-  font-size: 0.68rem;
-  font-weight: 820;
+  font-size: 0.75rem;
+  font-weight: 700;
   transition:
     border-color 120ms ease,
     color 120ms ease,
@@ -4998,7 +4998,7 @@ body {
   gap: 8px 22px;
   margin: 1px 0 0;
   color: #34455f;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .historical-profit-chart__legend span {
@@ -5092,8 +5092,8 @@ body {
 
 .historical-profit-chart__axis-label {
   fill: #526178;
-  font-size: 10.5px;
-  font-weight: 740;
+  font-size: 12px;
+  font-weight: 650;
 }
 
 .historical-profit-chart__line {
@@ -5200,12 +5200,12 @@ body {
 
 .historical-profit-chart__tooltip-header strong {
   font-size: 0.94rem;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .historical-profit-chart__tooltip-header span {
   color: #b7c2d3;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .historical-profit-chart__tooltip dl {
@@ -5232,7 +5232,7 @@ body {
 .historical-profit-chart__tooltip dd {
   margin: 0;
   color: #fff;
-  font-weight: 820;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -5244,7 +5244,7 @@ body {
 
 .historical-profit-chart__tooltip-total dt,
 .historical-profit-chart__tooltip-total dd {
-  font-weight: 880;
+  font-weight: 700;
 }
 
 .historical-profit-chart__tooltip-key {
@@ -5281,7 +5281,7 @@ body {
   padding-top: 9px;
   border-top: 1px solid rgb(255 255 255 / 14%);
   color: #b7c2d3;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -5292,7 +5292,7 @@ body {
   border-radius: 6px;
   color: #8f2520;
   background: #fff6f5;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.45;
 }
@@ -5301,8 +5301,8 @@ body {
   margin: 0;
   padding: 10px 4px 0;
   border-top: 1px solid #dfe7f1;
-  color: #607087;
-  font-size: 0.72rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -5354,7 +5354,7 @@ body {
   gap: 8px 18px;
   margin: 0;
   color: #34455f;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .hours-completion__legend span {
@@ -5410,8 +5410,8 @@ body {
 .hours-completion__stats,
 .hours-completion__badge small,
 .hours-completion__note {
-  color: #64738a;
-  font-size: 0.66rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.35;
 }
 
@@ -5668,9 +5668,9 @@ body {
 .project-outcome-summary__header {
   padding: 0 4px 7px;
   border-bottom: 1px solid #e1e7f0;
-  color: #718097;
-  font-size: 0.63rem;
-  font-weight: 800;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.045em;
   text-transform: uppercase;
 }
@@ -5706,8 +5706,8 @@ body {
 .project-outcome-summary__project small,
 .project-outcome-summary__margin small,
 .project-outcome-summary__completion small {
-  color: #68778e;
-  font-size: 0.64rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.3;
 }
 
@@ -5733,7 +5733,7 @@ body {
 }
 
 .project-outcome-summary__margin--unknown strong {
-  color: #65758b;
+  color: var(--ds-text-muted);
 }
 
 .project-outcome-summary__completion {
@@ -5852,9 +5852,9 @@ body {
   border-radius: 999px;
   color: #fff;
   background: var(--compare-project-color);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-style: normal;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -5862,8 +5862,8 @@ body {
   max-width: 180px;
   overflow: hidden;
   color: #263750;
-  font-size: 0.69rem;
-  font-weight: 780;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5873,7 +5873,7 @@ body {
   gap: 8px 18px;
   margin: 0;
   color: #34455f;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
 }
 
 .compare-operational-profitability__financial-legend span {
@@ -5959,8 +5959,8 @@ body {
 
 .compare-operational-profitability__axis-label {
   fill: #526178;
-  font-size: 10px;
-  font-weight: 760;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .compare-operational-profitability__actual,
@@ -6018,19 +6018,19 @@ body {
 
 .compare-operational-profitability__empty-mark {
   fill: #94a2b5;
-  font-size: 9px;
-  font-weight: 850;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .compare-operational-profitability__project-code {
-  font-size: 9.5px;
-  font-weight: 900;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .compare-operational-profitability__group-label {
   fill: #17243a;
-  font-size: 11px;
-  font-weight: 900;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .compare-operational-profitability__hit {
@@ -6095,7 +6095,7 @@ body {
   display: -webkit-box;
   overflow: hidden;
   font-size: 0.92rem;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.25;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -6104,8 +6104,8 @@ body {
 
 .compare-operational-profitability__tooltip-header span {
   color: #b8c4d4;
-  font-size: 0.72rem;
-  font-weight: 720;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .compare-operational-profitability__tooltip dl {
@@ -6132,7 +6132,7 @@ body {
 .compare-operational-profitability__tooltip dd {
   margin: 0;
   color: #fff;
-  font-weight: 820;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -6174,16 +6174,16 @@ body {
   padding-top: 9px;
   border-top: 1px solid rgb(255 255 255 / 14%);
   color: #b7c2d3;
-  font-size: 0.71rem;
-  font-weight: 720;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .compare-operational-profitability__note {
   margin: 0;
   padding: 9px 2px 0;
   border-top: 1px solid #e1e7f0;
-  color: #64738a;
-  font-size: 0.7rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.48;
 }
 
@@ -6241,12 +6241,12 @@ body {
   position: relative;
   padding: 7px 1px 11px;
   border: 0;
-  color: #63728a;
+  color: var(--ds-text-muted);
   background: transparent;
   cursor: pointer;
   font: inherit;
   font-size: 0.9rem;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .compare-profitability-rows__tab::after {
@@ -6277,8 +6277,8 @@ body {
 
 .compare-profitability-rows__description {
   margin: -4px 0 0;
-  color: #65758b;
-  font-size: 0.74rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -6288,7 +6288,7 @@ body {
   gap: 8px 18px;
   margin: 0;
   color: #34455f;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
 }
 
 .compare-profitability-rows__legend span {
@@ -6369,14 +6369,14 @@ body {
   margin: 0;
   color: #18365f;
   font-size: 0.92rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: -0.015em;
 }
 
 .compare-profitability-rows__section-heading span {
-  color: #718097;
-  font-size: 0.66rem;
-  font-weight: 750;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .compare-profitability-rows__column-headings,
@@ -6392,9 +6392,9 @@ body {
 
 .compare-profitability-rows__column-headings {
   padding: 1px 12px 0;
-  color: #7a889c;
-  font-size: 0.61rem;
-  font-weight: 850;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.055em;
   text-transform: uppercase;
 }
@@ -6433,7 +6433,7 @@ body {
   overflow: hidden;
   color: #1f3048;
   font-size: 0.79rem;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.25;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -6443,8 +6443,8 @@ body {
 .compare-profitability-rows__bar-meta,
 .compare-profitability-rows__outcome small,
 .compare-profitability-rows__margin small {
-  color: #6b7a90;
-  font-size: 0.64rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.35;
 }
 
@@ -6558,13 +6558,13 @@ body {
 
 .compare-profitability-rows__tooltip-header strong {
   font-size: 0.91rem;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.25;
 }
 
 .compare-profitability-rows__tooltip-header span {
   color: #b7c2d3;
-  font-size: 0.71rem;
+  font-size: 0.75rem;
 }
 
 .compare-profitability-rows__tooltip dl {
@@ -6592,7 +6592,7 @@ body {
   margin: 0;
   color: #fff;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -6604,7 +6604,7 @@ body {
 
 .compare-profitability-rows__tooltip-total dt,
 .compare-profitability-rows__tooltip-total dd {
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .compare-profitability-rows__tooltip-key {
@@ -6662,7 +6662,7 @@ body {
   padding-top: 9px;
   border-top: 1px solid rgb(255 255 255 / 14%);
   color: #b7c2d3;
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -6676,12 +6676,12 @@ body {
 
 .compare-profitability-rows__outcome strong {
   font-size: 0.9rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .compare-profitability-rows__margin strong {
   font-size: 0.88rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .compare-profitability-rows__outcome--profit strong,
@@ -6701,9 +6701,9 @@ body {
   padding: 0 12px;
   border: 1px dashed #cdd7e4;
   border-radius: 8px;
-  color: #77869b;
+  color: var(--ds-text-muted);
   background: #f7f9fc;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -6711,8 +6711,8 @@ body {
   margin: 0;
   padding: 10px 2px 0;
   border-top: 1px solid #e1e7f0;
-  color: #64738a;
-  font-size: 0.7rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -6799,7 +6799,7 @@ body {
   .compare-profitability-rows__tooltip {
     width: min(320px, calc(100% - 12px));
     padding: 12px 13px 11px;
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -6913,14 +6913,14 @@ body {
 .app-header__brand-copy strong {
   color: #fff;
   font-size: 1.35rem;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: 0.24em;
 }
 
 .app-header__brand-copy small {
   color: #71a9ff;
-  font-size: 0.69rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -6960,12 +6960,12 @@ body {
 
 .app-nav a.app-nav__link span {
   font-size: 0.86rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .app-nav a.app-nav__link small {
-  color: #8298b7;
-  font-size: 0.61rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -7002,8 +7002,8 @@ body {
   border-radius: 50%;
   color: #fff;
   background: rgb(255 255 255 / 10%);
-  font-size: 0.72rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
 }
 
@@ -7016,13 +7016,13 @@ body {
 .user-menu__identity strong {
   color: #fff;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .user-menu__identity small {
   color: #8fa6c5;
-  font-size: 0.62rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -7050,8 +7050,8 @@ body {
 .eyebrow {
   margin: 0 0 7px;
   color: var(--accent);
-  font-size: 0.68rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.15em;
   text-transform: uppercase;
 }
@@ -7090,8 +7090,8 @@ body {
   margin: 0 0 8px;
   color: var(--navy);
   font-size: clamp(2rem, 3vw, 3.15rem);
-  font-weight: 880;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -7110,8 +7110,8 @@ body {
   gap: 7px 10px;
   margin-top: 15px;
   color: #52647e;
-  font-size: 0.74rem;
-  font-weight: 750;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .portfolio-status-dot {
@@ -7149,8 +7149,8 @@ body {
   padding: 9px 14px;
   border: 1px solid #b7c9df;
   border-radius: 8px;
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .compact-filter__button {
@@ -7176,7 +7176,7 @@ body {
 .button {
   min-height: 42px;
   border-radius: 7px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .button--primary {
@@ -7231,8 +7231,8 @@ body {
 .scope-label,
 .scope-field > span {
   color: #52647e;
-  font-size: 0.66rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -7280,9 +7280,9 @@ body {
 
 .metric-card__label {
   margin: 0 0 10px;
-  color: #607089;
-  font-size: 0.67rem;
-  font-weight: 850;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.075em;
   text-transform: uppercase;
 }
@@ -7290,8 +7290,8 @@ body {
 .metric-card__value {
   color: var(--navy);
   font-size: clamp(1.42rem, 2vw, 2.05rem);
-  font-weight: 900;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1;
 }
 
@@ -7301,8 +7301,8 @@ body {
 
 .metric-card__detail {
   margin: 11px 0 0;
-  color: #6a7890;
-  font-size: 0.7rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 
@@ -7344,7 +7344,7 @@ body {
   width: 26px;
   height: 26px;
   border-color: #c7d3e1;
-  color: #607089;
+  color: var(--ds-text-muted);
   background: #f6f8fb;
 }
 
@@ -7394,8 +7394,8 @@ body {
 .additional-data-views__heading h3 {
   color: var(--navy);
   font-size: 1.08rem;
-  font-weight: 880;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .chart-panel__header p:not(.eyebrow),
@@ -7423,9 +7423,9 @@ body {
 .dashboard-profitability-tabs__tab {
   min-height: 56px;
   padding: 0 17px;
-  color: #65758d;
+  color: var(--ds-text-muted);
   font-size: 0.82rem;
-  font-weight: 820;
+  font-weight: 700;
 }
 
 .dashboard-profitability-tabs__tab::after {
@@ -7443,8 +7443,8 @@ body {
   min-height: 0;
   margin: 0;
   padding: 14px 22px 8px;
-  color: #64748b;
-  font-size: 0.72rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
@@ -7457,8 +7457,8 @@ body {
 .chart-legend {
   gap: 10px 18px;
   color: #43546d;
-  font-size: 0.67rem;
-  font-weight: 760;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .historical-profit-chart text {
@@ -7486,8 +7486,8 @@ body {
 .historical-profit-chart__range {
   min-height: 36px;
   border-radius: 6px;
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .historical-profit-chart__range--active {
@@ -7569,7 +7569,7 @@ body {
 .additional-data-views__heading > span {
   max-width: 520px;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.45;
   text-align: right;
 }
@@ -7603,7 +7603,7 @@ body {
 
 .analysis-disclosure > summary small {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .analysis-disclosure__content {
@@ -7660,7 +7660,7 @@ body {
 
 .selection-action-bar span {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .selection-action-bar__buttons {
@@ -7693,10 +7693,10 @@ body {
   z-index: 4;
   padding: 11px 12px;
   border-bottom: 1px solid #cfd9e6;
-  color: #66778f;
+  color: var(--ds-text-muted);
   background: #f3f6fa;
-  font-size: 0.63rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -7726,7 +7726,7 @@ body {
   display: block;
   color: var(--navy);
   font-size: 0.81rem;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .project-table__money--profit strong {
@@ -7743,8 +7743,8 @@ body {
 
 .project-link span,
 .table-subvalue {
-  color: #6c7c92;
-  font-size: 0.66rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
 }
 
 .tag {
@@ -7752,14 +7752,14 @@ body {
   border-radius: 4px;
   color: #53657e;
   background: #f7f9fc;
-  font-size: 0.58rem;
-  font-weight: 750;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .health-badge,
 .coverage-badge {
   border-radius: 5px;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .selection-report {
@@ -7792,7 +7792,7 @@ body {
   min-height: 38px;
   padding: 0 14px;
   border-radius: 6px;
-  color: #65758d;
+  color: var(--ds-text-muted);
 }
 
 .compare-profitability-rows__tab::after {
@@ -7913,13 +7913,13 @@ body {
   gap: 5px;
   min-width: 0;
   color: #455873;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
 }
 
 .compare-profitability-rows__bar-meta small {
-  color: #7a899d;
-  font-size: 0.57rem;
-  font-weight: 800;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -7927,8 +7927,8 @@ body {
 .compare-profitability-rows__bar-meta strong {
   overflow: hidden;
   color: #34465f;
-  font-size: 0.65rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -7940,13 +7940,13 @@ body {
 
 .compare-profitability-rows__note {
   padding: 13px 2px 0;
-  font-size: 0.69rem;
+  font-size: 0.75rem;
 }
 
 .breadcrumb {
   margin: 0 0 12px;
-  color: #62748c;
-  font-size: 0.72rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
 }
 
 .project-heading {
@@ -7967,8 +7967,8 @@ body {
   margin: 8px 0 7px;
   color: var(--navy);
   font-size: clamp(1.9rem, 3vw, 3rem);
-  font-weight: 880;
-  letter-spacing: -0.045em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .project-heading .lede {
@@ -7989,10 +7989,10 @@ body {
   padding: 10px 12px;
   border: 1px solid #d5deea;
   border-radius: 7px;
-  color: #718096;
+  color: var(--ds-text-muted);
   background: #f8fafc;
-  font-size: 0.61rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -8059,7 +8059,7 @@ body {
   padding: 34px 22px;
   border: 1px dashed #c7d3e1;
   border-radius: 8px;
-  color: #65758d;
+  color: var(--ds-text-muted);
   background: #f8fafc;
   text-align: center;
 }
@@ -8074,7 +8074,7 @@ body {
   margin-top: 18px;
   padding: 14px 4px 0;
   border-top: 1px solid #d7e0eb;
-  color: #708097;
+  color: var(--ds-text-muted);
 }
 
 @media (max-width: 1320px) {
@@ -8087,7 +8087,7 @@ body {
     font-size: 1.15rem;
   }
   .app-header__brand-copy small {
-    font-size: 0.61rem;
+    font-size: 0.75rem;
   }
   .app-nav a.app-nav__link {
     min-width: 108px;
@@ -8637,7 +8637,7 @@ body {
 
 .compare-card > p {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .comparison-list {
@@ -8660,14 +8660,14 @@ body {
 }
 
 .comparison-list dt {
-  color: #697991;
-  font-size: 0.65rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
 }
 
 .comparison-list dd {
   color: var(--navy);
   font-size: 0.76rem;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .coverage-stack {
@@ -8711,7 +8711,7 @@ body {
 
 .metric-grid--executive .metric-card__label {
   margin-bottom: 6px;
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .metric-grid--executive .metric-card__value {
@@ -8724,14 +8724,14 @@ body {
 
 .metric-grid--executive .metric-card__detail {
   margin-top: 7px;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   line-height: 1.3;
 }
 
 .metric-grid--executive .metric-card__help summary {
   width: 22px;
   height: 22px;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .metric-card--accent-blue.metric-card--primary {
@@ -8806,8 +8806,8 @@ body {
 
 .compare-profitability-rows__bar-meta strong {
   color: #26364d;
-  font-size: 0.7rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .compare-profitability-rows__column-headings span:nth-child(3),
@@ -8848,7 +8848,7 @@ body {
   padding: 8px 12px;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.015em;
 }
 
@@ -8896,7 +8896,7 @@ body {
 /* Compact margin status */
 .margin-text {
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .margin-text--green {
@@ -8962,7 +8962,7 @@ body {
 }
 
 .hosting-flow-arrow {
-  color: #8798ad;
+  color: var(--ds-text-muted);
 }
 
 .hosting-status--failed {
@@ -9000,7 +9000,7 @@ body {
   border-radius: 6px;
   color: #52647e;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -9017,8 +9017,8 @@ body {
 
 .hosting-grouping label {
   color: #52647e;
-  font-size: 0.68rem;
-  font-weight: 850;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
 }
@@ -9030,7 +9030,7 @@ body {
   border-radius: 7px;
   color: var(--text);
   background: #fff;
-  font-weight: 750;
+  font-weight: 650;
 }
 
 .hosting-grouping input[type="date"] {
@@ -9056,8 +9056,8 @@ body {
   gap: 7px;
   padding: 0 8px;
   color: #344861;
-  font-size: 0.72rem;
-  font-weight: 750;
+  font-size: 0.75rem;
+  font-weight: 650;
   white-space: nowrap;
 }
 
@@ -9069,8 +9069,8 @@ body {
 
 .hosting-range-summary {
   margin: -7px 4px 0;
-  color: #66758a;
-  font-size: 0.73rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
 }
 
 .hosting-status-banner {
@@ -9106,8 +9106,8 @@ body {
   flex-wrap: wrap;
   gap: 8px 16px;
   color: #52647e;
-  font-size: 0.7rem;
-  font-weight: 750;
+  font-size: 0.75rem;
+  font-weight: 650;
 }
 
 .hosting-chart__legend span {
@@ -9172,7 +9172,7 @@ body {
 .hosting-chart__axis-label,
 .hosting-chart__period-label {
   fill: #65758b;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -9214,15 +9214,15 @@ body {
 
 .hosting-chart__forecast-label {
   fill: #65758b;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .hosting-chart__note {
   margin: 0;
-  color: #65758b;
-  font-size: 0.7rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
 }
 
 .hosting-calculation-note {
@@ -9231,7 +9231,7 @@ body {
   border-left: 3px solid #2f7fc1;
   color: #53667e;
   background: #f4f8fd;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 
@@ -9243,14 +9243,14 @@ body {
 
 .hosting-chart__tooltip text {
   fill: #e8f0fa;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
 }
 
 .hosting-chart__tooltip .hosting-chart__tooltip-title,
 .hosting-chart__tooltip .hosting-chart__tooltip-net {
   fill: #fff;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .hosting-chart__tooltip .hosting-chart__tooltip-key--revenue {
@@ -9297,7 +9297,7 @@ body {
 .hosting-table-disclosure > summary small,
 .hosting-deal-disclosure > summary small {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -9354,9 +9354,9 @@ body {
 
 .hosting-detail-item dt {
   margin-bottom: 4px;
-  color: #637389;
-  font-size: 0.62rem;
-  font-weight: 850;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -9396,9 +9396,9 @@ body {
 }
 
 .hosting-deal-filters label > span {
-  color: #65768c;
-  font-size: 0.61rem;
-  font-weight: 850;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.045em;
   text-transform: uppercase;
 }
@@ -9413,7 +9413,7 @@ body {
   color: #173455;
   background: #fff;
   font: inherit;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .hosting-deal-filters__actions {
@@ -9487,8 +9487,8 @@ body {
 }
 
 .hosting-deal-actions span {
-  color: #67768b;
-  font-size: 0.7rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
 }
 
 .hosting-deal-panel {
@@ -9522,9 +9522,9 @@ body {
   border-radius: 999px;
   color: #315375;
   background: #e6eef7;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-style: normal;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -9565,7 +9565,7 @@ body {
 
 .hosting-sync-list span {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .hosting-sync-list__message {
