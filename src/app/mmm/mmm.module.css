@@ -5,10 +5,10 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 1.1rem;
-  --mmm-line: #d5dde6;
-  --mmm-line-soft: #e8edf2;
-  --mmm-ink: #0b2d4d;
-  --mmm-sub: #4d6178;
+  --mmm-line: var(--dm-border-d5dde6, #d5dde6);
+  --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
+  --mmm-ink: var(--dm-text-0b2d4d, #0b2d4d);
+  --mmm-sub: var(--dm-text-4d6178, #4d6178);
   --mmm-accent: #2f6fbf;
   --mmm-overdue: #b52e2a;
 }
@@ -42,7 +42,7 @@
   color: var(--muted);
 }
 .overdue {
-  color: var(--mmm-overdue);
+  color: var(--dm-text-v-mmm-overdue, var(--mmm-overdue));
   font-weight: 700;
 }
 .filters {
@@ -101,7 +101,7 @@
   height: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e3e8ee;
+  background: var(--dm-bg-e3e8ee, #e3e8ee);
 }
 .costBar > span {
   display: block;
@@ -150,15 +150,15 @@
 .project {
   border: 1px solid var(--mmm-line);
   border-radius: 0.6rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .project[data-open="true"] {
-  border-color: #aebccb;
+  border-color: var(--dm-border-aebccb, #aebccb);
 }
 .projectHeader {
   padding: 0.8rem 1rem;
   border-radius: 0.6rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .project[data-open="true"] > .projectHeader {
   position: sticky;
@@ -251,7 +251,7 @@
   padding: 0.9rem 1rem;
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
   font-size: 0.85rem;
 }
 .panelHeading {
@@ -278,7 +278,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #1d5aa1;
+  color: var(--dm-text-1d5aa1, #1d5aa1);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -330,7 +330,7 @@
   overflow: hidden;
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .stats > div {
   padding: 0.9rem;
@@ -359,7 +359,7 @@
   padding: 0.8rem 1rem;
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .groupLegend {
   display: flex;
@@ -385,7 +385,11 @@
   background: #c23b35;
 }
 .groupLegend [data-key="remaining"]::before {
-  background: repeating-linear-gradient(-45deg, #9cc0ea 0 3px, #e3eefb 3px 6px);
+  background: repeating-linear-gradient(
+    -45deg,
+    #9cc0ea 0 3px,
+    var(--dm-bg-e3eefb, #e3eefb) 3px 6px
+  );
 }
 .groupLegend [data-key="marker"]::before {
   width: 2px;
@@ -423,7 +427,7 @@
   max-width: 7rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e3eaf2;
+  background: var(--dm-bg-e3eaf2, #e3eaf2);
 }
 .groupTasks > span {
   display: block;
@@ -435,7 +439,7 @@
   position: relative;
   height: 1.1rem;
   border-radius: 0.3rem;
-  background: #f0f4f8;
+  background: var(--dm-bg-f0f4f8, #f0f4f8);
 }
 .groupTrack > span {
   position: absolute;
@@ -451,7 +455,11 @@
   background: #c23b35;
 }
 .groupRemaining {
-  background: repeating-linear-gradient(-45deg, #9cc0ea 0 4px, #e3eefb 4px 8px);
+  background: repeating-linear-gradient(
+    -45deg,
+    #9cc0ea 0 4px,
+    var(--dm-bg-e3eefb, #e3eefb) 4px 8px
+  );
 }
 .groupMarker {
   top: -0.2rem !important;
@@ -483,7 +491,7 @@
 .taskReview {
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .taskReviewHeader {
   display: flex;
@@ -516,8 +524,8 @@
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--mmm-line);
   border-radius: 999px;
-  background: var(--surface, #fff);
-  color: #2c4a68;
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
+  color: var(--dm-text-2c4a68, #2c4a68);
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
@@ -580,9 +588,9 @@
 .pulseLink {
   margin-top: 0.3rem;
   padding: 6px 10px;
-  border: 1px solid rgb(255 255 255 / 35%);
+  border: 1px solid var(--dm-border-ffffff-35, rgb(255 255 255 / 35%));
   border-radius: 999px;
-  background: rgb(255 255 255 / 8%);
+  background: var(--dm-bg-ffffff-08, rgb(255 255 255 / 8%));
   color: #fff;
   font: inherit;
   font-size: 0.75rem;
@@ -753,7 +761,7 @@
   text-decoration: none;
 }
 .projectToggle:hover > span:last-child {
-  color: var(--ds-accent);
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
   text-decoration: underline;
 }
 
@@ -768,13 +776,13 @@
   font-variant-numeric: tabular-nums;
 }
 .projectSummary > div[data-label="Overdue"] strong.overdue {
-  color: var(--mmm-overdue);
+  color: var(--dm-text-v-mmm-overdue, var(--mmm-overdue));
 }
 .projectSummary > div[data-label="Projected profit"] strong.profit {
-  color: var(--ds-series-profit);
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
 }
 .projectSummary > div[data-label="Projected profit"] strong.loss {
-  color: var(--ds-series-loss);
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
 }
 
 /* Supporting figures */
@@ -788,7 +796,7 @@
 
 /* Missing estimates are a warning: shape and colour, not colour alone. */
 .projectSummary > div[data-label="Projected hours"] strong.needsEstimates {
-  color: var(--ds-warn);
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
 }
 .needsEstimates::before {
   content: "\25C6" / "";
@@ -818,7 +826,7 @@
 }
 .projectSummary progress::-webkit-progress-bar {
   border-radius: 999px;
-  background: #e6e9ee;
+  background: var(--dm-bg-e6e9ee, #e6e9ee);
 }
 .projectSummary progress::-webkit-progress-value {
   border-radius: 999px;

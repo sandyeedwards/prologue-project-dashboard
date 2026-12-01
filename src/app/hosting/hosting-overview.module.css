@@ -11,9 +11,9 @@
   display: grid;
   gap: 4px;
   padding: 16px 18px;
-  border: 1px solid #d9e0e9;
+  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dm-bg-ffffff, #fff);
 }
 
 .kpiLabel {
@@ -23,7 +23,7 @@
 }
 
 .kpiValue {
-  color: #10213d;
+  color: var(--dm-text-10213d, #10213d);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.15;
@@ -31,7 +31,7 @@
 }
 
 .kpiValueLoss {
-  color: #b42318;
+  color: var(--dm-text-b42318, #b42318);
 }
 
 .kpiSub {
@@ -44,8 +44,8 @@
   margin-left: 6px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #fff4dd;
-  color: #8a5300;
+  background: var(--dm-bg-fff4dd, #fff4dd);
+  color: var(--dm-text-8a5300, #8a5300);
   font-size: 0.75rem;
   font-weight: 600;
   vertical-align: middle;
@@ -53,9 +53,9 @@
 
 .notes {
   margin-top: 14px;
-  border: 1px solid #f1d39a;
+  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
   border-radius: 12px;
-  background: #fffaf0;
+  background: var(--dm-bg-fffaf0, #fffaf0);
 }
 
 .notes > summary {
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 16px;
-  color: #7a4a00;
+  color: var(--dm-text-7a4a00, #7a4a00);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -90,20 +90,20 @@
   gap: 10px;
   margin: 0;
   padding: 0 16px 14px 34px;
-  color: #3d4a5c;
+  color: var(--dm-text-3d4a5c, #3d4a5c);
   font-size: 0.86rem;
 }
 
 .notesList strong {
-  color: #10213d;
+  color: var(--dm-text-10213d, #10213d);
 }
 
 .card {
   margin-top: 16px;
   padding: 18px 20px;
-  border: 1px solid #d9e0e9;
+  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dm-bg-ffffff, #fff);
 }
 
 .cardHeader {
@@ -161,7 +161,7 @@
   grid-column: 1 / -1;
   height: 10px;
   border-radius: 5px;
-  background: #eef2f7;
+  background: var(--dm-bg-eef2f7, #eef2f7);
   overflow: hidden;
 }
 
@@ -193,12 +193,12 @@
   background: repeating-linear-gradient(
     135deg,
     var(--ds-series-remaining, #f5b971) 0 3px,
-    #fbe3c4 3px 6px
+    var(--dm-bg-fbe3c4, #fbe3c4) 3px 6px
   );
 }
 
 .toneSubscription {
-  background: #b8bfca;
+  background: var(--dm-bg-b8bfca, #b8bfca);
 }
 
 .costAmount {
@@ -211,7 +211,7 @@
   justify-content: space-between;
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid #e3e8ef;
+  border-top: 1px solid var(--dm-border-e3e8ef, #e3e8ef);
   font-size: 0.86rem;
   font-weight: 700;
 }
@@ -232,7 +232,7 @@
 
 .renewals td {
   padding: 9px 10px 9px 0;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--dm-border-eef2f7, #eef2f7);
 }
 
 .renewals td:last-child,
@@ -241,12 +241,12 @@
 }
 
 .soon {
-  color: #b42318;
+  color: var(--dm-text-b42318, #b42318);
   font-weight: 600;
 }
 
 .loss {
-  color: #b42318;
+  color: var(--dm-text-b42318, #b42318);
   font-weight: 600;
 }
 
@@ -259,8 +259,8 @@
   margin: 0 0 12px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: #fff4dd;
-  color: #5c3d00;
+  background: var(--dm-bg-fff4dd, #fff4dd);
+  color: var(--dm-text-5c3d00, #5c3d00);
   font-size: 0.86rem;
 }
 
@@ -272,7 +272,7 @@
 
 .moreRows > summary {
   padding: 10px 0 4px;
-  color: #1f5fbf;
+  color: var(--dm-text-1f5fbf, #1f5fbf);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -312,9 +312,9 @@
 
 .fold {
   margin-top: 16px;
-  border: 1px solid #d9e0e9;
+  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dm-bg-ffffff, #fff);
 }
 
 .fold > summary {
@@ -367,7 +367,7 @@
 
 .foldBody > section > p,
 .foldBody > p {
-  color: #3d4a5c;
+  color: var(--dm-text-3d4a5c, #3d4a5c);
   font-size: 0.86rem;
 }
 

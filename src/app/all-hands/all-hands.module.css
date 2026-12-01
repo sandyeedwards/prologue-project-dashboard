@@ -9,7 +9,7 @@
   --ah-muted: var(--muted);
   --ah-line: var(--border);
   --ah-accent: #3158c8;
-  --ah-bar-track: #e6e9ef;
+  --ah-bar-track: var(--dm-bg-e6e9ef, #e6e9ef);
   --ah-overdue: #b42318;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -38,7 +38,7 @@
   white-space: nowrap;
 }
 .overdue {
-  color: var(--ah-overdue);
+  color: var(--dm-text-v-ah-overdue, var(--ah-overdue));
 }
 
 /* ---------- Page header ---------- */
@@ -103,7 +103,7 @@
 }
 .primaryButton {
   border-color: var(--ah-ink);
-  color: #fff;
+  color: var(--surface); /* white; dark ink in dark mode, where --ah-ink turns light */
   background: var(--ah-ink);
   font-weight: 700;
 }
@@ -324,7 +324,7 @@ a.tile:hover {
 .list input::placeholder,
 .actionItems input::placeholder,
 .hostOverride input::placeholder {
-  color: #9aa3b2;
+  color: var(--dm-text-9aa3b2, #9aa3b2);
   font-style: italic;
 }
 .note textarea:focus,
@@ -773,7 +773,7 @@ a.tile:hover {
   flex: 1 1 12rem;
 }
 .quickAdd input::placeholder {
-  color: #9aa3b2;
+  color: var(--dm-text-9aa3b2, #9aa3b2);
   font-style: italic;
 }
 .quickAddMessage {

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { SessionUser } from "@/lib/auth/session";
 import { PrimaryNavigation } from "@/components/primary-navigation";
 import { EasterEggBrand } from "@/components/easter-egg-brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getOpenTeamworkIssueCount } from "@/lib/reporting/dashboard-data";
 import { getHostingDataIssues } from "@/lib/hosting/data-issues-server";
 
@@ -54,6 +55,7 @@ export async function AppShell({
               <strong>{user.displayName}</strong>
               <small>{user.role}</small>
             </span>
+            <ThemeToggle />
             <form action="/api/auth/logout" method="post">
               <button className="button button--secondary button--compact" type="submit">
                 Sign out
