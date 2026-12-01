@@ -883,3 +883,9 @@ small {
   max-width: 100%;
   font-size: var(--ds-text-small);
 }
+/* Three summary cards since Utilization moved into the Billable card. */
+@media (min-width: 1051px) {
+  :root .time-reporting-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
