@@ -51,4 +51,73 @@ describe("resolveHostingPropertyMap", () => {
     );
     expect(properties).not.toContain("benaco_password");
   });
+
+  describe("fee labels renamed in HubSpot on 2026-12-01", () => {
+    const renamed = [
+      {
+        key: "ivionCalculatedQuarterlyFee",
+        name: "ivion_calculated_fee_mo",
+        label: "IVION Quarterly Fee – Calculated (customer price)",
+        oldLabel: "IVION Calculated Fee/quarterly",
+      },
+      {
+        key: "ivionContractedQuarterlyFee",
+        name: "ivion_contracted_fee",
+        label: "IVION Quarterly Fee – Contracted (customer price)",
+        oldLabel: "IVION Contracted Fee/quarterly",
+      },
+      {
+        key: "benacoContractedFee",
+        name: "y__benaco_contracted_fee",
+        label: "Benaco Term Fee – Contracted (customer price)",
+        oldLabel: "Benaco Contracted Fee",
+      },
+      {
+        key: "benacoAnnualFee",
+        name: "benaco_calculated_fee",
+        label: "Benaco Annual Fee - Calculated (customer price)",
+        oldLabel: "Benaco Annual Fee",
+      },
+      {
+        key: "ivionContractedFee",
+        name: "ivion_contracted_term_fee",
+        label: "IVION Term Fee – Contracted (customer total)",
+        oldLabel: "IVION Contracted Term Fee",
+      },
+      {
+        key: "benacoCalculatedCost",
+        name: "benaco_cost_calculated",
+        label: "Benaco Cost – INTERNAL",
+        oldLabel: "Benaco Calculated Cost",
+      },
+    ] as const;
+
+    it("resolves every fee key from the full set of renamed HubSpot properties", () => {
+      const map = resolveHostingPropertyMap(renamed.map(({ name, label }) => ({ name, label })));
+      const properties = hostingPropertiesToFetch(map);
+
+      for (const { key, name } of renamed) {
+        expect(map[key], key).toBe(name);
+        expect(properties).toContain(name);
+      }
+    });
+
+    it.each(renamed)("resolves $key from its new label", ({ key, label }) => {
+      const map = resolveHostingPropertyMap([{ name: "some_other_internal_name", label }]);
+
+      expect(map[key]).toBe("some_other_internal_name");
+    });
+
+    it.each(renamed)("resolves $key from its internal name alone", ({ key, name }) => {
+      const map = resolveHostingPropertyMap([{ name, label: "Unrecognised label" }]);
+
+      expect(map[key]).toBe(name);
+    });
+
+    it.each(renamed)("still resolves $key from its old label", ({ key, oldLabel }) => {
+      const map = resolveHostingPropertyMap([{ name: "legacy_internal_name", label: oldLabel }]);
+
+      expect(map[key]).toBe("legacy_internal_name");
+    });
+  });
 });

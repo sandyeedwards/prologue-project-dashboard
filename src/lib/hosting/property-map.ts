@@ -1,5 +1,9 @@
 import { getDealProperties, type HubSpotProperty } from "./hubspot";
 
+// Candidates per key, tried in order; each is matched against HubSpot property
+// labels first, then internal names (case and punctuation ignored). Keep the
+// current label first, then the internal name (which never changes when a label
+// is renamed in HubSpot), then older labels for backwards compatibility.
 const desiredLabels = {
   dealName: ["Deal Name", "Deal name"],
   siteName: ["Site Name"],
@@ -9,15 +13,30 @@ const desiredLabels = {
   ivionHostingStart: ["Ivion Term Hosting Start", "IVION Term Hosting Start"],
   ivionHostingEnd: ["Ivion Term Hosting End", "IVION Term Hosting End"],
 
-  ivionContractedFee: ["Ivion Contracted Term Fee", "IVION Contracted Term Fee"],
+  ivionContractedFee: [
+    "IVION Term Fee – Contracted (customer total)",
+    "ivion_contracted_term_fee",
+    "Ivion Contracted Term Fee",
+    "IVION Contracted Term Fee",
+  ],
 
   ivionTotalPanos: ["Ivion Total Panos", "IVION Total Panos"],
   ivionActivePanos: ["Ivion Active Panos", "IVION Active Panos"],
 
   ivionCompStart: ["Ivion Complimentary Term Start", "IVION Complimentary Term Start"],
   ivionCompEnd: ["Ivion Complimentary Term End", "IVION Complimentary Term End"],
-  ivionCalculatedQuarterlyFee: ["Ivion Calculated Fee/quarterly", "IVION Calculated Fee/quarterly"],
-  ivionContractedQuarterlyFee: ["Ivion Contracted Fee/quarterly", "IVION Contracted Fee/quarterly"],
+  ivionCalculatedQuarterlyFee: [
+    "IVION Quarterly Fee – Calculated (customer price)",
+    "ivion_calculated_fee_mo",
+    "Ivion Calculated Fee/quarterly",
+    "IVION Calculated Fee/quarterly",
+  ],
+  ivionContractedQuarterlyFee: [
+    "IVION Quarterly Fee – Contracted (customer price)",
+    "ivion_contracted_fee",
+    "Ivion Contracted Fee/quarterly",
+    "IVION Contracted Fee/quarterly",
+  ],
   ivionDateAdded: ["Ivion Date Added", "IVION Date Added"],
   ivionDateSentToClient: ["Ivion Date sent to Client", "IVION Date sent to Client"],
   ivionBundleArchiveDate: ["Ivion Bundle Archive Date", "IVION Bundle Archive Date"],
@@ -28,7 +47,12 @@ const desiredLabels = {
     "Benaco Hosting End",
     "Benaco Hosting Expiration Date",
   ],
-  benacoContractedFee: ["Benaco Contracted Fee", "Benaco Contracted Fee/quarterly"],
+  benacoContractedFee: [
+    "Benaco Term Fee – Contracted (customer price)",
+    "y__benaco_contracted_fee",
+    "Benaco Contracted Fee",
+    "Benaco Contracted Fee/quarterly",
+  ],
   benacoTotalPanos: ["Benaco Total Panos", "Total Panos"],
   benacoCountedGridPanos: ["Counted Grid-Pano", "Benaco Counted Grid-Pano"],
 
@@ -45,8 +69,17 @@ const desiredLabels = {
     "Complimentary Benaco Contracted Fee/quarterly",
   ],
   benacoUrl: ["Benaco URL"],
-  benacoCalculatedCost: ["Benaco Cost Calculated", "Benaco Calculated Cost"],
-  benacoAnnualFee: ["Benaco Annual Fee"],
+  benacoCalculatedCost: [
+    "Benaco Cost – INTERNAL",
+    "benaco_cost_calculated",
+    "Benaco Cost Calculated",
+    "Benaco Calculated Cost",
+  ],
+  benacoAnnualFee: [
+    "Benaco Annual Fee - Calculated (customer price)",
+    "benaco_calculated_fee",
+    "Benaco Annual Fee",
+  ],
 
   hostingNotes: ["Hosting Notes"],
   hostingCommunicationsContact: ["Hosting Communications Contact"],
