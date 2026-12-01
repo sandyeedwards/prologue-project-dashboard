@@ -35,8 +35,9 @@ export default async function HelpPage() {
               <li>
                 <strong>Company Overview</strong>
                 <span>
-                  A quick read of company profit, project health, workload, and data confidence. The
-                  MMM and All-Hands buttons open the Monday meeting pages.
+                  Company profit, project health, workload, and data confidence, plus the Monday
+                  Morning Meeting (MMM) review of active projects. Switch between Active, Completed
+                  and All projects at the top; every figure on the page follows the switch.
                 </span>
               </li>
               <li>
@@ -62,10 +63,11 @@ export default async function HelpPage() {
                 </span>
               </li>
               <li>
-                <strong>MMM</strong>
+                <strong>MMM (on Company Overview)</strong>
                 <span>
-                  The Monday Morning Meeting page: the projects to talk about this week, with links
-                  back to Teamwork.
+                  The Monday Morning Meeting review sits under Active projects on Company Overview:
+                  the projects to talk about this week, with links back to Teamwork. Old MMM links
+                  open it there.
                 </span>
               </li>
               <li>

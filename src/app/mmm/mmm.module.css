@@ -842,3 +842,20 @@
   font-size: var(--ds-text-section);
   font-weight: 650;
 }
+
+/* Inside the Company Overview: a section title instead of a page title. */
+.embeddedTitle {
+  margin-top: var(--ds-space-4, 16px);
+}
+.embeddedTitle h2 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: var(--ds-text-card-title, 1.25rem);
+}
+
+/* "Print meeting report" from the Company Overview prints only the meeting review. */
+@media print {
+  :global(body[data-printing="meeting"] .overview-summary),
+  :global(body[data-printing="meeting"] .report-footer) {
+    display: none !important;
+  }
+}

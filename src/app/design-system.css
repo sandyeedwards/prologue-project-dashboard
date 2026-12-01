@@ -889,3 +889,52 @@ small {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ---------- Company Overview: project scope switch ---------- */
+:root .scope-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: var(--ds-space-3);
+  padding: 3px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  background: var(--ds-surface-subtle);
+}
+:root .scope-switch__option {
+  padding: 5px 14px;
+  border-radius: 6px;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+:root .scope-switch__option:hover {
+  color: var(--ds-text);
+  background: var(--ds-surface-hover);
+}
+:root .scope-switch__option[aria-current="page"] {
+  color: #fff;
+  background: var(--ds-accent);
+}
+:root .scope-switch__option:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus);
+}
+
+/* Completed projects: final results */
+:root .finished-projects-table td small {
+  display: block;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+}
+:root .finished-projects-table__profit {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+:root .finished-projects-table__loss {
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+}
+@media print {
+  .scope-switch {
+    display: none;
+  }
+}
