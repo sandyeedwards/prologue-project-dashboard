@@ -5,6 +5,7 @@ import type {
   HistoricalProfitPoint,
   HistoricalProfitSeries,
 } from "@/components/historical-profit-chart-types";
+import { spreadEndLabels } from "@/lib/charts/end-labels";
 
 type RangeId = "LIFE" | "30D" | "3M" | "6M" | "1Y" | "CUSTOM";
 
@@ -27,7 +28,36 @@ const RANGE_OPTIONS: RangeOption[] = [
 
 const WIDTH = 980;
 const HEIGHT = 470;
-const MARGIN = { top: 28, right: 28, bottom: 64, left: 82 };
+// The right margin holds a direct label at the end of each line.
+const MARGIN = { top: 28, right: 176, bottom: 64, left: 82 };
+
+const END_LABELS = [
+  {
+    key: "gross",
+    name: "Gross revenue",
+    value: (point: HistoricalProfitPoint) => point.grossRevenue,
+  },
+  {
+    key: "cost",
+    name: "Actual cost",
+    value: (point: HistoricalProfitPoint) => point.actualCostToDate,
+  },
+  {
+    key: "anticipated",
+    name: "Anticipated cost",
+    value: (point: HistoricalProfitPoint) => point.anticipatedCostToDate,
+  },
+  {
+    key: "net",
+    name: "Net profit",
+    value: (point: HistoricalProfitPoint) => point.netProfitToDate,
+  },
+  {
+    key: "forecast-net",
+    name: "Forecast net profit",
+    value: (point: HistoricalProfitPoint) => point.forecastNetProfitToDate,
+  },
+] as const;
 const PLOT_WIDTH = WIDTH - MARGIN.left - MARGIN.right;
 const PLOT_HEIGHT = HEIGHT - MARGIN.top - MARGIN.bottom;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -860,6 +890,35 @@ export function HistoricalRevenueProfitChart({
               r={4.5}
               className="historical-profit-chart__point historical-profit-chart__point--forecast-net"
             />
+
+            {(() => {
+              const last = visiblePoints[visiblePoints.length - 1];
+              const placed = spreadEndLabels(
+                END_LABELS.map((series) => ({ key: series.key, y: model.y(series.value(last)) })),
+                { gap: 15, top: MARGIN.top + 4, bottom: HEIGHT - MARGIN.bottom },
+              );
+              const labelX = model.x(last) + 12;
+              return (
+                <g className="historical-profit-chart__end-labels" aria-hidden="true">
+                  {placed.map((label) => {
+                    const series = END_LABELS.find((item) => item.key === label.key)!;
+                    return (
+                      <text
+                        key={label.key}
+                        x={labelX}
+                        y={label.y + 4}
+                        className={`historical-profit-chart__end-label historical-profit-chart__end-label--${label.key}`}
+                      >
+                        {series.name}{" "}
+                        <tspan className="historical-profit-chart__end-value">
+                          {compactCurrency(series.value(last))}
+                        </tspan>
+                      </text>
+                    );
+                  })}
+                </g>
+              );
+            })()}
 
             {zoomSelection ? (
               <g className="historical-profit-chart__selection" aria-hidden="true">
