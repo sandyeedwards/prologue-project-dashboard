@@ -11,19 +11,19 @@
   display: grid;
   gap: 4px;
   padding: 16px 18px;
-  border: 1px solid #d9e0e9;
+  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dm-bg-ffffff, #fff);
 }
 
 .kpiLabel {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.78rem;
   font-weight: 600;
 }
 
 .kpiValue {
-  color: #10213d;
+  color: var(--dm-text-10213d, #10213d);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.15;
@@ -31,11 +31,11 @@
 }
 
 .kpiValueLoss {
-  color: #b42318;
+  color: var(--dm-text-b42318, #b42318);
 }
 
 .kpiSub {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.78rem;
 }
 
@@ -44,18 +44,18 @@
   margin-left: 6px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: #fff4dd;
-  color: #8a5300;
-  font-size: 0.7rem;
+  background: var(--dm-bg-fff4dd, #fff4dd);
+  color: var(--dm-text-8a5300, #8a5300);
+  font-size: 0.75rem;
   font-weight: 600;
   vertical-align: middle;
 }
 
 .notes {
   margin-top: 14px;
-  border: 1px solid #f1d39a;
+  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
   border-radius: 12px;
-  background: #fffaf0;
+  background: var(--dm-bg-fffaf0, #fffaf0);
 }
 
 .notes > summary {
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 16px;
-  color: #7a4a00;
+  color: var(--dm-text-7a4a00, #7a4a00);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -90,20 +90,20 @@
   gap: 10px;
   margin: 0;
   padding: 0 16px 14px 34px;
-  color: #3d4a5c;
+  color: var(--dm-text-3d4a5c, #3d4a5c);
   font-size: 0.86rem;
 }
 
 .notesList strong {
-  color: #10213d;
+  color: var(--dm-text-10213d, #10213d);
 }
 
 .card {
   margin-top: 16px;
   padding: 18px 20px;
-  border: 1px solid #d9e0e9;
+  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dm-bg-ffffff, #fff);
 }
 
 .cardHeader {
@@ -127,13 +127,14 @@
 
 .cardHeader p {
   margin: 0;
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.82rem;
 }
 
 .twoUp {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start; /* each card keeps its own height; the cost list no longer stretches */
   gap: 16px;
 }
 
@@ -160,7 +161,7 @@
   grid-column: 1 / -1;
   height: 10px;
   border-radius: 5px;
-  background: #eef2f7;
+  background: var(--dm-bg-eef2f7, #eef2f7);
   overflow: hidden;
 }
 
@@ -170,26 +171,34 @@
   border-radius: 5px;
 }
 
-/* Same colours the chart bars render with (prologue-refinement.css), so a cost source reads
-   the same in the bars and the chart. */
+/* Same colours the quarterly chart uses (design-system.css): IVION costs dark orange, Benaco
+   costs light orange, estimates hatched. A cost source reads the same in the bars and the chart. */
 .toneNavvis {
-  background: #284d7b;
+  background: var(--ds-series-cost, #c2410c);
 }
 
 .toneIvionEstimate {
-  background: #7f98ba;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-series-cost, #c2410c) 0 3px,
+    #e9a07c 3px 6px
+  );
 }
 
 .toneBenacoRecorded {
-  background: #c16e3b;
+  background: var(--ds-series-remaining, #f5b971);
 }
 
 .toneBenacoEstimate {
-  background: #e0a77f;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--ds-series-remaining, #f5b971) 0 3px,
+    var(--dm-bg-fbe3c4, #fbe3c4) 3px 6px
+  );
 }
 
 .toneSubscription {
-  background: #b8bfca;
+  background: var(--dm-bg-b8bfca, #b8bfca);
 }
 
 .costAmount {
@@ -202,7 +211,7 @@
   justify-content: space-between;
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid #e3e8ef;
+  border-top: 1px solid var(--dm-border-e3e8ef, #e3e8ef);
   font-size: 0.86rem;
   font-weight: 700;
 }
@@ -215,15 +224,15 @@
 
 .renewals th {
   padding: 0 10px 8px 0;
-  color: #607089;
-  font-size: 0.74rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
 }
 
 .renewals td {
   padding: 9px 10px 9px 0;
-  border-top: 1px solid #eef2f7;
+  border-top: 1px solid var(--dm-border-eef2f7, #eef2f7);
 }
 
 .renewals td:last-child,
@@ -232,17 +241,17 @@
 }
 
 .soon {
-  color: #b42318;
+  color: var(--dm-text-b42318, #b42318);
   font-weight: 600;
 }
 
 .loss {
-  color: #b42318;
+  color: var(--dm-text-b42318, #b42318);
   font-weight: 600;
 }
 
 .included {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-style: italic;
 }
 
@@ -250,20 +259,20 @@
   margin: 0 0 12px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: #fff4dd;
-  color: #5c3d00;
+  background: var(--dm-bg-fff4dd, #fff4dd);
+  color: var(--dm-text-5c3d00, #5c3d00);
   font-size: 0.86rem;
 }
 
 .footnote {
   margin: 12px 0 0;
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.78rem;
 }
 
 .moreRows > summary {
   padding: 10px 0 4px;
-  color: #1f5fbf;
+  color: var(--dm-text-1f5fbf, #1f5fbf);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
@@ -297,15 +306,15 @@
 
 .empty {
   margin: 0;
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.86rem;
 }
 
 .fold {
   margin-top: 16px;
-  border: 1px solid #d9e0e9;
+  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
   border-radius: 12px;
-  background: #fff;
+  background: var(--dm-bg-ffffff, #fff);
 }
 
 .fold > summary {
@@ -341,7 +350,7 @@
 }
 
 .fold > summary small {
-  color: #607089;
+  color: var(--ds-text-muted);
   font-size: 0.8rem;
 }
 
@@ -358,7 +367,7 @@
 
 .foldBody > section > p,
 .foldBody > p {
-  color: #3d4a5c;
+  color: var(--dm-text-3d4a5c, #3d4a5c);
   font-size: 0.86rem;
 }
 
@@ -380,4 +389,32 @@
   .kpiValue {
     font-size: 1.4rem;
   }
+}
+
+/* Renewals: header row and readable spacing, matching the shared table style. */
+.renewals th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ds-border-strong);
+  background: var(--ds-surface-subtle);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.renewals td {
+  padding: 11px 12px;
+  border-top: 0;
+  border-bottom: 1px solid var(--ds-border);
+}
+.renewals tbody tr:hover > td {
+  background: var(--ds-surface-hover);
+}
+.renewals thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+/* Ending within 30 days: shape and weight as well as colour. */
+.soon::before {
+  content: "\25B2" / "";
+  margin-right: 5px;
+  font-size: 0.7em;
 }

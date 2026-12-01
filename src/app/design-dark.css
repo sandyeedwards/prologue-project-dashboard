@@ -1,0 +1,78 @@
+/*
+ * Dark mode: the design-system tokens, plus the few rules a colour swap can't cover.
+ * Opt-in from the user menu; stored per browser. Screen only, so printing always uses the light
+ * theme. Hard-coded colours elsewhere are handled by design-dark.generated.css
+ * (scripts/dark-theme.mjs).
+ */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ds-page: #0f141b;
+    --ds-surface: #171d26;
+    --ds-surface-subtle: #1b222c;
+    --ds-surface-hover: #212a35;
+    --ds-border: #2b3440;
+    --ds-border-strong: #3a4553;
+    --ds-text: #e6edf5;
+    --ds-text-secondary: #c3ccd8;
+    --ds-text-muted: #9ba8b9;
+
+    /* Solid brand and status colours stay; text that uses them is lightened separately. */
+    --ds-accent: #2f6fd0;
+    --ds-accent-hover: #3b7ddd;
+    --ds-accent-soft: #1b2a40;
+    --ds-good-soft: #15301f;
+    --ds-warn-soft: #3a2a12;
+    --ds-bad-soft: #3d1a18;
+    --ds-series-remaining: #e8a85c;
+    --ds-series-profit-soft: #5fa79c;
+
+    --ds-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    --ds-shadow-raised: 0 4px 14px rgb(0 0 0 / 45%);
+    --ds-focus: 0 0 0 2px #0f141b, 0 0 0 4px #5b9bff;
+  }
+
+  /* The active nav tab stays a white tab on the navy header, so its subtitle keeps dark ink. */
+  :root[data-theme="dark"] .app-nav a.app-nav__link--active small {
+    color: #4a5568;
+  }
+
+  /* Native form controls and scrollbars follow the theme. */
+  :root[data-theme="dark"] input,
+  :root[data-theme="dark"] select,
+  :root[data-theme="dark"] textarea {
+    color: var(--ds-text);
+    background-color: var(--ds-surface-subtle);
+    border-color: var(--ds-border-strong);
+  }
+}
+
+/* Theme switch in the user menu. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 8px;
+  color: var(--ds-nav-text);
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: rgb(255 255 255 / 10%);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid #93b4e6;
+  outline-offset: 2px;
+}
+@media print {
+  .theme-toggle {
+    display: none;
+  }
+}

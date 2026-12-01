@@ -858,7 +858,7 @@ export function HostingReport({
             </p>
           </div>
           {renewalsDue.length ? (
-            <div className="table-wrap">
+            <div className="table-wrap ds-scroll-table">
               <table className={styles.renewals}>
                 <thead>
                   <tr>

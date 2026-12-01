@@ -31,6 +31,14 @@ import {
 } from "@/lib/reporting/reporting-issues";
 import styles from "@/app/mmm/mmm.module.css";
 
+/** Profit reads in the profit colour, a loss in the loss colour; a missing figure stays plain. */
+function profitClass(value: string | number | null | undefined): string | undefined {
+  if (value === null || value === undefined || value === "") return undefined;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return undefined;
+  return parsed < 0 ? styles.loss : styles.profit;
+}
+
 function amount(value: string | number | null | undefined): number | null {
   if (value === null || value === undefined || value === "") return null;
   const parsed = Number(value);
@@ -757,6 +765,7 @@ export function MeetingWorkspace({
   companyIssues = null,
   isAdmin = false,
   userId = null,
+  embedded = false,
 }: {
   projects: MeetingProject[];
   window: ReturnType<typeof meetingWindow>;
@@ -768,6 +777,12 @@ export function MeetingWorkspace({
   /** Reporting Issues is admin-only, so links to it are shown to admins only. */
   isAdmin?: boolean;
   userId?: string | null;
+  /**
+   * Shown inside the Company Overview, below its summary: no page title of its own, and the
+   * Profit Forecast only appears when the meeting filters narrow the list (otherwise it would
+   * repeat the Overview's forecast for the same projects).
+   */
+  embedded?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("ALL");
@@ -921,39 +936,74 @@ export function MeetingWorkspace({
     setFocus("ALL");
     setSort("PRIORITY");
   };
+  const filtered = query.trim() !== "" || owner !== "ALL" || client !== "ALL" || focus !== "ALL";
+  const printMeetingReport = () => {
+    setExpanded(new Set(visible.map((project) => project.id)));
+    // Inside the Overview, the meeting print leaves out the Overview summary above it.
+    document.body.dataset.printing = "meeting";
+    const done = () => {
+      delete document.body.dataset.printing;
+      window.removeEventListener("afterprint", done);
+    };
+    window.addEventListener("afterprint", done);
+    requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+  };
+  const Wrapper = embedded ? "section" : "main";
   return (
-    <main className={`shell shell--wide executive-dashboard mmm-report ${styles.workspace}`}>
-      <div className="breadcrumb">
-        <Link href="/dashboard">Company Overview</Link>
-        <span>/</span>
-        <span>MMM</span>
-      </div>
-      <section className="report-titlebar report-titlebar--executive">
-        <div className="report-titlebar__copy">
-          <p className="eyebrow">Active project review</p>
-          <h1>Monday Morning Meeting</h1>
-          <p>
-            What needs attention, what is coming up, and where each project is projected to finish.
-          </p>
-          <small>
-            Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
-          </small>
-        </div>
-        <div className="report-titlebar__actions">
-          <Link className="button button--secondary" href="/dashboard">
-            Company Overview
-          </Link>
-          <button
-            className="button button--secondary"
-            onClick={() => {
-              setExpanded(new Set(visible.map((project) => project.id)));
-              requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
-            }}
-          >
-            Print meeting report
-          </button>
-        </div>
-      </section>
+    <Wrapper
+      id={embedded ? "meeting" : undefined}
+      aria-label={embedded ? "Monday Morning Meeting: active projects" : undefined}
+      className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report ${styles.workspace}`}
+    >
+      {embedded ? (
+        <section className={`report-titlebar ${styles.embeddedTitle}`}>
+          <div className="report-titlebar__copy">
+            <p className="eyebrow">Monday Morning Meeting</p>
+            <h2>Active project review</h2>
+            <p>
+              What needs attention, what is coming up, and where each project is projected to
+              finish.
+            </p>
+            <small>
+              Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
+            </small>
+          </div>
+          <div className="report-titlebar__actions">
+            <button className="button button--secondary" onClick={printMeetingReport}>
+              Print meeting report
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <div className="breadcrumb">
+            <Link href="/dashboard">Company Overview</Link>
+            <span>/</span>
+            <span>MMM</span>
+          </div>
+          <section className="report-titlebar report-titlebar--executive">
+            <div className="report-titlebar__copy">
+              <p className="eyebrow">Active project review</p>
+              <h1>Monday Morning Meeting</h1>
+              <p>
+                What needs attention, what is coming up, and where each project is projected to
+                finish.
+              </p>
+              <small>
+                Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
+              </small>
+            </div>
+            <div className="report-titlebar__actions">
+              <Link className="button button--secondary" href="/dashboard">
+                Company Overview
+              </Link>
+              <button className="button button--secondary" onClick={printMeetingReport}>
+                Print meeting report
+              </button>
+            </div>
+          </section>
+        </>
+      )}
       <p className={styles.freshness}>
         Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Each project shows its
         own sync and calculation times. Last week means {dateLabel(period.lastWeekStart)}–
@@ -1036,23 +1086,25 @@ export function MeetingWorkspace({
           </small>
         </div>
       </section>
-      <section className="report-section">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Financial outlook</p>
-            <h2>Profit Forecast</h2>
-            <p className="section-description">
-              Combined forecast for the active projects shown, from the shared project calculation.
-              Reflects the filters below.
-            </p>
+      {!embedded || filtered ? (
+        <section className="report-section">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Financial outlook</p>
+              <h2>{embedded ? "Profit forecast for the filtered projects" : "Profit Forecast"}</h2>
+              <p className="section-description">
+                Combined forecast for the active projects shown, from the shared project
+                calculation. Reflects the filters below.
+              </p>
+            </div>
           </div>
-        </div>
-        {meetingForecast ? (
-          <ForecastSummary figures={meetingForecast} />
-        ) : (
-          <p className={styles.muted}>No calculated client fees for the projects shown.</p>
-        )}
-      </section>
+          {meetingForecast ? (
+            <ForecastSummary figures={meetingForecast} />
+          ) : (
+            <p className={styles.muted}>No calculated client fees for the projects shown.</p>
+          )}
+        </section>
+      ) : null}
       <section className={styles.filters} aria-label="Meeting report filters">
         <label className={styles.search}>
           Find a project
@@ -1217,7 +1269,7 @@ export function MeetingWorkspace({
                       <div data-label="Projected hours">
                         {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
                           <>
-                            <strong>Needs estimates</strong>
+                            <strong className={styles.needsEstimates}>Needs estimates</strong>
                             <small>
                               {project.missingEstimateTasks.length} Estimate Hours task
                               {project.missingEstimateTasks.length === 1 ? "" : "s"} without hours
@@ -1241,7 +1293,9 @@ export function MeetingWorkspace({
                         )}
                       </div>
                       <div data-label="Projected profit">
-                        <strong>{profitText(project.metrics?.forecastProfit)}</strong>
+                        <strong className={profitClass(project.metrics?.forecastProfit)}>
+                          {profitText(project.metrics?.forecastProfit)}
+                        </strong>
                         <small>
                           {percent(project.metrics?.forecastMarginPercent)} margin
                           {project.metrics?.isProvisional ? " · provisional" : ""}
@@ -1322,6 +1376,6 @@ export function MeetingWorkspace({
           active-project view.
         </p>
       </section>
-    </main>
+    </Wrapper>
   );
 }

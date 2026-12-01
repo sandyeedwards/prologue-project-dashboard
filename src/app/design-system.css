@@ -1,0 +1,940 @@
+/*
+ * Prologue design system — final layer.
+ *
+ * Loaded after globals.css and prologue-refinement.css, so the tokens and rules here are the
+ * single source of truth for colour, type, links, navigation and card surfaces. Presentation
+ * only: nothing here changes what data is shown.
+ */
+
+:root {
+  /* Neutrals */
+  --ds-page: #f4f5f7;
+  --ds-surface: #ffffff;
+  --ds-surface-subtle: #f8f9fb;
+  --ds-surface-hover: #f3f5f8;
+  --ds-border: #e3e6eb;
+  --ds-border-strong: #cdd2da;
+  --ds-text: #18212f;
+  --ds-text-secondary: #4a5568;
+  --ds-text-muted: #5f6b7a;
+
+  /* Brand */
+  --ds-navy: #0b1f3a;
+  --ds-nav-text: #e6ecf5;
+  --ds-nav-subtle: #a9b6c9;
+  --ds-accent: #1f5fbf;
+  --ds-accent-hover: #174a96;
+  --ds-accent-soft: #eaf1fb;
+
+  /* Data series: one colour per concept on every page */
+  --ds-series-revenue: #2563c9;
+  --ds-series-cost: #c2410c;
+  --ds-series-remaining: #f5b971;
+  --ds-series-profit: #0f766e;
+  --ds-series-profit-soft: #8fcdc4;
+  --ds-series-loss: #b42318;
+  --ds-series-billable: #2563c9;
+  --ds-series-office: #93b4e6;
+  --ds-series-nonbillable: #9aa5b4;
+
+  /* Status (badges only, always with a word or icon) */
+  --ds-good: #15803d;
+  --ds-good-soft: #e8f5ec;
+  --ds-warn: #b45309;
+  --ds-warn-soft: #fef3e2;
+  --ds-bad: #b42318;
+  --ds-bad-soft: #fdecea;
+
+  /* Type */
+  --ds-font:
+    "Segoe UI Variable Text", "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display:
+    "Segoe UI Variable Display", "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --ds-text-caption: 0.75rem; /* 12px */
+  --ds-text-small: 0.8125rem; /* 13px */
+  --ds-text-body: 0.875rem; /* 14px */
+  --ds-text-section: 1rem; /* 16px */
+  --ds-text-card-title: 1.25rem; /* 20px */
+  --ds-text-page-title: 1.75rem; /* 28px */
+
+  /* Spacing, shape, depth */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+  --ds-radius-sm: 6px;
+  --ds-radius: 10px;
+  --ds-shadow: 0 1px 2px rgb(16 24 40 / 6%);
+  --ds-shadow-raised: 0 4px 12px rgb(16 24 40 / 8%);
+  --ds-focus: 0 0 0 2px #fff, 0 0 0 4px var(--ds-accent);
+
+  /* Older token names used across the existing stylesheets now point at the new values. */
+  --page: var(--ds-page);
+  --background: var(--ds-page);
+  --surface: var(--ds-surface);
+  --surface-subtle: var(--ds-surface-subtle);
+  --surface-quiet: var(--ds-surface-hover);
+  --text: var(--ds-text);
+  --muted: var(--ds-text-muted);
+  --muted-strong: var(--ds-text-secondary);
+  --border: var(--ds-border);
+  --border-strong: var(--ds-border-strong);
+  --accent: var(--ds-accent);
+  --accent-strong: var(--ds-accent-hover);
+  --accent-soft: var(--ds-accent-soft);
+  --navy-strong: var(--ds-navy);
+  --shadow: var(--ds-shadow-raised);
+  --shadow-soft: var(--ds-shadow);
+  --focus-ring: var(--ds-focus);
+}
+
+/* ---------- Page and base type ---------- */
+
+html,
+body,
+.app-frame__content,
+.app-frame__content--portfolio {
+  background: var(--ds-page);
+}
+
+body {
+  color: var(--ds-text);
+  font-family: var(--ds-font);
+  font-size: var(--ds-text-body);
+  line-height: 1.5;
+  letter-spacing: 0;
+  /* Figures line up in columns everywhere. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--ds-text);
+  font-family: var(--ds-font-display);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: var(--ds-text-card-title);
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: var(--ds-text-section);
+  line-height: 1.35;
+}
+
+/* :root raises specificity above the older page-specific title rules. */
+:root .report-titlebar h1,
+:root .project-heading h1,
+:root .page-heading h1 {
+  font-size: var(--ds-text-page-title);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Links ---------- */
+
+/*
+ * Zero-specificity, so any component that styles its own links (buttons, nav, pills) still wins.
+ * No purple visited state.
+ */
+:where(a) {
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+:where(a:visited) {
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+}
+
+:where(a:hover) {
+  color: var(--dm-text-v-ds-accent-hover, var(--ds-accent-hover));
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: none;
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-focus);
+}
+
+/* ---------- Header and navigation ---------- */
+
+.app-header {
+  border-bottom: 0;
+  background: var(--ds-navy);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.app-header__brand-copy small {
+  color: var(--ds-nav-subtle);
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.app-nav {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  border-radius: var(--ds-radius);
+  background: rgb(255 255 255 / 3%);
+}
+
+.app-nav a.app-nav__link {
+  gap: 2px;
+  min-height: 52px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  color: var(--ds-nav-text);
+}
+
+.app-nav a.app-nav__link span {
+  font-size: var(--ds-text-small);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.app-nav a.app-nav__link small {
+  color: var(--ds-nav-subtle);
+  font-size: var(--ds-text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-nav a.app-nav__link:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 9%);
+}
+
+.app-nav a.app-nav__link:hover small {
+  color: #d3dcea;
+}
+
+.app-nav a.app-nav__link--active,
+.app-nav a.app-nav__link--active:hover {
+  color: var(--ds-navy);
+  background: #fff;
+  box-shadow: none;
+}
+
+.app-nav a.app-nav__link--active small {
+  color: var(--ds-text-secondary);
+}
+
+.app-nav a.app-nav__link:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ds-navy),
+    0 0 0 4px #8fb6f0;
+}
+
+/* The open-issues count stays obvious: solid red, white ring, readable number. */
+.nav-issue-badge,
+.guide-issue-badge {
+  min-width: 20px;
+  height: 20px;
+  border: 2px solid var(--ds-navy);
+  background: #d92d20;
+  box-shadow: none;
+  font-size: var(--ds-text-caption);
+  font-weight: 700;
+}
+
+.app-nav a.app-nav__link--active .nav-issue-badge {
+  border-color: #fff;
+}
+
+/* ---------- Cards ---------- */
+
+.report-titlebar,
+.report-section,
+.panel,
+.metric-card,
+.status-card,
+.help-card,
+.tool-card,
+.analysis-card,
+.time-reporting-panel,
+.hosting-deal-panel,
+.empty-panel,
+.filter-panel {
+  border-color: var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+}
+
+/* Page title cards: drop the heavy coloured left rule for a quiet brand accent. */
+.report-titlebar,
+.report-titlebar--executive,
+.executive-dashboard .report-titlebar--executive {
+  border: 1px solid var(--ds-border);
+  border-left: 3px solid var(--ds-accent);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+}
+
+.executive-kpis .metric-card,
+.executive-kpis .metric-card:hover,
+.executive-kpis .metric-card:nth-child(2n),
+.executive-kpis .metric-card:nth-child(3n),
+.executive-kpis__primary .metric-card:last-child,
+.executive-kpis__secondary .metric-card:last-child {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+}
+
+/* Small uppercase labels: readable size and contrast. */
+.section-meta,
+.report-titlebar__eyebrow,
+.eyebrow {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-caption);
+}
+
+.section-description,
+.report-titlebar__copy p {
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-body);
+}
+
+/* The header's user label sits on navy. */
+.user-menu__identity small {
+  color: var(--ds-nav-subtle);
+}
+
+/* Browser-default <small> is 0.83em; keep it at or above the 12px caption floor. */
+small {
+  font-size: max(var(--ds-text-caption), 0.8333em);
+}
+
+/* ---------- Tables ---------- */
+
+:root .data-table,
+:root .company-watchlist__table {
+  font-size: var(--ds-text-body);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:root .data-table th,
+:root .company-watchlist__table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--ds-border-strong);
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-subtle);
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+:root .data-table td,
+:root .company-watchlist__table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ds-border);
+  vertical-align: top;
+}
+
+:root .data-table tbody tr:last-child > td,
+:root .company-watchlist__table tbody tr:last-child > td {
+  border-bottom: 0;
+}
+
+:root .data-table tbody tr:hover > td,
+:root .company-watchlist__table tbody tr:hover > td {
+  background: var(--ds-surface-hover);
+}
+
+/* Numbers line up on the right. */
+:root th.num,
+:root td.num {
+  text-align: right;
+}
+
+/* A short note under a column header, e.g. "to date". */
+.th-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Long tables scroll inside their card so the header row stays in view. */
+.ds-scroll-table {
+  max-height: min(78vh, 960px);
+  overflow: auto;
+}
+
+.ds-scroll-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+/* ---------- Badges ---------- */
+
+/*
+ * Status badges use colour and a shape, so they read without colour:
+ * ● good, ◆ watch, ▲ problem. The shape is decorative (empty alt text).
+ */
+:root .company-watchlist__signal,
+:root .margin-badge,
+:root .issue-count--warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: var(--ds-text-caption);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+:root .company-watchlist__signal {
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+}
+
+:root .company-watchlist__signal--red,
+:root .margin-badge--red {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+  background: var(--ds-bad-soft);
+  border-color: var(--dm-border-f5c6c2, #f5c6c2);
+}
+
+:root .company-watchlist__signal--amber,
+:root .margin-badge--yellow,
+:root .issue-count--warning {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  background: var(--ds-warn-soft);
+  border-color: var(--dm-border-f6d9a8, #f6d9a8);
+}
+
+:root .margin-badge--green {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+  background: var(--ds-good-soft);
+  border-color: var(--dm-border-bfe3cb, #bfe3cb);
+}
+
+:root .margin-badge--neutral {
+  color: var(--ds-text-muted);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+}
+
+.company-watchlist__signal--red::before,
+.margin-badge--red::before {
+  content: "\25B2" / "";
+  font-size: 0.7em;
+}
+
+.company-watchlist__signal--amber::before,
+.margin-badge--yellow::before,
+.issue-count--warning::before {
+  content: "\25C6" / "";
+  font-size: 0.75em;
+}
+
+.margin-badge--green::before {
+  content: "\25CF" / "";
+  font-size: 0.75em;
+}
+
+/* Zero issues stays quiet; any issues read as a link-styled amber badge. */
+:root .issue-count:not(.issue-count--warning) {
+  color: var(--ds-text-muted);
+  background: transparent;
+  font-weight: 500;
+}
+
+:root .issue-count--link:hover {
+  border-color: var(--ds-warn);
+  text-decoration: underline;
+}
+
+/*
+ * A healthy project on the watch list is there for a data or forecast reason, so its badge
+ * stays neutral rather than reading as "good".
+ */
+:root .company-watchlist__signal--green {
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+}
+
+/* Project names in tables: one style everywhere — ink, semibold, underline on hover. */
+:root .company-watchlist__table td > a,
+:root .project-link strong {
+  color: var(--ds-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:root .company-watchlist__table td > a:hover,
+:root .project-link:hover strong {
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+  text-decoration: underline;
+}
+
+/* ---------- Charts: Revenue Trends ---------- */
+
+/*
+ * One hue per concept, and dashes for anything forecast or anticipated:
+ * revenue blue, cost orange (anticipated dashed), profit teal (forecast dashed).
+ */
+:root .historical-profit-chart__line {
+  stroke-width: 2.5px;
+}
+
+:root .historical-profit-chart__line--gross {
+  stroke: var(--ds-series-revenue);
+}
+
+:root .historical-profit-chart__line--cost {
+  stroke: var(--ds-series-cost);
+  stroke-dasharray: none;
+}
+
+:root .historical-profit-chart__line--anticipated {
+  stroke: var(--ds-series-cost);
+  stroke-dasharray: 7 5;
+}
+
+:root .historical-profit-chart__line--net {
+  stroke: var(--ds-series-profit);
+}
+
+:root .historical-profit-chart__line--forecast-net {
+  stroke: var(--ds-series-profit);
+  stroke-width: 2.5px;
+  stroke-dasharray: 7 5;
+}
+
+:root .historical-profit-chart__point--gross,
+:root .historical-profit-chart__tooltip-key--gross {
+  fill: var(--ds-series-revenue);
+  background: var(--ds-series-revenue);
+}
+
+:root .historical-profit-chart__point--cost,
+:root .historical-profit-chart__point--anticipated,
+:root .historical-profit-chart__tooltip-key--cost,
+:root .historical-profit-chart__tooltip-key--anticipated {
+  fill: var(--ds-series-cost);
+  background: var(--ds-series-cost);
+}
+
+:root .historical-profit-chart__point--net,
+:root .historical-profit-chart__point--forecast-net,
+:root .historical-profit-chart__tooltip-key--net,
+:root .historical-profit-chart__tooltip-key--forecast-net {
+  fill: var(--ds-series-profit);
+  background: var(--ds-series-profit);
+}
+
+/* Hollow end points mark the forecast/anticipated lines. */
+:root .historical-profit-chart__point--anticipated,
+:root .historical-profit-chart__point--forecast-net {
+  fill: var(--dm-bg-ffffff, #fff);
+  stroke-width: 2.5px;
+}
+
+:root .historical-profit-chart__point--anticipated {
+  stroke: var(--ds-series-cost);
+}
+
+:root .historical-profit-chart__point--forecast-net {
+  stroke: var(--ds-series-profit);
+}
+
+/* Lighter fills so the lines stay legible. */
+:root .historical-profit-chart__area--gross {
+  fill: rgb(37 99 201 / 6%);
+}
+
+:root .historical-profit-chart__area--net {
+  fill: rgb(15 118 110 / 6%);
+}
+
+/* Legend swatches match the lines: solid or dashed. */
+:root .historical-profit-chart__legend-line--gross {
+  color: var(--dm-text-v-ds-series-revenue, var(--ds-series-revenue));
+}
+
+:root .historical-profit-chart__legend-line--cost,
+:root .historical-profit-chart__legend-line--anticipated {
+  color: var(--dm-text-v-ds-series-cost, var(--ds-series-cost));
+}
+
+:root .historical-profit-chart__legend-line--net,
+:root .historical-profit-chart__legend-line--forecast-net {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+
+:root .historical-profit-chart__legend-line--anticipated::before,
+:root .historical-profit-chart__legend-line--forecast-net::before {
+  background: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 11px);
+}
+
+:root .historical-profit-chart__legend-line--anticipated::after,
+:root .historical-profit-chart__legend-line--forecast-net::after {
+  background: var(--dm-bg-ffffff, #fff);
+  box-shadow: inset 0 0 0 2px currentColor;
+  border-color: transparent;
+}
+
+.historical-profit-chart__end-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.historical-profit-chart__end-value {
+  fill: var(--ds-text-secondary);
+  font-weight: 500;
+}
+
+.historical-profit-chart__end-label--gross {
+  fill: var(--ds-series-revenue);
+}
+
+.historical-profit-chart__end-label--cost,
+.historical-profit-chart__end-label--anticipated {
+  fill: var(--ds-series-cost);
+}
+
+.historical-profit-chart__end-label--net,
+.historical-profit-chart__end-label--forecast-net {
+  fill: var(--ds-series-profit);
+}
+
+:root .historical-profit-chart__axis-label {
+  fill: var(--ds-text-muted);
+  font-weight: 500;
+}
+
+/* The card ends with the chart instead of stretching to the window, so no empty band below. */
+:root .focused-report--revenue-trends {
+  min-height: 0;
+}
+
+:root .focused-report--revenue-trends .historical-profit-chart__svg {
+  min-height: 0;
+  max-height: min(68vh, 640px);
+}
+
+/* ---------- Charts: profit composition bars ---------- */
+
+/*
+ * Current cost solid dark orange, remaining cost light orange with hatching, profit teal,
+ * loss red with hatching. A thin white gap separates segments.
+ */
+:root .portfolio-composition__track {
+  height: 28px;
+}
+
+:root .portfolio-composition__actual,
+:root .portfolio-composition__legend .is-actual,
+:root .portfolio-composition__tooltip .is-actual,
+:root .compare-profitability-rows__actual,
+:root .compare-profitability-rows__legend-key--actual {
+  background: var(--ds-series-cost);
+}
+
+:root .portfolio-composition__remaining,
+:root .portfolio-composition__legend .is-remaining,
+:root .portfolio-composition__tooltip .is-remaining,
+:root .compare-profitability-rows__remaining,
+:root .compare-profitability-rows__legend-key--remaining {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-remaining) 0 5px,
+    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+  );
+}
+
+:root .portfolio-composition__profit,
+:root .portfolio-composition__legend .is-profit,
+:root .portfolio-composition__tooltip .is-profit i,
+:root .compare-profitability-rows__profit,
+:root .compare-profitability-rows__legend-key--profit {
+  background: var(--ds-series-profit-soft);
+}
+
+:root .portfolio-composition__loss,
+:root .portfolio-composition__legend .is-loss,
+:root .portfolio-composition__tooltip .is-loss i,
+:root .compare-profitability-rows__loss,
+:root .compare-profitability-rows__legend-key--loss {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+
+:root .portfolio-composition__tooltip .is-revenue {
+  background: var(--ds-series-revenue);
+}
+
+:root .portfolio-composition__remaining,
+:root .portfolio-composition__profit,
+:root .portfolio-composition__loss {
+  box-shadow: inset 2px 0 0 var(--dm-shadow-ffffff, #fff);
+}
+
+:root .portfolio-composition__legend {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+  font-weight: 500;
+}
+
+:root .portfolio-composition__legend i,
+:root .portfolio-composition__tooltip dt i {
+  width: 12px;
+  height: 12px;
+}
+
+/* Fee and Forecast cost under each bar: readable size, figures in full ink. */
+:root .portfolio-composition__meta {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+}
+
+:root .portfolio-composition__meta strong {
+  color: var(--ds-text);
+  font-weight: 600;
+}
+
+/* Profit figures use the profit colour (teal), not status green; losses stay red with a sign. */
+:root .portfolio-composition__outcome strong,
+:root .portfolio-composition__hero-metrics .is-profit strong,
+:root .project-table__money--profit strong {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+
+:root .portfolio-composition__outcome.is-loss strong,
+:root .portfolio-composition__hero-metrics .is-loss strong,
+:root .project-table__money--loss strong {
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+}
+
+/* The compressed-scale note sits with the legend, next to the bars it explains. */
+.hours-completion__scale {
+  margin-left: auto;
+  color: var(--ds-text-muted);
+  font-weight: 500;
+}
+
+/* ---------- Charts: Hosting ---------- */
+
+/* Revenue blue; costs in the cost family (IVION dark orange, Benaco light orange). */
+:root .hosting-chart__bar--revenue {
+  fill: var(--ds-series-revenue);
+}
+
+:root .hosting-chart-key--revenue,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--revenue {
+  fill: var(--ds-series-revenue);
+  background: var(--ds-series-revenue);
+}
+
+:root .hosting-chart__bar--ivion,
+:root .hosting-chart-key--ivion,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--ivion {
+  fill: var(--ds-series-cost);
+  background: var(--ds-series-cost);
+}
+
+:root .hosting-chart__bar--pano,
+:root .hosting-chart-key--pano,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--pano {
+  fill: var(--ds-series-remaining);
+  background: var(--ds-series-remaining);
+}
+
+/* Contribution: teal above zero, red below, drawn over the bars with a white halo. */
+:root .hosting-chart__net-line,
+:root .hosting-chart__cumulative-line--net {
+  stroke: var(--ds-series-profit);
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+
+/*
+ * The line stays teal so it never blends into the orange cost bars; periods below zero are
+ * marked by solid red points under the zero line.
+ */
+:root .hosting-chart__net-line--negative {
+  stroke: var(--ds-series-profit);
+}
+
+:root .hosting-chart__net-point {
+  fill: var(--dm-bg-ffffff, #fff);
+  stroke: var(--ds-series-profit);
+  stroke-width: 2;
+}
+
+:root .hosting-chart__net-point--negative {
+  fill: var(--ds-series-loss);
+  stroke: var(--dm-border-ffffff, #fff);
+  stroke-width: 1.5;
+}
+
+:root .hosting-chart-key--net,
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--net {
+  fill: var(--ds-series-profit);
+  background: var(--ds-series-profit);
+}
+
+:root .hosting-chart__tooltip .hosting-chart__tooltip-key--negative-net {
+  fill: var(--ds-series-loss);
+}
+
+:root .hosting-chart__zero {
+  stroke: var(--ds-text-muted);
+  stroke-width: 1.25;
+}
+
+:root .hosting-chart__period-label,
+:root .hosting-chart__axis-label {
+  fill: var(--ds-text-muted);
+  font-weight: 500;
+}
+
+/* ---------- Time Reporting (stage 6) ---------- */
+/* Four summary cards on one row, sized to their content (the primary-card span is meant for the
+   Company Overview grid). */
+:root .time-reporting-kpis .metric-card {
+  grid-column: auto;
+  min-height: 0;
+  padding: 16px 18px;
+}
+:root .time-reporting-kpis .metric-card__value {
+  font-size: var(--ds-text-page-title);
+  line-height: 1.15;
+}
+
+/* An empty lane reads as "nothing here", not as a grey bar of some category. */
+:root .time-reporting-bar:has(.time-reporting-bar__empty-label) {
+  outline: 1px dashed var(--ds-border-strong);
+  background: transparent;
+}
+:root .time-reporting-bar__empty-label {
+  justify-items: start;
+  padding-left: 12px;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Clerical share over 10%: a watch item, shown like other warnings (amber, diamond, words). */
+:root .time-reporting-warning-group {
+  gap: 4px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  background: var(--ds-warn-soft);
+}
+:root .time-reporting-warning {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  background: transparent;
+  font-size: var(--ds-text-caption);
+}
+:root .time-reporting-warning-percent {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  font-size: var(--ds-text-caption);
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* Name first, the clerical badge underneath, so names are never cut off. */
+:root .time-reporting-row__identity {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+:root .time-reporting-row__identity strong {
+  max-width: 100%;
+  font-size: var(--ds-text-small);
+}
+/* Three summary cards since Utilization moved into the Billable card. */
+@media (min-width: 1051px) {
+  :root .time-reporting-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Company Overview: project scope switch ---------- */
+:root .scope-switch {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: var(--ds-space-3);
+  padding: 3px;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  background: var(--ds-surface-subtle);
+}
+:root .scope-switch__option {
+  padding: 5px 14px;
+  border-radius: 6px;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+  font-weight: 600;
+  text-decoration: none;
+}
+:root .scope-switch__option:hover {
+  color: var(--ds-text);
+  background: var(--ds-surface-hover);
+}
+:root .scope-switch__option[aria-current="page"] {
+  color: #fff;
+  background: var(--ds-accent);
+}
+:root .scope-switch__option:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus);
+}
+
+/* Completed projects: final results */
+:root .finished-projects-table td small {
+  display: block;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+}
+:root .finished-projects-table__profit {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+:root .finished-projects-table__loss {
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+}
+@media print {
+  .scope-switch {
+    display: none;
+  }
+}

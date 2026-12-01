@@ -73,8 +73,11 @@ describe("MMM page source", () => {
 
 describe("primary navigation", () => {
   const navigation = read("components/primary-navigation.tsx");
-  it("lists MMM and All-Hands, since those pages no longer link to each other", () => {
-    expect(navigation).toContain('{ href: "/mmm", label: "MMM", shortLabel: "Project review" }');
+  it("lists All-Hands, and MMM under Company Overview (the MMM tab moved there)", () => {
+    expect(navigation).toContain(
+      '{ href: "/dashboard", label: "Company Overview", shortLabel: "Projects & MMM" }',
+    );
+    expect(navigation).not.toContain('href: "/mmm"');
     expect(navigation).toContain(
       '{ href: "/all-hands", label: "All-Hands", shortLabel: "Monday agenda" }',
     );

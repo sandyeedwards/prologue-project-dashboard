@@ -30,10 +30,10 @@ function hoursLabel(minutes: number): string {
   const value = minutes / 60;
 
   if (Number.isInteger(value)) {
-    return `${value.toFixed(0)}h`;
+    return `${value.toFixed(0)} h`;
   }
 
-  return `${value.toFixed(1)}h`;
+  return `${value.toFixed(1)} h`;
 }
 
 function percentage(numerator: number, denominator: number): number {
@@ -380,9 +380,9 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             priority="primary"
             label="Billable Hours"
             value={hoursLabel(report.totals.billableMinutes)}
-            detail={`${billablePercent.toFixed(1)}% of logged time`}
+            detail={`${billablePercent.toFixed(1)}% utilization`}
             accent="blue"
-            help="All time logged outside Internal Operations is classified as billable for this report. The Teamwork billable flag is intentionally ignored."
+            help="All time logged outside Internal Operations is classified as billable for this report. The Teamwork billable flag is intentionally ignored. Utilization is the billable share of logged time: billable hours divided by total logged hours for the current filters."
           />
 
           <MetricCard
@@ -395,15 +395,6 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             )} of logged time`}
             accent="gray"
             help="All time logged to Internal Operations is non-billable and is divided into Office Time, Out of Office, Special Initiatives, and Other Non-Billable."
-          />
-
-          <MetricCard
-            priority="primary"
-            label="Utilization Rate"
-            value={`${billablePercent.toFixed(1)}%`}
-            detail="Billable share of logged time"
-            accent="blue"
-            help="Utilization is calculated as billable hours divided by total logged hours for the current filters."
           />
         </section>
 
@@ -486,11 +477,11 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                           )}% of logged time is clerical`}
                           aria-label={`${employee.name} exceeds the clerical time threshold`}
                         >
-                          !
+                          ◆
                         </span>
 
                         <span className="time-reporting-warning-percent">
-                          {employee.clericalPercent.toFixed(1)}%
+                          {employee.clericalPercent.toFixed(1)}% clerical
                         </span>
                       </span>
                     ) : null}
@@ -507,7 +498,9 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                           )} logged against ${hoursLabel(employee.expectedMinutes)} expected`}
                         >
                           {employee.totalMinutes === 0 ? (
-                            <span className="time-reporting-bar__empty-label">No time logged</span>
+                            <span className="time-reporting-bar__empty-label">
+                              No time logged in this range
+                            </span>
                           ) : (
                             <>
                               {employee.billableMinutes > 0 ? (

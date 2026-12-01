@@ -114,6 +114,7 @@ export function DashboardPortfolioFilters({
   statuses,
   types,
   resetHref,
+  hiddenFields = {},
 }: {
   action: string;
   filter: ProjectFilter;
@@ -121,6 +122,8 @@ export function DashboardPortfolioFilters({
   statuses: string[];
   types: string[];
   resetHref: string;
+  /** Other page settings to keep when the filters are applied (for example the project scope). */
+  hiddenFields?: Record<string, string>;
 }) {
   const urlFilterStateKey = dashboardFilterStateKey(filter, { clients, statuses, types });
   const activeFilterCount = [
@@ -158,6 +161,9 @@ export function DashboardPortfolioFilters({
           method="get"
           action={action}
         >
+          {Object.entries(hiddenFields).map(([name, value]) => (
+            <input key={name} type="hidden" name={name} value={value} />
+          ))}
           <div className="dashboard-inline-filters__priority">
             <FlexibleDateRangeFields
               initialFrom={filter.dateFrom}

@@ -9,6 +9,7 @@ import {
   getProjectRows,
   summarizeProjects,
   type ProjectFilter,
+  type ProjectReportRow,
 } from "@/lib/reporting/dashboard-data";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
 import { dateLabel, hours, money } from "@/lib/reporting/format";
@@ -21,6 +22,16 @@ import {
 } from "@/lib/reporting/labels";
 import { getPortfolioStandouts } from "@/lib/reporting/portfolio-standouts";
 import { projectWatchReasons } from "@/lib/reporting/project-watch-reasons";
+import { MeetingWorkspace } from "@/components/meeting-workspace";
+import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
+import {
+  isActiveProject,
+  parseProjectScope,
+  PROJECT_SCOPES,
+  projectFinishedOn,
+  projectInScope,
+  type ProjectScope,
+} from "@/lib/reporting/project-scope";
 
 export const dynamic = "force-dynamic";
 
@@ -50,10 +61,119 @@ function percent(value: number | null): string {
   return value === null || !Number.isFinite(value) ? MISSING : `${value.toFixed(1)}%`;
 }
 
+// Keeps every other setting in the URL and changes only the project scope.
+function scopeHref(
+  params: Record<string, string | string[] | undefined>,
+  scope: ProjectScope,
+): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (key === "scope" || value === undefined) continue;
+    for (const item of Array.isArray(value) ? value : [value]) query.append(key, item);
+  }
+  if (scope !== "active") query.set("scope", scope);
+  const text = query.toString();
+  return text ? `/dashboard?${text}` : "/dashboard";
+}
+
+const SCOPE_INTRO: Record<ProjectScope, string> = {
+  active:
+    "Active projects: profitability, delivery health and the Monday meeting review of what is left outstanding.",
+  completed: "Completed projects: how each one finished, and the combined result.",
+  all: "Every reporting project: active, completed, and those in neither group (such as on hold).",
+};
+
+function finishedProjectsTable(rows: ProjectReportRow[]) {
+  const sorted = [...rows]
+    .map((project) => ({ project, finished: projectFinishedOn(project) }))
+    .sort((left, right) => {
+      const a = left.finished ? new Date(left.finished.date).getTime() : 0;
+      const b = right.finished ? new Date(right.finished.date).getTime() : 0;
+      return b - a || compareProjectIdentity(left.project, right.project);
+    });
+  return (
+    <div className="table-wrap ds-scroll-table">
+      <table className="data-table finished-projects-table">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>
+              Finished
+              <small className="th-note">completed, archived or end date</small>
+            </th>
+            <th className="num">Client fee</th>
+            <th className="num">
+              Cost
+              <small className="th-note">forecast at latest calculation</small>
+            </th>
+            <th className="num">Profit</th>
+            <th className="num">Margin</th>
+            <th className="num">
+              {REPORT_LABELS.hoursUsed}
+              <small className="th-note">logged of estimate</small>
+            </th>
+            <th className="num">Data issues</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sorted.map(({ project, finished }) => {
+            const profit = numberValue(project.forecastProfit);
+            return (
+              <tr key={project.id}>
+                <td>
+                  <Link className="project-link" href={`/projects/${project.id}`}>
+                    <strong>{project.name}</strong>
+                  </Link>
+                  <small>{project.companyName ?? project.projectNumber ?? "Project"}</small>
+                </td>
+                <td>
+                  {finished ? dateLabel(finished.date) : MISSING}
+                  {finished ? <small>{finished.basis}</small> : null}
+                </td>
+                <td className="num">{money(project.clientFee)}</td>
+                <td className="num">{money(project.forecastCost)}</td>
+                <td
+                  className={`num ${profit === null ? "" : profit < 0 ? "finished-projects-table__loss" : "finished-projects-table__profit"}`}
+                >
+                  {money(project.forecastProfit)}
+                </td>
+                <td className="num">{percent(numberValue(project.forecastMarginPercent))}</td>
+                <td className="num">
+                  {formatHoursUsed(
+                    hoursUsedPercent(project.loggedMinutes, project.canonicalEstimatedMinutes),
+                  )}
+                  <small>
+                    {hours(project.loggedMinutes)} of {hours(project.canonicalEstimatedMinutes)}
+                  </small>
+                </td>
+                <td className="num">
+                  {project.dataQualityIssueCount ? (
+                    <span className="issue-count issue-count--warning">
+                      {project.dataQualityIssueCount}
+                    </span>
+                  ) : (
+                    "0"
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default async function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
   const session = await requireUser("/dashboard");
   const params = await searchParams;
-  const allProjects = await getProjectRows();
+  const scope = parseProjectScope(one(params.scope));
+  const [allProjects, meeting] = await Promise.all([
+    getProjectRows(),
+    // The Monday meeting list loads task detail, so only when active projects are shown.
+    scope === "completed" ? Promise.resolve(null) : getMeetingWorkspaceData(),
+  ]);
+  const scopedProjects = allProjects.filter((project) => projectInScope(project, scope));
   const filter: ProjectFilter = {
     clients: many(params.client),
     healths: many(params.health),
@@ -62,7 +182,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     dateFrom: one(params.dateFrom),
     dateTo: one(params.dateTo),
   };
-  const projects = filterAndSortProjects(allProjects, filter);
+  const projects = filterAndSortProjects(scopedProjects, filter);
+  // Completed (and, under All, anything not active) is listed with its final figures.
+  const finishedProjects = scope === "active" ? [] : projects.filter((p) => !isActiveProject(p));
   const summary = summarizeProjects(projects);
   // One consistent project set for revenue, costs and profit: missing values are excluded and
   // counted, never added as zero.
@@ -124,13 +246,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   return (
     <AppShell user={session.user} contentTone="portfolio">
       <main className="shell shell--wide executive-dashboard">
-        <section className="report-titlebar report-titlebar--executive">
+        <section className="report-titlebar report-titlebar--executive overview-summary">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Company reporting</p>
             <h1>Company Overview</h1>
-            <p>
-              A quick read of company profitability, delivery health, workload, and data confidence.
-            </p>
+            <p>{SCOPE_INTRO[scope]}</p>
+            <nav className="scope-switch" aria-label="Projects shown">
+              {PROJECT_SCOPES.map((option) => (
+                <Link
+                  key={option.value}
+                  href={scopeHref(params, option.value)}
+                  className="scope-switch__option"
+                  aria-current={option.value === scope ? "page" : undefined}
+                >
+                  {option.label}
+                </Link>
+              ))}
+            </nav>
             <div className="report-titlebar__status" aria-label="Company project health summary">
               <span className="portfolio-status-dot portfolio-status-dot--green" />
               {summary.greenCount} healthy
@@ -141,13 +273,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </div>
           </div>
           <div className="report-titlebar__actions">
-            <Link
-              className="button button--primary"
-              href="/mmm"
-              title="Monday Morning Meeting report"
-            >
-              MMM
-            </Link>
             <Link
               className="button button--secondary"
               href="/all-hands"
@@ -164,14 +289,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               clients={clients}
               statuses={statuses}
               types={types}
-              resetHref="/dashboard"
+              resetHref={scopeHref({}, scope)}
+              hiddenFields={scope === "active" ? {} : { scope }}
             />
           </div>
         </section>
 
         <section
           id="company-snapshot"
-          className="company-pulse company-pulse--executive"
+          className="company-pulse company-pulse--executive overview-summary"
           aria-label="Company performance at a glance"
         >
           <div className="company-pulse__summary">
@@ -228,7 +354,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
 
         <section
           id="profit-forecast"
-          className="report-section company-forecast-strip company-forecast-strip--full"
+          className="report-section company-forecast-strip company-forecast-strip--full overview-summary"
         >
           <div className="company-forecast-strip__heading">
             <div>
@@ -256,7 +382,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           )}
         </section>
 
-        <section id="projects-to-watch" className="report-section company-watchlist">
+        <section
+          id="projects-to-watch"
+          className="report-section company-watchlist overview-summary"
+        >
           <div className="company-watchlist__heading">
             <div>
               <p className="eyebrow">Portfolio exceptions</p>
@@ -269,14 +398,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             <Link href="/projects?health=AMBER&health=RED">View flagged projects</Link>
           </div>
           {projectsToWatch.length ? (
-            <div className="company-watchlist__table-wrap">
+            <div className="company-watchlist__table-wrap ds-scroll-table">
               <table className="company-watchlist__table">
                 <thead>
                   <tr>
                     <th>Project</th>
-                    <th>{REPORT_LABELS.projectedProfit}</th>
-                    <th>{REPORT_LABELS.forecastMargin}</th>
-                    <th>{REPORT_LABELS.plannedHoursUsed}</th>
+                    <th className="num">{REPORT_LABELS.projectedProfit}</th>
+                    <th className="num">{REPORT_LABELS.forecastMargin}</th>
+                    <th className="num">{REPORT_LABELS.plannedHoursUsed}</th>
                     <th>Signal / why flagged</th>
                   </tr>
                 </thead>
@@ -301,9 +430,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                           <Link href={`/projects/${project.id}`}>{project.name}</Link>
                           <small>{project.companyName ?? project.projectNumber ?? "Project"}</small>
                         </td>
-                        <td>{money(project.forecastProfit)}</td>
-                        <td>{percent(numberValue(project.forecastMarginPercent))}</td>
-                        <td>{formatHoursUsed(projectHours)}</td>
+                        <td className="num">{money(project.forecastProfit)}</td>
+                        <td className="num">
+                          {percent(numberValue(project.forecastMarginPercent))}
+                        </td>
+                        <td className="num">{formatHoursUsed(projectHours)}</td>
                         <td>
                           <span
                             className={`company-watchlist__signal company-watchlist__signal--${project.healthBand.toLowerCase()}`}
@@ -361,6 +492,47 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </div>
           ) : null}
         </section>
+
+        {meeting ? (
+          <MeetingWorkspace
+            embedded
+            projects={meeting.projects}
+            window={meeting.window}
+            teamworkBase={meeting.teamworkBase}
+            reportingIssues={meeting.reportingIssues}
+            companyIssues={meeting.companyIssues}
+            isAdmin={session.user.role === "ADMIN"}
+            userId={session.user.id}
+          />
+        ) : null}
+
+        {scope !== "active" ? (
+          <section id="finished-projects" className="report-section overview-summary">
+            <div className="section-heading">
+              <div>
+                <p className="eyebrow">Final results</p>
+                <h2>
+                  {scope === "completed" ? "Completed projects" : "Completed and inactive projects"}
+                </h2>
+                <p className="section-description">
+                  How each project finished, from its latest saved calculation. Most recently
+                  finished first.
+                  {scope === "all"
+                    ? " Projects that are neither active nor completed (such as on hold) are listed here too."
+                    : ""}
+                </p>
+              </div>
+              <span className="section-meta">
+                {finishedProjects.length} project{finishedProjects.length === 1 ? "" : "s"}
+              </span>
+            </div>
+            {finishedProjects.length ? (
+              finishedProjectsTable(finishedProjects)
+            ) : (
+              <p className="empty-panel">No completed projects match these filters.</p>
+            )}
+          </section>
+        ) : null}
 
         <footer className="report-footer">
           <span>Currency: USD</span>

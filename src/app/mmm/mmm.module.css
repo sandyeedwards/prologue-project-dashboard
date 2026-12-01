@@ -5,10 +5,10 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 1.1rem;
-  --mmm-line: #d5dde6;
-  --mmm-line-soft: #e8edf2;
-  --mmm-ink: #0b2d4d;
-  --mmm-sub: #4d6178;
+  --mmm-line: var(--dm-border-d5dde6, #d5dde6);
+  --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
+  --mmm-ink: var(--dm-text-0b2d4d, #0b2d4d);
+  --mmm-sub: var(--dm-text-4d6178, #4d6178);
   --mmm-accent: #2f6fbf;
   --mmm-overdue: #b52e2a;
 }
@@ -42,8 +42,8 @@
   color: var(--muted);
 }
 .overdue {
-  color: var(--mmm-overdue);
-  font-weight: 800;
+  color: var(--dm-text-v-mmm-overdue, var(--mmm-overdue));
+  font-weight: 700;
 }
 .filters {
   display: grid;
@@ -88,20 +88,20 @@
 }
 .forecastFigures dt {
   color: var(--mmm-sub);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 .forecastFigures dd {
   margin: 0.2rem 0 0;
   color: var(--mmm-ink);
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 .costBar {
   height: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e3e8ee;
+  background: var(--dm-bg-e3e8ee, #e3e8ee);
 }
 .costBar > span {
   display: block;
@@ -132,8 +132,8 @@
 .columnHeader {
   padding: 0 1rem 0.4rem 1rem;
   color: var(--mmm-sub);
-  font-size: 0.68rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -150,15 +150,15 @@
 .project {
   border: 1px solid var(--mmm-line);
   border-radius: 0.6rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .project[data-open="true"] {
-  border-color: #aebccb;
+  border-color: var(--dm-border-aebccb, #aebccb);
 }
 .projectHeader {
   padding: 0.8rem 1rem;
   border-radius: 0.6rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .project[data-open="true"] > .projectHeader {
   position: sticky;
@@ -197,7 +197,7 @@
   text-align: left;
   font: inherit;
   font-size: 0.92rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .projectToggle > span:last-child {
@@ -251,7 +251,7 @@
   padding: 0.9rem 1rem;
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
   font-size: 0.85rem;
 }
 .panelHeading {
@@ -278,7 +278,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #1d5aa1;
+  color: var(--dm-text-1d5aa1, #1d5aa1);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -330,7 +330,7 @@
   overflow: hidden;
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .stats > div {
   padding: 0.9rem;
@@ -342,14 +342,14 @@
   display: block;
   margin-bottom: 0.45rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 .stats strong {
   font-size: 1.25rem;
 }
 .stats small {
   margin-top: 0.3rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 /* Work-group progress: one bar per group on a shared hours scale. */
@@ -359,7 +359,7 @@
   padding: 0.8rem 1rem;
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .groupLegend {
   display: flex;
@@ -367,7 +367,7 @@
   gap: 0.35rem 1rem;
   margin-bottom: 0.4rem;
   color: var(--mmm-sub);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 .groupLegend span::before {
   content: "";
@@ -385,7 +385,11 @@
   background: #c23b35;
 }
 .groupLegend [data-key="remaining"]::before {
-  background: repeating-linear-gradient(-45deg, #9cc0ea 0 3px, #e3eefb 3px 6px);
+  background: repeating-linear-gradient(
+    -45deg,
+    #9cc0ea 0 3px,
+    var(--dm-bg-e3eefb, #e3eefb) 3px 6px
+  );
 }
 .groupLegend [data-key="marker"]::before {
   width: 2px;
@@ -423,7 +427,7 @@
   max-width: 7rem;
   overflow: hidden;
   border-radius: 999px;
-  background: #e3eaf2;
+  background: var(--dm-bg-e3eaf2, #e3eaf2);
 }
 .groupTasks > span {
   display: block;
@@ -435,7 +439,7 @@
   position: relative;
   height: 1.1rem;
   border-radius: 0.3rem;
-  background: #f0f4f8;
+  background: var(--dm-bg-f0f4f8, #f0f4f8);
 }
 .groupTrack > span {
   position: absolute;
@@ -451,7 +455,11 @@
   background: #c23b35;
 }
 .groupRemaining {
-  background: repeating-linear-gradient(-45deg, #9cc0ea 0 4px, #e3eefb 4px 8px);
+  background: repeating-linear-gradient(
+    -45deg,
+    #9cc0ea 0 4px,
+    var(--dm-bg-e3eefb, #e3eefb) 4px 8px
+  );
 }
 .groupMarker {
   top: -0.2rem !important;
@@ -475,7 +483,7 @@
 }
 .groupStatus > span {
   color: var(--mmm-sub);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -483,7 +491,7 @@
 .taskReview {
   border: 1px solid var(--mmm-line);
   border-radius: 0.5rem;
-  background: var(--surface, #fff);
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
 }
 .taskReviewHeader {
   display: flex;
@@ -504,7 +512,7 @@
   background: none;
   color: var(--mmm-ink);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 .taskChips {
@@ -516,10 +524,10 @@
   padding: 0.25rem 0.6rem;
   border: 1px solid var(--mmm-line);
   border-radius: 999px;
-  background: var(--surface, #fff);
-  color: #2c4a68;
+  background: var(--surface, var(--dm-bg-ffffff, #fff));
+  color: var(--dm-text-2c4a68, #2c4a68);
   font: inherit;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -580,13 +588,13 @@
 .pulseLink {
   margin-top: 0.3rem;
   padding: 6px 10px;
-  border: 1px solid rgb(255 255 255 / 35%);
+  border: 1px solid var(--dm-border-ffffff-35, rgb(255 255 255 / 35%));
   border-radius: 999px;
-  background: rgb(255 255 255 / 8%);
+  background: var(--dm-bg-ffffff-08, rgb(255 255 255 / 8%));
   color: #fff;
   font: inherit;
-  font-size: 0.67rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 700;
   cursor: pointer;
 }
 .notes h2 {
@@ -627,8 +635,8 @@
     display: block;
     margin-bottom: 0.2rem;
     color: var(--mmm-sub);
-    font-size: 0.66rem;
-    font-weight: 800;
+    font-size: 0.75rem;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
   }
@@ -706,5 +714,148 @@
   .workspace :global(.data-table) th,
   .workspace :global(.data-table) td {
     padding: 0.35rem;
+  }
+}
+
+/* ---------- Design pass: row hierarchy ----------
+   Read order: Open tasks, Overdue, Projected profit, Issues. Logged and projected hours are
+   supporting figures, set smaller and quieter. */
+.columnHeader,
+.projectSummary {
+  gap: 1.1rem;
+}
+.columnHeader {
+  padding: 0 1.15rem 0.5rem 1.15rem;
+  color: var(--ds-text-secondary);
+  font-weight: 600;
+}
+.projectHeader {
+  padding: 1rem 1.15rem;
+}
+.project {
+  border-color: var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+}
+.project:hover {
+  border-color: var(--ds-border-strong);
+}
+.project[data-open="true"] {
+  border-color: var(--ds-border-strong);
+}
+.projectSummary > div {
+  font-size: var(--ds-text-body);
+  line-height: 1.35;
+}
+.projectSummary small {
+  margin-top: 0.3rem;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+  line-height: 1.4;
+}
+.projectToggle {
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.projectToggle > span:last-child {
+  text-decoration: none;
+}
+.projectToggle:hover > span:last-child {
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+  text-decoration: underline;
+}
+
+/* Primary figures */
+.projectSummary > div[data-label="Open tasks"] strong,
+.projectSummary > div[data-label="Overdue"] strong,
+.projectSummary > div[data-label="Projected profit"] strong {
+  display: block;
+  color: var(--ds-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.projectSummary > div[data-label="Overdue"] strong.overdue {
+  color: var(--dm-text-v-mmm-overdue, var(--mmm-overdue));
+}
+.projectSummary > div[data-label="Projected profit"] strong.profit {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+.projectSummary > div[data-label="Projected profit"] strong.loss {
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+}
+
+/* Supporting figures */
+.projectSummary > div[data-label="Logged / estimated"] strong,
+.projectSummary > div[data-label="Projected hours"] strong {
+  display: block;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-body);
+  font-weight: 600;
+}
+
+/* Missing estimates are a warning: shape and colour, not colour alone. */
+.projectSummary > div[data-label="Projected hours"] strong.needsEstimates {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+.needsEstimates::before {
+  content: "\25C6" / "";
+  margin-right: 0.3rem;
+  font-size: 0.75em;
+}
+
+/* Issues: readable sentence, not a squeeze. */
+.issuesCell {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-small);
+  line-height: 1.5;
+}
+
+/* Task progress: a slim rounded bar with room above it. */
+.projectSummary progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 8rem;
+  height: 6px;
+  margin-top: 0.45rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-surface-hover);
+}
+.projectSummary progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--dm-bg-e6e9ee, #e6e9ee);
+}
+.projectSummary progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--mmm-accent);
+}
+.projectSummary progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--mmm-accent);
+}
+.groupHeading {
+  margin: 0.6rem 0 0.2rem;
+  color: var(--ds-text);
+  font-size: var(--ds-text-section);
+  font-weight: 650;
+}
+
+/* Inside the Company Overview: a section title instead of a page title. */
+.embeddedTitle {
+  margin-top: var(--ds-space-4, 16px);
+}
+.embeddedTitle h2 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: var(--ds-text-card-title, 1.25rem);
+}
+
+/* "Print meeting report" from the Company Overview prints only the meeting review. */
+@media print {
+  :global(body[data-printing="meeting"] .overview-summary),
+  :global(body[data-printing="meeting"] .report-footer) {
+    display: none !important;
   }
 }

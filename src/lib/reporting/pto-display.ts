@@ -22,5 +22,5 @@ export function ptoDaysLongLabel(minutes: number): string {
 }
 
 export function ptoHoursLabel(minutes: number): string {
-  return `${decimal(minutes / 60, 2)}h`;
+  return `${decimal(minutes / 60, 2)} h`;
 }

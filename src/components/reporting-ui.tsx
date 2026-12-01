@@ -164,18 +164,27 @@ export function ProjectTable({
   selectedProjectIds?: string[];
 }) {
   return (
-    <div className="table-wrap report-table-wrap project-table-wrap">
+    <div className="table-wrap report-table-wrap project-table-wrap ds-scroll-table">
       <table className="data-table project-table project-table--financial-first">
         <thead>
           <tr>
             {selectable ? <th aria-label="Select project">Select</th> : null}
             <th>Project</th>
-            <th>{REPORT_LABELS.projectedProfit}</th>
-            <th>{REPORT_LABELS.forecastMargin}</th>
-            <th>{REPORT_LABELS.estimatedRemainingCosts}</th>
-            <th>{REPORT_LABELS.currentCosts}</th>
-            <th>Hours</th>
-            <th>Data Issues</th>
+            <th className="num">{REPORT_LABELS.projectedProfit}</th>
+            <th className="num">{REPORT_LABELS.forecastMargin}</th>
+            <th className="num">
+              {REPORT_LABELS.estimatedRemainingCosts}
+              <small className="th-note">to complete</small>
+            </th>
+            <th className="num">
+              {REPORT_LABELS.currentCosts}
+              <small className="th-note">to date</small>
+            </th>
+            <th className="num">
+              Hours
+              <small className="th-note">logged of estimate</small>
+            </th>
+            <th className="num">Data Issues</th>
           </tr>
         </thead>
         <tbody>
@@ -224,37 +233,36 @@ export function ProjectTable({
                     ) : null}
                   </div>
                 </td>
-                <td className={`project-table__money project-table__money--${profitTone}`}>
+                <td className={`num project-table__money project-table__money--${profitTone}`}>
                   <strong>{money(row.forecastProfit)}</strong>
-                  <small className="table-subvalue">
-                    {profitTone === "provisional"
-                      ? REPORT_LABELS.knownProjectedProfit
-                      : projectedProfitLabel(profitValue)}
-                  </small>
+                  {/* The header already says Projected Profit; only a loss or a provisional figure needs its own label. */}
+                  {profitTone === "provisional" || profitTone === "loss" ? (
+                    <small className="table-subvalue">
+                      {profitTone === "provisional"
+                        ? REPORT_LABELS.knownProjectedProfit
+                        : projectedProfitLabel(profitValue)}
+                    </small>
+                  ) : null}
                 </td>
-                <td>
+                <td className="num">
                   <MarginBadge value={row.forecastMarginPercent} provisional={row.isProvisional} />
                   {row.isProvisional ? (
                     <small className="table-subvalue table-subvalue--warning">Ceiling</small>
-                  ) : (
-                    <small className="table-subvalue">Forecast</small>
-                  )}
+                  ) : null}
                 </td>
-                <td className="project-table__money">
+                <td className="num project-table__money">
                   <strong>{money(remaining)}</strong>
-                  <small className="table-subvalue">To complete</small>
                 </td>
-                <td className="project-table__money">
+                <td className="num project-table__money">
                   <strong>{money(row.actualTotalCost)}</strong>
-                  <small className="table-subvalue">To date</small>
                 </td>
-                <td>
+                <td className="num">
                   {hours(row.loggedMinutes)}
                   <small className="table-subvalue">
                     of {hours(row.canonicalEstimatedMinutes)} est.
                   </small>
                 </td>
-                <td>
+                <td className="num">
                   {row.dataQualityIssueCount ? (
                     <Link
                       className="issue-count issue-count--warning issue-count--link"
