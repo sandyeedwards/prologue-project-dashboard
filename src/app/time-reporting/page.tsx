@@ -486,11 +486,11 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                           )}% of logged time is clerical`}
                           aria-label={`${employee.name} exceeds the clerical time threshold`}
                         >
-                          !
+                          ◆
                         </span>
 
                         <span className="time-reporting-warning-percent">
-                          {employee.clericalPercent.toFixed(1)}%
+                          {employee.clericalPercent.toFixed(1)}% clerical
                         </span>
                       </span>
                     ) : null}
@@ -507,7 +507,9 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                           )} logged against ${hoursLabel(employee.expectedMinutes)} expected`}
                         >
                           {employee.totalMinutes === 0 ? (
-                            <span className="time-reporting-bar__empty-label">No time logged</span>
+                            <span className="time-reporting-bar__empty-label">
+                              No time logged in this range
+                            </span>
                           ) : (
                             <>
                               {employee.billableMinutes > 0 ? (

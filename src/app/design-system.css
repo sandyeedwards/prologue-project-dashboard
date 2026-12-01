@@ -818,3 +818,64 @@ small {
   fill: var(--ds-text-muted);
   font-weight: 500;
 }
+
+/* ---------- Time Reporting (stage 6) ---------- */
+/* Four summary cards on one row, sized to their content (the primary-card span is meant for the
+   Company Overview grid). */
+:root .time-reporting-kpis .metric-card {
+  grid-column: auto;
+  min-height: 0;
+  padding: 16px 18px;
+}
+:root .time-reporting-kpis .metric-card__value {
+  font-size: var(--ds-text-page-title);
+  line-height: 1.15;
+}
+
+/* An empty lane reads as "nothing here", not as a grey bar of some category. */
+:root .time-reporting-bar:has(.time-reporting-bar__empty-label) {
+  outline: 1px dashed var(--ds-border-strong);
+  background: transparent;
+}
+:root .time-reporting-bar__empty-label {
+  justify-items: start;
+  padding-left: 12px;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-caption);
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Clerical share over 10%: a watch item, shown like other warnings (amber, diamond, words). */
+:root .time-reporting-warning-group {
+  gap: 4px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 999px;
+  background: var(--ds-warn-soft);
+}
+:root .time-reporting-warning {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  color: var(--ds-warn);
+  background: transparent;
+  font-size: var(--ds-text-caption);
+}
+:root .time-reporting-warning-percent {
+  color: var(--ds-warn);
+  font-size: var(--ds-text-caption);
+  font-weight: 650;
+  white-space: nowrap;
+}
+/* Name first, the clerical badge underneath, so names are never cut off. */
+:root .time-reporting-row__identity {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+}
+:root .time-reporting-row__identity strong {
+  max-width: 100%;
+  font-size: var(--ds-text-small);
+}
