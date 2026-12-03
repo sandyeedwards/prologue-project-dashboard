@@ -1788,3 +1788,67 @@ small {
   cursor: pointer;
   font-weight: 600;
 }
+
+/* ---------- Labor analysis ---------- */
+
+/* Four summary cards on one row. */
+@media (min-width: 1100px) {
+  :root .labor-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root .labor-kpis .metric-card {
+    grid-column: auto;
+  }
+}
+:root .labor-cost {
+  color: var(--dm-text-v-ds-series-cost, var(--ds-series-cost));
+}
+:root .labor-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+:root .labor-status::before {
+  font-size: 0.75em;
+}
+:root .labor-status--complete {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .labor-status--complete::before {
+  content: "\25CF" / "";
+}
+:root .labor-status--partial {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .labor-status--partial::before {
+  content: "\25C6" / "";
+}
+:root .labor-status--none {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .labor-status--none::before {
+  content: "\25B2" / "";
+}
+:root .labor-kpi-note {
+  color: var(--ds-text-muted);
+}
+:root .labor-table th[scope="row"] {
+  position: static;
+  color: var(--ds-text);
+  background: transparent;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+:root .labor-table th[scope="row"] .table-subvalue {
+  text-transform: none;
+}
+:root .labor-table .num {
+  text-align: right;
+}
+:root .labor-table__muted {
+  color: var(--ds-text-muted);
+}
