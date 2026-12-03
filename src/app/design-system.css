@@ -1614,3 +1614,72 @@ small {
 :root .notice > p {
   margin: 0;
 }
+
+/* ---------- All PTO ---------- */
+
+:root .pto-admin-card__header h3 {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+:root .pto-admin-card__status {
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+  text-align: right;
+}
+:root .pto-admin-card__status strong {
+  color: var(--ds-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root .pto-admin-card__header .pto-admin-card__status .margin-badge {
+  font-weight: 600;
+}
+/* The editor: label above a field with a visible border, the result announced underneath. */
+:root .pto-admin-card__editor {
+  flex-wrap: wrap;
+}
+:root .pto-admin-card__field {
+  display: grid;
+  gap: 5px;
+}
+:root .pto-admin-card__field > label {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root .pto-admin-card__field > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-text-muted);
+}
+:root .pto-admin-card__editor input[type="number"] {
+  border-color: var(--ds-border-strong);
+}
+:root .pto-admin-card__editor input[aria-invalid="true"] {
+  border-color: var(--ds-bad);
+}
+:root .pto-admin-card__editor button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+:root .pto-admin-card__message {
+  flex-basis: 100%;
+  min-height: 1.1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root .pto-admin-card__message--saved {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .pto-admin-card__message--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
