@@ -25,6 +25,12 @@ export function mondayOf(date: string): string {
   return iso(value);
 }
 
+/** The week whose agenda is being prepared: on a weekend that is next Monday's. */
+export function currentAgendaWeek(today: string): string {
+  const day = utcDate(today).getUTCDay();
+  return day === 0 || day === 6 ? addWeeks(mondayOf(today), 1) : mondayOf(today);
+}
+
 export function addWeeks(weekStart: string, weeks: number): string {
   return iso(new Date(utcDate(weekStart).getTime() + weeks * 7 * DAY_MS));
 }

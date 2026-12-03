@@ -1,17 +1,11 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
-import { addWeeks, mondayOf } from "@/lib/all-hands/agenda";
+import { currentAgendaWeek } from "@/lib/all-hands/agenda";
 import { listArchive, type ArchiveRow } from "@/lib/all-hands/meeting-data";
 import { requireUser } from "@/lib/auth/session";
 import { dateLabel, easternIsoDate } from "@/lib/reporting/format";
 
 export const dynamic = "force-dynamic";
-
-/** The week being prepared: on a weekend that is next Monday's (same rule as /all-hands). */
-function currentWeek(today: string): string {
-  const day = new Date(`${today}T12:00:00Z`).getUTCDay();
-  return day === 0 || day === 6 ? addWeeks(mondayOf(today), 1) : mondayOf(today);
-}
 
 function monthLabel(weekStart: string): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -40,7 +34,7 @@ function weekStatus(row: ArchiveRow, thisWeek: string) {
 export default async function AllHandsArchivePage() {
   const session = await requireUser("/all-hands/archive");
   const rows = await listArchive();
-  const thisWeek = currentWeek(easternIsoDate());
+  const thisWeek = currentAgendaWeek(easternIsoDate());
   const months = rows.reduce<Array<{ label: string; rows: ArchiveRow[] }>>((groups, row) => {
     const label = monthLabel(row.weekStart);
     const last = groups[groups.length - 1];
@@ -134,8 +128,10 @@ export default async function AllHandsArchivePage() {
             </div>
           ) : (
             <div className="notice">
-              <strong>No past meetings yet.</strong> Weeks appear here once someone saves notes or
-              marks the meeting held. <Link href="/all-hands">Go to this week&apos;s agenda</Link>
+              <p>
+                <strong>No past meetings yet.</strong> Weeks appear here once someone saves notes or
+                marks the meeting held. <Link href="/all-hands">Go to this week&apos;s agenda</Link>
+              </p>
             </div>
           )}
         </section>
