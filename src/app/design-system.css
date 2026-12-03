@@ -2385,3 +2385,26 @@ small {
 :root .all-hands-settings__message--error {
   color: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
+
+/* ---------- Landing ---------- */
+
+/* One headline: the brand lockup names the product, the h1 says plainly what it is. */
+:root .public-home__copy h1 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+:root .public-home__copy .lede {
+  margin-bottom: 1.25rem;
+  text-wrap: pretty;
+}
+:root .public-home__copy .button {
+  margin-top: 0;
+}
+:root .public-home__note {
+  margin: 0.9rem 0 0;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
