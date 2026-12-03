@@ -217,10 +217,11 @@ function rowAriaLabel(row: DisplayPosition): string {
 
 function ComparisonRow({
   row,
-  maximumOverrunRatio,
+  scaleMax,
 }: {
   row: DisplayPosition;
-  maximumOverrunRatio: number;
+  /** The largest fee or forecast cost in this section: every row is drawn in the same dollars. */
+  scaleMax: number;
 }) {
   const tooltipId = useId();
   const barCellRef = useRef<HTMLDivElement>(null);
@@ -279,38 +280,28 @@ function ComparisonRow({
     const bounds = event.currentTarget.getBoundingClientRect();
     positionTooltip(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
   };
-  const revenueBoundary = 94;
-  // Draw bars only from real revenue, forecast cost and profit; otherwise the track stays empty.
+  // One dollar scale for every row in the section, so bar length compares money; the margin
+  // column carries the proportion. A tick marks each row's fee.
   const plotComplete =
     position.known.revenue && position.known.forecastCost && position.known.profit;
-  const revenue = plotComplete ? position.allocatedRevenue : 0;
-  const actualRatio = revenue > 0 ? position.actualCostToDate / revenue : 0;
-  const remainingRatio = revenue > 0 ? position.remainingCost / revenue : 0;
-  const forecastRatio = revenue > 0 ? position.forecastCost / revenue : 0;
-  const actualInsideRatio = Math.min(Math.max(actualRatio, 0), 1);
-  const remainingInsideRatio = Math.min(
-    Math.max(remainingRatio, 0),
-    Math.max(1 - actualInsideRatio, 0),
-  );
-  const loss = plotComplete ? Math.max(position.forecastCost - revenue, 0) : 0;
-  const profit = plotComplete ? Math.max(revenue - position.forecastCost, 0) : 0;
-  const profitRatio = revenue > 0 ? profit / revenue : 0;
-  const overrunRatio = revenue > 0 ? loss / revenue : loss > 0 ? maximumOverrunRatio : 0;
-  const overrunWidth =
-    maximumOverrunRatio > 0
-      ? Math.min(
-          (overrunRatio / maximumOverrunRatio) * (100 - revenueBoundary),
-          100 - revenueBoundary,
-        )
-      : 0;
+  const revenue = plotComplete ? Math.max(position.allocatedRevenue, 0) : 0;
+  const forecastCost = plotComplete ? Math.max(position.forecastCost, 0) : 0;
+  const pct = (value: number) => `${(Math.max(value, 0) / Math.max(scaleMax, 1)) * 100}%`;
+  const actualInside = plotComplete ? Math.min(Math.max(position.actualCostToDate, 0), revenue) : 0;
+  const costInside = Math.min(forecastCost, revenue);
+  const remainingInside = Math.max(costInside - actualInside, 0);
+  const remainingInsideRatio = remainingInside;
+  const loss = plotComplete ? Math.max(forecastCost - revenue, 0) : 0;
+  const profit = plotComplete ? Math.max(revenue - forecastCost, 0) : 0;
   const style = {
-    "--compare-actual-width": `${actualInsideRatio * revenueBoundary}%`,
-    "--compare-remaining-left": `${actualInsideRatio * revenueBoundary}%`,
-    "--compare-remaining-width": `${remainingInsideRatio * revenueBoundary}%`,
-    "--compare-profit-left": `${Math.min(Math.max(forecastRatio, 0), 1) * revenueBoundary}%`,
-    "--compare-profit-width": `${Math.max(profitRatio, 0) * revenueBoundary}%`,
-    "--compare-loss-left": `${revenueBoundary}%`,
-    "--compare-loss-width": `${overrunWidth}%`,
+    "--compare-actual-width": pct(actualInside),
+    "--compare-remaining-left": pct(actualInside),
+    "--compare-remaining-width": pct(remainingInside),
+    "--compare-profit-left": pct(costInside),
+    "--compare-profit-width": pct(profit),
+    "--compare-loss-left": pct(revenue),
+    "--compare-loss-width": pct(loss),
+    "--compare-fee-left": pct(revenue),
   } as CSSProperties;
   const profitKnown = position.known.profit;
   const isLoss = profitKnown && position.forecastProfit < 0;
@@ -367,6 +358,9 @@ function ComparisonRow({
           ) : null}
           {profit > 0 ? <span className="compare-profitability-rows__profit" /> : null}
           {loss > 0 ? <span className="compare-profitability-rows__loss" /> : null}
+          {plotComplete && revenue > 0 ? (
+            <span className="compare-profitability-rows__fee" />
+          ) : null}
         </div>
         <div className="compare-profitability-rows__bar-meta">
           <span>
@@ -519,18 +513,18 @@ export function CompareOperationalProfitabilityChart({
           title: groupName,
           rows: orderedProjects.map((project) => positionForGroup(project, groupName)),
         }));
-  const maximumOverrunRatio = Math.max(
-    1,
-    ...sections.flatMap((section) =>
-      section.rows.map((row) => {
+  const sectionScale = (rows: DisplayPosition[]) =>
+    Math.max(
+      1,
+      ...rows.map((row) => {
         if (row.isMissing) return 0;
         const position = resolvePosition(row);
-        if (!position.known.revenue || !position.known.forecastCost) return 0;
-        if (position.allocatedRevenue <= 0) return position.forecastCost > 0 ? 1 : 0;
-        return Math.max(position.forecastCost / position.allocatedRevenue - 1, 0);
+        return Math.max(
+          position.known.revenue ? position.allocatedRevenue : 0,
+          position.known.forecastCost ? position.forecastCost : 0,
+        );
       }),
-    ),
-  );
+    );
 
   return (
     <div className="compare-profitability-rows">
@@ -625,7 +619,7 @@ export function CompareOperationalProfitabilityChart({
                   <ComparisonRow
                     key={`${section.key}-${row.project.projectId}`}
                     row={row}
-                    maximumOverrunRatio={maximumOverrunRatio}
+                    scaleMax={sectionScale(section.rows)}
                   />
                 ))}
               </div>
@@ -664,9 +658,9 @@ export function CompareOperationalProfitabilityChart({
       </div>
 
       <p className="compare-profitability-rows__note">
-        Each row uses the fee as its 100% comparison baseline. Orange is current costs, yellow is
-        estimated remaining costs, light blue is projected profit, and red extends beyond the fee
-        when forecast cost is over budget.
+        Every row uses the same dollar scale, so longer bars are larger projects; the tick marks
+        each fee. Dark orange is current costs, hatched light orange is estimated remaining costs,
+        teal is projected profit, and hatched red past the tick is a projected loss.
       </p>
     </div>
   );

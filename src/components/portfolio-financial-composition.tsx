@@ -134,15 +134,18 @@ function CompositionRow({
   hero = false,
   showHeroMetrics = true,
   outcome,
-  share = 1,
+  dollarScale,
 }: {
   row: ProfitabilityRow;
   maximumOverrunRatio: number;
   hero?: boolean;
   showHeroMetrics?: boolean;
   outcome: CompositionOutcome;
-  /** This row's fee as a share of the largest fee shown, so group bars share one scale. */
-  share?: number;
+  /**
+   * The largest fee or forecast cost among the rows shown. When set, every bar is drawn in the
+   * same dollars, so group sizes and losses compare directly.
+   */
+  dollarScale?: number;
 }) {
   const L = outcomeLabels(outcome);
   const tooltipId = useId();
@@ -171,16 +174,31 @@ function CompositionRow({
           100 - revenueBoundary,
         )
       : 0;
-  const k = Math.min(Math.max(share, 0), 1);
-  const style = {
-    "--portfolio-actual-width": `${actualInsideRatio * revenueBoundary * k}%`,
-    "--portfolio-remaining-left": `${actualInsideRatio * revenueBoundary * k}%`,
-    "--portfolio-remaining-width": `${remainingInsideRatio * revenueBoundary * k}%`,
-    "--portfolio-profit-left": `${Math.min(values.forecastCost / Math.max(revenue, 1), 1) * revenueBoundary * k}%`,
-    "--portfolio-profit-width": `${profitRatio * revenueBoundary * k}%`,
-    "--portfolio-revenue-boundary": `${revenueBoundary * k}%`,
-    "--portfolio-loss-width": `${overrunWidth * k}%`,
-  } as CSSProperties;
+  const dollars = (value: number) =>
+    `${(Math.max(value, 0) / Math.max(dollarScale ?? 1, 1)) * 100}%`;
+  const actualInside = Math.min(Math.max(complete ? values.actual : 0, 0), revenue);
+  const costInside = Math.min(Math.max(complete ? values.forecastCost : 0, 0), revenue);
+  const style = (
+    dollarScale
+      ? {
+          "--portfolio-actual-width": dollars(actualInside),
+          "--portfolio-remaining-left": dollars(actualInside),
+          "--portfolio-remaining-width": dollars(costInside - actualInside),
+          "--portfolio-profit-left": dollars(costInside),
+          "--portfolio-profit-width": dollars(profit),
+          "--portfolio-revenue-boundary": dollars(revenue),
+          "--portfolio-loss-width": dollars(loss),
+        }
+      : {
+          "--portfolio-actual-width": `${actualInsideRatio * revenueBoundary}%`,
+          "--portfolio-remaining-left": `${actualInsideRatio * revenueBoundary}%`,
+          "--portfolio-remaining-width": `${remainingInsideRatio * revenueBoundary}%`,
+          "--portfolio-profit-left": `${Math.min(values.forecastCost / Math.max(revenue, 1), 1) * revenueBoundary}%`,
+          "--portfolio-profit-width": `${profitRatio * revenueBoundary}%`,
+          "--portfolio-revenue-boundary": `${revenueBoundary}%`,
+          "--portfolio-loss-width": `${overrunWidth}%`,
+        }
+  ) as CSSProperties;
 
   const positionTooltip = (clientX: number, clientY: number) => {
     const container = plotRef.current;
@@ -414,9 +432,13 @@ export function PortfolioFinancialComposition({
   );
   if (!available.length) return <div className="chart-empty">{emptyMessage}</div>;
 
+  // Group rows share one dollar scale: the largest fee or forecast cost (Admin's cost included).
   const scale = Math.max(
     1,
-    ...available.filter((row) => !row.costOnly).map((row) => resolveRow(row).revenue),
+    ...available.map((row) => {
+      const values = resolveRow(row);
+      return row.costOnly ? values.forecastCost : Math.max(values.revenue, values.forecastCost);
+    }),
   );
   const maximumOverrunRatio = Math.max(
     0,
@@ -462,11 +484,7 @@ export function PortfolioFinancialComposition({
               hero={variant === "total"}
               showHeroMetrics={showHeroMetrics}
               outcome={outcome}
-              share={
-                variant === "groups" && profitabilityPlotComplete(resolveRow(row))
-                  ? resolveRow(row).revenue / scale
-                  : 1
-              }
+              dollarScale={variant === "groups" ? scale : undefined}
             />
           ),
         )}

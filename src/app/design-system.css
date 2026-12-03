@@ -1269,3 +1269,54 @@ small {
 :root .hosting-financial-table strong.hosting-value--provisional {
   color: var(--ds-text-secondary);
 }
+
+/* ---------- Compare / Combine ---------- */
+
+/* One dollar scale per section: a revenue-blue tick marks each project's fee; a loss is
+   always visible (never a sub-pixel sliver). */
+:root .compare-profitability-rows__fee {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: var(--compare-fee-left, 0%);
+  z-index: 3;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ds-series-revenue);
+  transform: translateX(-1px);
+}
+:root .compare-profitability-rows__loss {
+  min-width: 4px;
+}
+
+/* Profit figures in teal, the profit colour used everywhere else (bars keep the soft tint). */
+:root .compare-profitability-rows__outcome--profit strong,
+:root .compare-register__money.is-profit strong {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+
+/* Money in the bar meta is never cut off: label above value, the value never truncated. */
+:root .compare-profitability-rows__bar-meta span {
+  display: grid;
+  gap: 1px;
+  align-content: start;
+}
+:root .compare-profitability-rows__bar-meta strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* Combine: the provisional reconciliation notice above the totals. */
+:root .selection-report__provisional {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
+  border-radius: 8px;
+  color: var(--dm-text-8a5300, #8a5300);
+  background: var(--dm-bg-fffaf0, #fffaf0);
+  font-size: 0.875rem;
+}
+:root .portfolio-composition--groups .portfolio-composition__loss {
+  min-width: 4px;
+}
