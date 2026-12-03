@@ -14,6 +14,8 @@ type HostingChartPoint = HostingReportRow & {
   displayedIvionCost: number;
   displayedBenacoCost: number;
   displayedNet: number;
+  /** IVION invoices are not loaded: the IVION cost is unknown, not $0. */
+  incomplete: boolean;
 };
 
 function compactCurrency(value: number): string {
@@ -81,6 +83,7 @@ export function HostingFinancialChart({
     displayedBenacoCost: view === "ivion" ? 0 : row.benacoCost,
     displayedNet:
       view === "ivion" ? row.ivionNet : view === "benaco" ? row.benacoNet : row.netProfit,
+    incomplete: hostingPeriodStatus(row, view) === "IVION invoices not loaded",
   }));
   // A fixed drawing width that scales to the page: every period fits without side-scrolling.
   const width = 1000;
@@ -120,7 +123,9 @@ export function HostingFinancialChart({
           ? [
               {
                 label: "IVION / NavVis vendor costs",
-                value: fullCurrency(hoveredPoint.displayedIvionCost),
+                value: hoveredPoint.incomplete
+                  ? "Not loaded"
+                  : fullCurrency(hoveredPoint.displayedIvionCost),
                 tone: "ivion",
               },
             ]
@@ -137,7 +142,9 @@ export function HostingFinancialChart({
         ...(view === "combined"
           ? [
               {
-                label: "Total direct costs",
+                label: hoveredPoint.incomplete
+                  ? "Total direct costs (excl. IVION)"
+                  : "Total direct costs",
                 value: fullCurrency(
                   hoveredPoint.displayedIvionCost + hoveredPoint.displayedBenacoCost,
                 ),
@@ -147,8 +154,13 @@ export function HostingFinancialChart({
           : []),
         {
           label: "Net activity this period",
-          value: fullCurrency(hoveredPoint.displayedNet),
-          tone: hoveredPoint.displayedNet < 0 ? "negative-net" : "net",
+          // Missing IVION costs make the period's result unknown, so no loss or profit is shown.
+          value: hoveredPoint.incomplete ? "Incomplete" : fullCurrency(hoveredPoint.displayedNet),
+          tone: hoveredPoint.incomplete
+            ? "net"
+            : hoveredPoint.displayedNet < 0
+              ? "negative-net"
+              : "net",
         },
       ]
     : [];
@@ -325,6 +337,15 @@ export function HostingFinancialChart({
             const endX = x(index + 1);
             const startY = y(previous.displayedNet);
             const endY = y(point.displayedNet);
+            if (point.incomplete || previous.incomplete) {
+              return [
+                <path
+                  key={`${point.period}-segment-incomplete`}
+                  d={`M${startX.toFixed(2)},${startY.toFixed(2)} L${endX.toFixed(2)},${endY.toFixed(2)}`}
+                  className="hosting-chart__net-line hosting-chart__net-line--incomplete"
+                />,
+              ];
+            }
             if (
               previous.displayedNet !== 0 &&
               point.displayedNet !== 0 &&
@@ -374,9 +395,11 @@ export function HostingFinancialChart({
               cy={y(point.displayedNet)}
               r={point.forecast ? 3 : 4.5}
               className={
-                point.displayedNet < 0
-                  ? "hosting-chart__net-point hosting-chart__net-point--negative"
-                  : "hosting-chart__net-point"
+                point.incomplete
+                  ? "hosting-chart__net-point hosting-chart__net-point--incomplete"
+                  : point.displayedNet < 0
+                    ? "hosting-chart__net-point hosting-chart__net-point--negative"
+                    : "hosting-chart__net-point"
               }
               opacity={point.forecast ? 0.55 : 1}
             />

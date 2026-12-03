@@ -13,10 +13,12 @@ export async function saveAllHandsSettings(
   userId: string,
 ): Promise<void> {
   const sql = getSqlClient();
-  const value = sql.json(settings as Parameters<typeof sql.json>[0]);
+  // JSON text cast to jsonb: Drizzle shares this client and turns off its JSON serializer, so
+  // sql.json() would send a raw object and fail ("string argument must be of type string").
+  const value = JSON.stringify(settings);
   await sql`
     insert into app_settings (key, value, updated_by_user_id)
-    values (${ALL_HANDS_SETTINGS_KEY}, ${value}, ${userId})
+    values (${ALL_HANDS_SETTINGS_KEY}, ${value}::jsonb, ${userId})
     on conflict (key) do update
       set value = excluded.value, updated_by_user_id = excluded.updated_by_user_id,
         updated_at = now()

@@ -130,76 +130,102 @@ export function CalendarQuickAdd({
 
   return (
     <form className={styles.quickAdd} onSubmit={submit} aria-label="Add a calendar entry">
-      <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
-        {categories.map((name) => (
-          <option key={name}>{name}</option>
-        ))}
-      </select>
-      <details className={styles.peoplePicker}>
-        <summary>{chosen.length ? chosen.join(", ") : "Who?"}</summary>
-        <div>
-          <label>
-            <input
-              type="checkbox"
-              checked={people.includes(WHOLE_OFFICE)}
-              onChange={() => toggle(WHOLE_OFFICE)}
-            />{" "}
-            {WHOLE_OFFICE}
-          </label>
-          {team.map((member) => (
-            <label key={member.id}>
+      {/* Visible labels for the host; the controls keep their own accessible names. */}
+      <div className={styles.quickField}>
+        <span aria-hidden="true">Type</span>
+        <select
+          aria-label="Category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          {categories.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </div>
+      <div className={styles.quickField}>
+        <span aria-hidden="true">Who</span>
+        <details className={styles.peoplePicker}>
+          <summary>{chosen.length ? chosen.join(", ") : "Who?"}</summary>
+          <div>
+            <label>
               <input
                 type="checkbox"
-                checked={people.includes(member.id)}
-                onChange={() => toggle(member.id)}
+                checked={people.includes(WHOLE_OFFICE)}
+                onChange={() => toggle(WHOLE_OFFICE)}
               />{" "}
-              {member.label} <small>{member.name}</small>
+              {WHOLE_OFFICE}
             </label>
-          ))}
-        </div>
-      </details>
-      <input
-        type="date"
-        aria-label="Start date"
-        value={startDate}
-        onChange={(e) => {
-          setStartDate(e.target.value);
-          if (e.target.value > endDate) setEndDate(e.target.value);
-        }}
-      />
-      <input
-        type="date"
-        aria-label="End date"
-        value={endDate}
-        min={startDate}
-        onChange={(e) => setEndDate(e.target.value)}
-      />
-      <select
-        aria-label="Half day"
-        value={singleDay ? halfDay : ""}
-        disabled={!singleDay}
-        onChange={(e) => setHalfDay(e.target.value as "" | "AM" | "PM")}
-      >
-        <option value="">Full day</option>
-        <option value="AM">AM only</option>
-        <option value="PM">PM only</option>
-      </select>
-      <select
-        aria-label="Status"
-        value={status}
-        onChange={(e) => setStatus(e.target.value as "CONFIRMED" | "TENTATIVE")}
-      >
-        <option value="CONFIRMED">Confirmed</option>
-        <option value="TENTATIVE">Tentative</option>
-      </select>
-      <input
-        type="text"
-        aria-label="Note"
-        placeholder="e.g. Ritz Carlton site visit (optional)"
-        value={note}
-        maxLength={300}
-        onChange={(e) => setNote(e.target.value)}
-      />
+            {team.map((member) => (
+              <label key={member.id}>
+                <input
+                  type="checkbox"
+                  checked={people.includes(member.id)}
+                  onChange={() => toggle(member.id)}
+                />{" "}
+                {member.label} <small>{member.name}</small>
+              </label>
+            ))}
+          </div>
+        </details>
+      </div>
+      <div className={styles.quickField}>
+        <span aria-hidden="true">From</span>
+        <input
+          type="date"
+          aria-label="Start date"
+          value={startDate}
+          onChange={(e) => {
+            setStartDate(e.target.value);
+            if (e.target.value > endDate) setEndDate(e.target.value);
+          }}
+        />
+      </div>
+      <div className={styles.quickField}>
+        <span aria-hidden="true">To</span>
+        <input
+          type="date"
+          aria-label="End date"
+          value={endDate}
+          min={startDate}
+          onChange={(e) => setEndDate(e.target.value)}
+        />
+      </div>
+      <div className={styles.quickField}>
+        <span aria-hidden="true">Time</span>
+        <select
+          aria-label="Half day"
+          value={singleDay ? halfDay : ""}
+          disabled={!singleDay}
+          onChange={(e) => setHalfDay(e.target.value as "" | "AM" | "PM")}
+        >
+          <option value="">Full day</option>
+          <option value="AM">AM only</option>
+          <option value="PM">PM only</option>
+        </select>
+      </div>
+      <div className={styles.quickField}>
+        <span aria-hidden="true">Status</span>
+        <select
+          aria-label="Status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value as "CONFIRMED" | "TENTATIVE")}
+        >
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="TENTATIVE">Tentative</option>
+        </select>
+      </div>
+      <div className={`${styles.quickField} ${styles.quickFieldWide}`}>
+        <span aria-hidden="true">Note</span>
+        <input
+          type="text"
+          aria-label="Note"
+          placeholder="e.g. Ritz Carlton site visit (optional)"
+          value={note}
+          maxLength={300}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </div>
       <button type="submit" className={styles.addButton} disabled={pending}>
         {pending ? "Adding…" : "Add"}
       </button>

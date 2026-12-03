@@ -6,13 +6,20 @@ import { PrologueBrand } from "@/components/prologue-brand";
 
 export const dynamic = "force-dynamic";
 
+/** What went wrong, then what to do about it. */
 const errorMessages: Record<string, string> = {
-  invalid_state: "That sign-in request expired or was already used. Please try again.",
-  token_exchange_failed: "Teamwork could not complete the sign-in request.",
-  userinfo_unavailable: "Teamwork did not return the employee identity needed to sign in.",
-  TEAMWORK_INSTALLATION_NOT_ALLOWED: "Please sign in with the Prologue Systems Teamwork account.",
-  TEAMWORK_USER_NOT_ELIGIBLE: "This Teamwork account is not an active internal Prologue employee.",
-  DASHBOARD_USER_DISABLED: "Dashboard access for this employee is disabled.",
+  invalid_state:
+    "That sign-in link expired or was already used. Choose Continue with Teamwork again.",
+  token_exchange_failed:
+    "Teamwork could not finish signing you in. Try again; if it keeps happening, tell an Admin.",
+  userinfo_unavailable:
+    "Teamwork did not say who you are, so you could not be signed in. Try again; if it keeps happening, tell an Admin.",
+  TEAMWORK_INSTALLATION_NOT_ALLOWED:
+    "That Teamwork account is not Prologue Systems’. Sign out of Teamwork, then sign in with your Prologue account.",
+  TEAMWORK_USER_NOT_ELIGIBLE:
+    "This Teamwork account is not an active Prologue employee, so it cannot open the reports. If that is wrong, ask an Admin.",
+  DASHBOARD_USER_DISABLED:
+    "Your access to the reports is turned off. Ask an Admin to turn it back on.",
 };
 
 export default async function LoginPage({
@@ -32,23 +39,27 @@ export default async function LoginPage({
         <div className="auth-card__brand-panel">
           <PrologueBrand subtitle="Internal project intelligence" markHeight={104} />
           <p>
-            A secure, read-only reporting workspace for project health, labor, cost, forecasting,
-            and profitability.
+            Project costs, margins and forecasts, hours and payroll, and the weekly All&#8209;Hands,
+            for Prologue Systems employees.
           </p>
         </div>
         <div className="auth-card__content">
-          <p className="eyebrow">Secure employee access</p>
-          <h1 className="auth-card__title">Sign in to project reporting</h1>
+          <h1 className="auth-card__title">Sign in</h1>
           <p className="lede">
-            Use your Prologue Teamwork account. Employee login tokens are not retained, and the
-            central reporting connection remains separate.
+            Use your Prologue Teamwork account. The reports only read from Teamwork; signing in
+            changes nothing there.
           </p>
-          {params.error && (
-            <p className="notice notice--error">
-              {errorMessages[params.error] ?? "Sign-in could not be completed."}
+          {params.error ? (
+            <p className="notice notice--error" role="alert">
+              {errorMessages[params.error] ??
+                "Sign-in could not be completed. Try again; if it keeps happening, tell an Admin."}
             </p>
-          )}
-          {params.signedOut && <p className="notice">You have been signed out.</p>}
+          ) : null}
+          {params.signedOut ? (
+            <p className="notice" role="status">
+              You are signed out.
+            </p>
+          ) : null}
           <Link className="button button--primary button--large" href={loginUrl}>
             Continue with Teamwork
           </Link>

@@ -45,6 +45,11 @@ function percentageLabel(numerator: number, denominator: number): string {
   return `${percentage(numerator, denominator).toFixed(1)}%`;
 }
 
+// A share of no logged time is undefined, not 0%: shown as a dash.
+function shareLabel(numerator: number, denominator: number): string {
+  return denominator > 0 ? percentageLabel(numerator, denominator) : "—";
+}
+
 function scaleWidth(minutes: number, scaleMinutes: number): string {
   if (scaleMinutes <= 0) return "0%";
   return `${(minutes / scaleMinutes) * 100}%`;
@@ -372,7 +377,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             value={hoursLabel(report.totals.totalMinutes)}
             detail={`${hoursLabel(
               report.totals.expectedMinutes,
-            )} expected \u00b7 ${loggedVsExpectedPercent.toFixed(1)}% logged`}
+            )} expected${selectedProjectIds.length ? " (all work)" : ""} \u00b7 ${loggedVsExpectedPercent.toFixed(1)}% logged`}
             help="Expected time is calculated at 8 hours per weekday through today. Weekends are excluded."
           />
 
@@ -380,7 +385,11 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             priority="primary"
             label="Billable Hours"
             value={hoursLabel(report.totals.billableMinutes)}
-            detail={`${billablePercent.toFixed(1)}% utilization`}
+            detail={
+              report.totals.totalMinutes > 0
+                ? `${billablePercent.toFixed(1)}% utilization`
+                : "Utilization — (no logged time)"
+            }
             accent="blue"
             help="All time logged outside Internal Operations is classified as billable for this report. The Teamwork billable flag is intentionally ignored. Utilization is the billable share of logged time: billable hours divided by total logged hours for the current filters."
           />
@@ -389,10 +398,14 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             priority="primary"
             label="Non-Billable Hours"
             value={hoursLabel(report.totals.nonBillableMinutes)}
-            detail={`${percentageLabel(
-              report.totals.nonBillableMinutes,
-              report.totals.totalMinutes,
-            )} of logged time`}
+            detail={
+              report.totals.totalMinutes > 0
+                ? `${percentageLabel(
+                    report.totals.nonBillableMinutes,
+                    report.totals.totalMinutes,
+                  )} of logged time`
+                : "No logged time"
+            }
             accent="gray"
             help="All time logged to Internal Operations is non-billable and is divided into Office Time, Out of Office, Special Initiatives, and Other Non-Billable."
           />
@@ -456,7 +469,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
 
           <div className="time-reporting-bars">
             {report.employees.map((employee) => {
-              const utilization = percentage(employee.billableMinutes, employee.totalMinutes);
+              const utilization = shareLabel(employee.billableMinutes, employee.totalMinutes);
 
               const expectedMarkerPercent = percentage(
                 employee.expectedMinutes,
@@ -598,7 +611,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
 
                             <span>
                               Utilization
-                              <strong>{utilization.toFixed(1)}%</strong>
+                              <strong>{utilization}</strong>
                             </span>
                           </div>
 
@@ -690,7 +703,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                           : `${employee.loggedVsExpectedPercent.toFixed(1)}% logged`}
                       </span>
 
-                      <span>Utilization {utilization.toFixed(1)}%</span>
+                      <span>Utilization {utilization}</span>
 
                       <span
                         className={
@@ -738,7 +751,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             {report.breakdowns.map((breakdown) => {
               const projects = groupBreakdown(breakdown.rows);
 
-              const utilization = percentage(
+              const utilization = shareLabel(
                 breakdown.employee.billableMinutes,
                 breakdown.employee.totalMinutes,
               );
@@ -755,7 +768,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                       <span>
                         Logged {hoursLabel(breakdown.totalMinutes)}
                         {" \u00b7 "}
-                        Utilization {utilization.toFixed(1)}%
+                        Utilization {utilization}
                       </span>
                     </div>
 

@@ -418,3 +418,23 @@
   margin-right: 5px;
   font-size: 0.7em;
 }
+
+/* Running contribution: the total is the card's value, sized like the KPIs above. */
+.runningValue {
+  display: block;
+  margin: -4px 0 10px;
+  color: var(--dm-text-10213d, #10213d);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The collapsed data-notes line names the top caveats. */
+.notesLead {
+  font-weight: 600;
+}
+
+.runningValue.kpiValueLoss {
+  color: var(--dm-text-b42318, #b42318);
+}

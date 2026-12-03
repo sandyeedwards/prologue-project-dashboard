@@ -115,6 +115,7 @@ export function DashboardPortfolioFilters({
   types,
   resetHref,
   hiddenFields = {},
+  triggerLabel = "Filters",
 }: {
   action: string;
   filter: ProjectFilter;
@@ -124,6 +125,8 @@ export function DashboardPortfolioFilters({
   resetHref: string;
   /** Other page settings to keep when the filters are applied (for example the project scope). */
   hiddenFields?: Record<string, string>;
+  /** Button text; say what the filters apply to when a page has more than one set. */
+  triggerLabel?: string;
 }) {
   const urlFilterStateKey = dashboardFilterStateKey(filter, { clients, statuses, types });
   const activeFilterCount = [
@@ -139,7 +142,7 @@ export function DashboardPortfolioFilters({
     <details className="filter-popover">
       <summary className="filter-popover__trigger">
         <FilterIcon />
-        <span>Filters</span>
+        <span>{triggerLabel}</span>
         {activeFilterCount ? (
           <span className="filter-popover__count">{activeFilterCount}</span>
         ) : (

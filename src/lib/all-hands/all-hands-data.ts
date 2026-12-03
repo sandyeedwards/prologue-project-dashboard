@@ -63,7 +63,8 @@ export async function getAgendaNotes(weekStart: string): Promise<AgendaNotesStat
       notes: parseNotes(row.notes),
       version: row.version,
       carriedFrom: null,
-      updatedAt: row.updatedAt,
+      // Raw-SQL timestamps arrive as text (Drizzle shares this client); make a Date.
+      updatedAt: new Date(row.updatedAt),
       updatedBy: row.updatedBy,
     };
   }

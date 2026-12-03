@@ -65,7 +65,7 @@ export function TimeReportingProjectFilter({
 
             {query ? (
               <button type="button" aria-label="Clear project search" onClick={() => setQuery("")}>
-                ?
+                ×
               </button>
             ) : null}
           </div>
@@ -89,7 +89,7 @@ export function TimeReportingProjectFilter({
 
             {visibleProjects.length === 0 ? (
               <div className="time-reporting-project-filter__empty">
-                No projects match ?{query}?.
+                No projects match “{query}”.
               </div>
             ) : null}
           </div>

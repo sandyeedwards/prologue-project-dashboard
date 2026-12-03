@@ -261,6 +261,7 @@ export function AllHandsWorkspace({
   weekLabel,
   previousWeekHref,
   nextWeekHref,
+  thisWeekHref = null,
   settingsHref,
   initialNotes,
   initialVersion,
@@ -287,6 +288,8 @@ export function AllHandsWorkspace({
   weekLabel: string;
   previousWeekHref: string;
   nextWeekHref: string;
+  /** Set when viewing another week (e.g. from the archive): a direct way back to this week. */
+  thisWeekHref?: string | null;
   /** Admins only: link to All-Hands settings. */
   settingsHref: string | null;
   archiveHref: string;
@@ -567,8 +570,8 @@ export function AllHandsWorkspace({
   const savedLine = saved
     ? `Last saved by ${saved.by ?? "someone"} at ${timeLabel(saved.at)}`
     : carriedFrom
-      ? "Not saved yet this week · open items carried over from last meeting"
-      : "Not saved yet this week";
+      ? "Nothing entered for this week · open items carried over from last meeting"
+      : "Nothing entered for this week";
 
   return (
     <div className={styles.workspace} data-presenting={presenting}>
@@ -597,68 +600,93 @@ export function AllHandsWorkspace({
           <span className={styles.saveStatus} data-state={state.kind} role="status">
             {locked ? "Read-only" : status}
           </span>
-          <Link className={styles.ghostButton} href={previousWeekHref}>
-            ← Previous week
-          </Link>
-          <Link className={styles.ghostButton} href={nextWeekHref}>
-            Next week →
-          </Link>
-          <button
-            type="button"
-            className={styles.ghostButton}
-            aria-expanded={printTip}
-            onClick={() => setPrintTip((value) => !value)}
-          >
-            {meeting.held ? "Download PDF" : "Print"}
-          </button>
-          <button
-            type="button"
-            className={styles.primaryButton}
-            onClick={() => {
-              setPresenting((value) => !value);
-              setSectionStarted(Date.now());
-              setNow(Date.now());
-            }}
-          >
-            {presenting ? "Exit presenting" : `▶ Present · ${totalMinutes} min`}
-          </button>
-          {!meeting.held || !locked ? (
+          {/* Grouped: week, meeting actions, then the quieter links. While presenting only the
+              exit button stays, so the room sees the agenda rather than the toolbar. */}
+          {presenting ? null : (
+            <span className={styles.actionGroup}>
+              <Link className={styles.ghostButton} href={previousWeekHref}>
+                ← Previous week
+              </Link>
+              <Link className={styles.ghostButton} href={nextWeekHref}>
+                Next week →
+              </Link>
+              {thisWeekHref ? (
+                <Link className={styles.ghostButton} href={thisWeekHref}>
+                  This week
+                </Link>
+              ) : null}
+            </span>
+          )}
+          <span className={styles.actionGroup}>
             <button
               type="button"
-              className={styles.ghostButton}
-              disabled={meetingPending}
-              onClick={markHeld}
-              title="Saves this week's numbers and notes as shown, then locks the week"
+              className={styles.primaryButton}
+              onClick={() => {
+                setPresenting((value) => !value);
+                setSectionStarted(Date.now());
+                setNow(Date.now());
+              }}
             >
-              {meetingPending ? "Saving…" : meeting.held ? "Mark held again" : "Mark meeting held"}
+              {presenting ? "Exit presenting" : `▶ Present · ${totalMinutes} min`}
             </button>
-          ) : null}
-          {meeting.held ? (
-            <a className={styles.ghostButton} href={mailto}>
-              Email summary to team
-            </a>
-          ) : null}
-          {meeting.held && locked && meeting.canUnlock ? (
-            <button
-              type="button"
-              className={styles.settingsLink}
-              disabled={meetingPending}
-              onClick={unlock}
-            >
-              Unlock
-            </button>
-          ) : null}
-          <Link className={styles.settingsLink} href={archiveHref}>
-            Archive
-          </Link>
-          <Link className={styles.settingsLink} href={historyHref}>
-            History
-          </Link>
-          {settingsHref ? (
-            <Link className={styles.settingsLink} href={settingsHref}>
-              Settings
-            </Link>
-          ) : null}
+            {presenting ? null : (
+              <>
+                {!meeting.held || !locked ? (
+                  <button
+                    type="button"
+                    className={styles.ghostButton}
+                    disabled={meetingPending}
+                    onClick={markHeld}
+                    title="Saves this week's numbers and notes as shown, then locks the week"
+                  >
+                    {meetingPending
+                      ? "Saving…"
+                      : meeting.held
+                        ? "Mark held again"
+                        : "Mark meeting held"}
+                  </button>
+                ) : null}
+                {meeting.held ? (
+                  <a className={styles.ghostButton} href={mailto}>
+                    Email summary to team
+                  </a>
+                ) : null}
+                <button
+                  type="button"
+                  className={styles.ghostButton}
+                  aria-expanded={printTip}
+                  onClick={() => setPrintTip((value) => !value)}
+                >
+                  {meeting.held ? "Download PDF" : "Print"}
+                </button>
+              </>
+            )}
+          </span>
+          {presenting ? null : (
+            <span className={styles.actionGroup}>
+              {meeting.held && locked && meeting.canUnlock ? (
+                <button
+                  type="button"
+                  className={styles.settingsLink}
+                  disabled={meetingPending}
+                  onClick={unlock}
+                >
+                  Unlock
+                </button>
+              ) : null}
+              <Link className={styles.settingsLink} href={archiveHref}>
+                Archive
+              </Link>
+              <Link className={styles.settingsLink} href={historyHref}>
+                History
+              </Link>
+              {settingsHref ? (
+                <Link className={styles.settingsLink} href={settingsHref}>
+                  Settings
+                </Link>
+              ) : null}
+            </span>
+          )}
         </div>
         {printTip ? (
           <div className={styles.printTip} role="note">

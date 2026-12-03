@@ -1,19 +1,28 @@
 import Link from "next/link";
+import { AppShell } from "@/components/app-shell";
+import { getSession } from "@/lib/auth/session";
 
-export default function NotFound() {
-  return (
+/** Any link that leads nowhere, including a project that is no longer reported. */
+export default async function NotFound() {
+  const session = await getSession();
+  const body = (
     <main className="shell app-state app-state--error">
       <section>
-        <p className="eyebrow">Report not found</p>
-        <h1>This project view is unavailable.</h1>
+        <h1>Page not found</h1>
         <p>
-          The project may have been removed from the reporting set, archived, or excluded from the
-          current workspace.
+          This link doesn’t lead to a page in the reports. If it was a project, the project may have
+          been removed from reporting or archived in Teamwork.
         </p>
-        <Link className="button button--primary" href="/projects">
-          Return to projects
-        </Link>
+        <div className="app-state__actions">
+          <Link className="button button--primary" href="/dashboard">
+            Go to Company Overview
+          </Link>
+          <Link className="button button--secondary" href="/projects">
+            All Projects
+          </Link>
+        </div>
       </section>
     </main>
   );
+  return session ? <AppShell user={session.user}>{body}</AppShell> : body;
 }

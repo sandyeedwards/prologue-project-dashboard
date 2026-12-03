@@ -36,6 +36,11 @@
   --ds-series-billable: #2563c9;
   --ds-series-office: #93b4e6;
   --ds-series-nonbillable: #9aa5b4;
+  /* Hours: neutral ink, so effort charts never borrow the fee blue or the loss red. */
+  --ds-series-hours: #52627a;
+  /* Non-billable time: neutrals, so time off and internal work never read as a problem. */
+  --ds-series-special: #6b7a8f;
+  --ds-series-out: #b3a28c;
 
   /* Status (badges only, always with a word or icon) */
   --ds-good: #15803d;
@@ -937,4 +942,1507 @@ small {
   .scope-switch {
     display: none;
   }
+}
+
+/* Company Overview: which projects the summary figures are based on. */
+:root .company-pulse__basis {
+  margin: 0;
+  color: var(--ds-text-muted, var(--muted));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* In-page links (#meeting, #profit-forecast…) land below the sticky header, not under it. */
+:root .executive-dashboard section[id] {
+  scroll-margin-top: 9rem;
+}
+
+/* All Projects: client and tags on one compact line under the project name. */
+:root .project-table .project-table__meta {
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+}
+:root .project-table__client {
+  margin-right: 0.2rem;
+  color: var(--ds-text-muted, var(--muted));
+  font-size: 0.75rem;
+}
+:root .project-table .tag {
+  padding: 0.05rem 0.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+:root .project-table .tag--status {
+  border-style: dashed;
+}
+/* The old shading followed the previous column order; rows keep their hover highlight. */
+:root .project-table--financial-first tbody tr:not(:hover) td {
+  background: transparent;
+}
+
+/* Compare / Combine are unavailable until a project is ticked. */
+:root .selection-action-bar__buttons .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:root .selection-action-bar__buttons:has(.selection-action-bar__hint) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+:root .selection-action-bar__hint {
+  flex-basis: 100%;
+  color: var(--ds-text-muted, var(--muted));
+  font-size: 0.75rem;
+  text-align: right;
+}
+
+/* Cost against target: the same cost colours as the Profit Forecast (dark orange current,
+   hatched light orange remaining, hatched red above target). */
+:root .cost-performance__actual,
+:root .cost-performance-chart .chart-tone--navy {
+  background: var(--ds-series-cost);
+}
+:root .cost-performance__remaining,
+:root .cost-performance-chart .chart-tone--amber {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-remaining) 0 5px,
+    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+  );
+}
+:root .cost-performance__overrun,
+:root .cost-performance__overrun-key {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+:root .cost-performance__remaining,
+:root .cost-performance__overrun {
+  box-shadow: inset 2px 0 0 var(--dm-shadow-ffffff, #fff);
+}
+
+/* Project detail: the hours card keeps its own height instead of stretching to the cost card. */
+:root .chart-grid--project {
+  align-items: start;
+}
+
+/* Screen-reader-only text. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Revenue Trends: the reconciliation caveat sits beside the range buttons, read before the totals. */
+:root .historical-profit-chart__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+:root .historical-profit-chart__integrity-warning {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+:root .historical-profit-chart__integrity-warning a {
+  color: inherit;
+  font-weight: 700;
+}
+/* The zoom hint is a short note at the end of the legend row. */
+:root .historical-profit-chart__legend .historical-profit-chart__zoom-help {
+  margin: 0 0 0 auto;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+/* Sized to the window so the $0 line and dates stay on screen; never below the viewBox height,
+   where its 12px labels would shrink. */
+:root .focused-report--revenue-trends .historical-profit-chart__svg {
+  height: clamp(470px, calc(100dvh - 330px), 640px);
+  min-height: 0;
+  max-height: none;
+}
+/* Tighter chrome on this one-screen page so a 1280x800 laptop shows the date axis too. */
+:root .focused-report--revenue-trends {
+  gap: 10px;
+  padding-top: 10px;
+}
+:root .focused-report--revenue-trends > .report-titlebar {
+  padding: 12px 20px;
+}
+:root .focused-report--revenue-trends > .focused-report__primary {
+  padding-top: 10px;
+}
+:root .focused-report--revenue-trends .historical-profit-chart__controls {
+  padding-bottom: 2px;
+}
+
+/* ---------- Operational Performance ---------- */
+
+/* Profit Drivers: teal profit and hatched red loss, like every other money chart. The lanes are
+   neutral; red appears only where a group actually lost money. */
+:root .diverging-profit__plot {
+  background: linear-gradient(
+    90deg,
+    transparent 0 calc(var(--diverging-loss-lane, 50%) - 1px),
+    var(--ds-border-strong, #c3ccd8) calc(var(--diverging-loss-lane, 50%) - 1px)
+      calc(var(--diverging-loss-lane, 50%) + 1px),
+    transparent calc(var(--diverging-loss-lane, 50%) + 1px) 100%
+  );
+  background-color: var(--ds-surface-subtle);
+}
+:root .diverging-profit__bar--profit {
+  background: var(--ds-series-profit-soft);
+}
+:root .diverging-profit__bar--loss {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+:root .diverging-profit__value,
+:root .operational-breakdown__total--profit,
+:root .operational-breakdown__profit {
+  color: var(--ds-series-profit);
+}
+
+/* Hours: flat neutral logged bar; time beyond the estimate is hatched in the cost colour. */
+:root .hours-completion__fill,
+:root .hours-completion__track--near .hours-completion__fill,
+:root .hours-completion__track--over .hours-completion__fill,
+:root .hours-completion__swatch--fill {
+  background: var(--ds-series-hours);
+}
+:root .hours-completion__overrun,
+:root .hours-completion__swatch--overrun {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-cost) 0 4px,
+    var(--dm-bg-f5b48f, #f5b48f) 4px 7px
+  );
+  box-shadow: none;
+}
+
+/* The company total above the group bars. */
+:root .operational-breakdown--summary {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+/* ---------- Time & Payroll ---------- */
+
+/* Time categories use the system series: billable blue, office light blue, and neutrals for
+   the rest (replaces the layered v8-v11 overrides). A 1px surface gap separates segments. */
+:root .time-reporting-swatch--billable,
+:root .time-reporting-bar__segment--billable {
+  background: var(--ds-series-billable);
+}
+:root .time-reporting-swatch--office,
+:root .time-reporting-bar__segment--office {
+  background: var(--ds-series-office);
+}
+:root .time-reporting-swatch--special,
+:root .time-reporting-bar__segment--special {
+  background: var(--ds-series-special);
+}
+:root .time-reporting-swatch--out,
+:root .time-reporting-bar__segment--out {
+  background: var(--ds-series-out);
+}
+:root .time-reporting-swatch--other,
+:root .time-reporting-bar__segment--other {
+  background: var(--ds-series-nonbillable);
+}
+:root .time-reporting-bar__segment + .time-reporting-bar__segment {
+  box-shadow: inset 1px 0 0 var(--ds-surface);
+}
+:root .time-reporting-category--out-of-office {
+  border-color: var(--dm-border-e2dbd0, #e2dbd0);
+  color: var(--dm-text-6e6352, #6e6352);
+  background: var(--dm-bg-f6f3ef, #f6f3ef);
+}
+:root .time-reporting-category--other-non-billable {
+  border-color: var(--ds-border);
+  color: var(--ds-text-muted);
+  background: var(--ds-surface-subtle);
+}
+
+/* The expected-hours marker follows the text colour, so it stays visible in dark mode. */
+:root .time-reporting-target-key,
+:root .time-reporting-bar__expected-marker {
+  background: var(--ds-text);
+}
+
+/* Hover card: rows without a colour key (Logged vs Expected, Clerical, PTO) use two columns. */
+:root .time-reporting-hover-card__rows > span:not(:has(i)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Expandable employee and project rows show a chevron that turns when open. */
+:root .time-reporting-employee-breakdown > summary::after,
+:root .time-reporting-breakdown__project > summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.75rem;
+  border-right: 2px solid var(--ds-text-muted);
+  border-bottom: 2px solid var(--ds-text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 150ms ease-out;
+}
+:root .time-reporting-employee-breakdown[open] > summary::after,
+:root .time-reporting-breakdown__project[open] > summary::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .time-reporting-employee-breakdown > summary::after,
+  :root .time-reporting-breakdown__project > summary::after {
+    transition: none;
+  }
+}
+
+/* One clear control in the project search: the app's ×, not the browser's as well. */
+:root .time-reporting-project-filter__search input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+/* ---------- My PTO ---------- */
+
+/* Gauge tracks follow the theme: visible against the card in light and dark (the ring's
+   track used to be an inline light colour that glowed in dark mode). */
+:root {
+  --pto-ring-track: #dfe6ef;
+}
+:root .pto-progress__track {
+  background: var(--pto-ring-track);
+  box-shadow: inset 0 0 0 1px var(--ds-border);
+}
+:root .pto-visual-card .margin-badge {
+  justify-self: start;
+  width: fit-content;
+}
+
+/* No matched record: a heading and a next step at body size, not a muted footnote. */
+:root .pto-empty {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.5rem 1.75rem;
+}
+:root .pto-empty h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+:root .pto-empty p {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ---------- Hosting ---------- */
+
+/* Periods without IVION invoices: the result is unknown, so no red loss — a hollow grey point
+   on a dashed grey line. */
+:root .hosting-chart__net-line--incomplete {
+  stroke: var(--ds-text-muted);
+  stroke-dasharray: 4 4;
+}
+:root .hosting-chart__net-point--incomplete {
+  fill: var(--ds-surface);
+  stroke: var(--ds-text-muted);
+  stroke-width: 2;
+}
+
+/* Period table: the contribution colour sits on the figure itself, in the series colours. */
+:root .hosting-financial-table strong.hosting-value--profit {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+:root .hosting-financial-table strong.hosting-value--loss {
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+}
+:root .hosting-financial-table strong.hosting-value--provisional {
+  color: var(--ds-text-secondary);
+}
+
+/* ---------- Compare / Combine ---------- */
+
+/* One dollar scale per section: a revenue-blue tick marks each project's fee; a loss is
+   always visible (never a sub-pixel sliver). */
+:root .compare-profitability-rows__fee {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: var(--compare-fee-left, 0%);
+  z-index: 3;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ds-series-revenue);
+  transform: translateX(-1px);
+}
+:root .compare-profitability-rows__loss {
+  min-width: 4px;
+}
+
+/* Profit figures in teal, the profit colour used everywhere else (bars keep the soft tint). */
+:root .compare-profitability-rows__outcome--profit strong,
+:root .compare-register__money.is-profit strong {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+
+/* Money in the bar meta is never cut off: label above value, the value never truncated. */
+:root .compare-profitability-rows__bar-meta span {
+  display: grid;
+  gap: 1px;
+  align-content: start;
+}
+:root .compare-profitability-rows__bar-meta strong {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+/* Combine: the provisional reconciliation notice above the totals. */
+:root .selection-report__provisional {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
+  border-radius: 8px;
+  color: var(--dm-text-8a5300, #8a5300);
+  background: var(--dm-bg-fffaf0, #fffaf0);
+  font-size: 0.875rem;
+}
+:root .portfolio-composition--groups .portfolio-composition__loss {
+  min-width: 4px;
+}
+
+/* ---------- Reporting Issues ---------- */
+
+/* Severity drives the card edge again (one amber edge used to override it), and every card
+   says its severity in a word and a shape. */
+:root .issue-card--simple.issue-card--error {
+  border-left-color: var(--ds-bad, #b42318);
+}
+:root .issue-card--simple.issue-card--warning {
+  border-left-color: var(--ds-warn, #b54708);
+}
+:root .issue-card--simple.issue-card--info {
+  border-left-color: var(--ds-border-strong);
+}
+:root .issue-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .issue-severity::before {
+  font-size: 0.75em;
+}
+:root .issue-severity--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .issue-severity--error::before {
+  content: "\25B2" / "";
+}
+:root .issue-severity--warning {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .issue-severity--warning::before {
+  content: "\25C6" / "";
+}
+:root .issue-severity--info {
+  color: var(--ds-text-muted);
+}
+:root .issue-severity--info::before {
+  content: "\25CB" / "";
+}
+
+/* The two sources: counts first, then a heading for each. */
+:root .issue-source-summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .issue-source-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: default;
+}
+:root .issue-source-heading span {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-hover);
+  font-size: 0.75rem;
+}
+:root summary.issue-source-heading {
+  cursor: pointer;
+}
+
+/* Active filters as removable chips, so a filtered view never looks like the whole queue. */
+:root .issue-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  font-size: 0.8125rem;
+}
+:root .issue-active-filters__chip {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  color: var(--ds-text);
+  background: var(--ds-surface-subtle);
+  text-decoration: none;
+}
+:root .issue-active-filters__chip:hover {
+  border-color: var(--ds-accent);
+}
+
+/* ---------- All-Hands archive ---------- */
+
+:root .all-hands-archive__table {
+  table-layout: fixed;
+}
+:root .all-hands-archive__table th:nth-child(1) {
+  width: 11rem;
+}
+:root .all-hands-archive__table th:nth-child(3) {
+  width: 6rem;
+}
+:root .all-hands-archive__table th:nth-child(4) {
+  width: 11rem;
+}
+:root .all-hands-archive__table th:nth-child(5) {
+  width: 8rem;
+}
+:root .all-hands-archive__month th {
+  padding-top: 1rem;
+  color: var(--ds-text);
+  background: var(--ds-surface-subtle);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root .all-hands-archive__week {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .all-hands-archive__highlight {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .all-hands-archive__none {
+  color: var(--ds-text-muted);
+}
+:root .all-hands-archive__row--current td {
+  background: var(--ds-accent-soft);
+}
+:root .all-hands-archive__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root .all-hands-archive__status::before {
+  font-size: 0.75em;
+}
+:root .all-hands-archive__status--held {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .all-hands-archive__status--held::before {
+  content: "\25CF" / "";
+}
+:root .all-hands-archive__status--current {
+  color: var(--ds-accent);
+}
+:root .all-hands-archive__status--current::before {
+  content: "\25C6" / "";
+}
+:root .all-hands-archive__status--unmarked {
+  color: var(--ds-text-muted);
+}
+:root .all-hands-archive__status--unmarked::before {
+  content: "\25B2" / "";
+}
+
+/* ---------- All-Hands edit history ---------- */
+
+:root .all-hands-history .report-titlebar__copy .all-hands-archive__status {
+  margin-top: 0.4rem;
+}
+/* Saves in a side column that stays put; the selected save beside it. */
+:root .all-hands-history__layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  :root .all-hands-history__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+:root .all-hands-history__saves {
+  position: sticky;
+  top: 9rem;
+  max-height: calc(100dvh - 10rem);
+  overflow: auto;
+}
+:root .all-hands-history__saves h2,
+:root .all-hands-history__selected h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+:root .all-hands-history__saves ol {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .all-hands-history__saves li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+:root .all-hands-history__saves li.is-current {
+  background: var(--ds-accent-soft);
+}
+:root .all-hands-history__saves li.is-current a {
+  color: var(--ds-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+:root .all-hands-history__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+:root .all-hands-history__tags span {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+:root .all-hands-history__tags .all-hands-history__viewing {
+  color: var(--ds-accent);
+  font-weight: 600;
+}
+:root .all-hands-history__tags .all-hands-history__viewing::before {
+  content: "\25CF  " / "";
+}
+:root .all-hands-history__selected {
+  max-width: 80ch;
+}
+:root .all-hands-history__summary {
+  margin: 0 0 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+}
+:root .all-hands-history__section {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ds-border);
+}
+:root .all-hands-history__section + .all-hands-history__section {
+  margin-top: 0.75rem;
+}
+:root .all-hands-history__section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.4rem;
+  font-size: 0.875rem;
+}
+:root .all-hands-history__section ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ds-text);
+  font-size: 0.875rem;
+}
+:root .all-hands-history__section li.is-removed {
+  color: var(--ds-text-muted);
+}
+:root .all-hands-history__change {
+  margin-right: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 999px;
+  color: var(--ds-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .all-hands-history__section li.is-added .all-hands-history__change,
+:root .all-hands-history__section li.is-completed .all-hands-history__change {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+}
+:root .all-hands-history__done {
+  color: var(--ds-text-secondary);
+  font-weight: 600;
+}
+:root .all-hands-history__empty {
+  margin: 0;
+  color: var(--ds-text-muted);
+  font-size: 0.8125rem;
+}
+:root .all-hands-history__text {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+}
+:root .all-hands-history__selected {
+  scroll-margin-top: 9rem;
+}
+:root .notice > p {
+  margin: 0;
+}
+
+/* ---------- All PTO ---------- */
+
+:root .pto-admin-card__header h3 {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+:root .pto-admin-card__status {
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+  text-align: right;
+}
+:root .pto-admin-card__status strong {
+  color: var(--ds-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root .pto-admin-card__header .pto-admin-card__status .margin-badge {
+  font-weight: 600;
+}
+/* The editor: label above a field with a visible border, the result announced underneath. */
+:root .pto-admin-card__editor {
+  flex-wrap: wrap;
+}
+:root .pto-admin-card__field {
+  display: grid;
+  gap: 5px;
+}
+:root .pto-admin-card__field > label {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root .pto-admin-card__field > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-text-muted);
+}
+:root .pto-admin-card__editor input[type="number"] {
+  border-color: var(--ds-border-strong);
+}
+:root .pto-admin-card__editor input[aria-invalid="true"] {
+  border-color: var(--ds-bad);
+}
+:root .pto-admin-card__editor button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+:root .pto-admin-card__message {
+  flex-basis: 100%;
+  min-height: 1.1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root .pto-admin-card__message--saved {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .pto-admin-card__message--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+
+/* ---------- Payroll export ---------- */
+
+:root .payroll-page__period-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+}
+:root .payroll-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+:root .payroll-status::before {
+  font-size: 0.75em;
+}
+:root .payroll-status--closed {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .payroll-status--closed::before {
+  content: "\25CF" / "";
+}
+:root .payroll-status--open,
+:root .payroll-status--upcoming {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .payroll-status--open::before,
+:root .payroll-status--upcoming::before {
+  content: "\25C6" / "";
+}
+:root .payroll-sync--stale {
+  border-color: var(--dm-border-f1d39a, #f1d39a);
+  color: var(--dm-text-8a5300, #8a5300);
+  background: var(--dm-bg-fffaf0, #fffaf0);
+}
+:root .payroll-warning {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
+  border-radius: 8px;
+  color: var(--dm-text-8a5300, #8a5300);
+  background: var(--dm-bg-fffaf0, #fffaf0);
+  font-size: 0.875rem;
+}
+:root .payroll-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+:root .payroll-summary__total {
+  display: grid;
+  gap: 0.15rem;
+}
+:root .payroll-summary__total strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+:root .payroll-summary__total span {
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+}
+:root .payroll-summary__about {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+}
+:root .payroll-summary__about p {
+  max-width: 75ch;
+  margin: 0.4rem 0 0;
+}
+:root .payroll-export-action__result {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+}
+:root .payroll-export-action__result--done {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+  font-weight: 600;
+}
+:root .payroll-export-action__result--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+  font-weight: 600;
+}
+:root .payroll-people {
+  max-width: 48rem;
+}
+:root .payroll-flag {
+  margin-left: 0.4rem;
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .payroll-flag--none {
+  color: var(--ds-text-muted);
+}
+:root .payroll-entries {
+  margin-top: 1rem;
+}
+:root .payroll-entries > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ---------- Labor analysis ---------- */
+
+/* Four summary cards on one row. */
+@media (min-width: 1100px) {
+  :root .labor-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  :root .labor-kpis .metric-card {
+    grid-column: auto;
+  }
+}
+:root .labor-cost {
+  color: var(--dm-text-v-ds-series-cost, var(--ds-series-cost));
+}
+:root .labor-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+:root .labor-status::before {
+  font-size: 0.75em;
+}
+:root .labor-status--complete {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .labor-status--complete::before {
+  content: "\25CF" / "";
+}
+:root .labor-status--partial {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .labor-status--partial::before {
+  content: "\25C6" / "";
+}
+:root .labor-status--none {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .labor-status--none::before {
+  content: "\25B2" / "";
+}
+:root .labor-kpi-note {
+  color: var(--ds-text-muted);
+}
+:root .labor-table th[scope="row"] {
+  position: static;
+  color: var(--ds-text);
+  background: transparent;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+:root .labor-table th[scope="row"] .table-subvalue {
+  text-transform: none;
+}
+:root .labor-table .num {
+  text-align: right;
+}
+:root .labor-table__muted {
+  color: var(--ds-text-muted);
+}
+
+/* ---------- Guide ---------- */
+
+:root .guide-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .guide-section {
+  margin-bottom: 1.75rem;
+  scroll-margin-top: 9rem;
+}
+:root .guide-section > h2,
+:root .guide-section .section-heading h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+:root .guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+:root .guide-card {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 10px);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-text);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+:root .guide-card--wide {
+  max-width: 75ch;
+}
+:root .guide-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+:root .guide-card p {
+  margin: 0 0 0.75rem;
+}
+:root .guide-card p:last-child {
+  margin-bottom: 0;
+}
+:root .guide-key {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 0.75rem;
+}
+:root .guide-key > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+:root .guide-key dt {
+  display: flex;
+  align-items: center;
+  min-height: 1.4rem;
+}
+:root .guide-key dd {
+  margin: 0;
+}
+:root .guide-shape {
+  font-size: 1rem;
+  font-weight: 700;
+}
+:root .guide-shape--good {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .guide-shape--watch {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .guide-shape--problem {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .guide-shape--missing {
+  color: var(--ds-text-muted);
+}
+:root .guide-swatch {
+  display: inline-block;
+  width: 2.5rem;
+  height: 0.85rem;
+  border-radius: 3px;
+}
+:root .guide-swatch--revenue {
+  background: var(--ds-series-revenue);
+}
+:root .guide-swatch--cost {
+  background: var(--ds-series-cost);
+}
+:root .guide-swatch--remaining {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-remaining) 0 5px,
+    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+  );
+}
+:root .guide-swatch--profit {
+  background: var(--ds-series-profit);
+}
+:root .guide-swatch--loss {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+:root .guide-swatch--hours {
+  background:
+    linear-gradient(90deg, var(--ds-series-hours) 0 70%, transparent 70%),
+    repeating-linear-gradient(-45deg, var(--ds-series-cost) 0 4px, #f5b48f 4px 7px);
+}
+:root .guide-pages {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 75ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .guide-pages li {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+:root .guide-pages a {
+  font-weight: 700;
+}
+:root .guide-rules {
+  display: grid;
+  gap: 0.75rem;
+}
+:root .guide-rules dt {
+  font-weight: 700;
+}
+:root .guide-rules dd {
+  margin: 0.1rem 0 0;
+}
+:root .guide-page .tool-card p {
+  text-wrap: pretty;
+}
+
+/* ---------- Admin permissions ---------- */
+
+:root .admin-users-page__summary {
+  margin-top: 0.35rem;
+  color: var(--ds-text);
+  font-weight: 600;
+}
+:root .admin-users-page__roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+}
+:root .admin-users-page__roles dt {
+  font-weight: 700;
+}
+:root .admin-users-page__roles dd {
+  margin: 0.1rem 0 0;
+  color: var(--ds-text-secondary);
+}
+:root .admin-users-table td strong {
+  font-size: 0.875rem;
+}
+:root .admin-users-you {
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .admin-users-table tr.is-disabled td {
+  color: var(--ds-text-muted);
+}
+/* Access now: a word and a shape. */
+:root .admin-access {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root .admin-access--admin {
+  color: var(--ds-accent);
+}
+:root .admin-access--admin::before {
+  content: "\25C6" / "";
+  font-size: 0.75em;
+}
+:root .admin-access--disabled {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .admin-access--disabled::before {
+  content: "\25B2" / "";
+  font-size: 0.75em;
+}
+:root .user-access-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+:root .user-access-form select,
+:root .user-access-form .button {
+  border-color: var(--ds-border-strong);
+}
+:root .user-access-form .button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:root .user-access-form__unsaved {
+  flex-basis: 100%;
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .user-access-form__unsaved::before {
+  content: "\25C6  " / "";
+}
+:root .user-access-form__reset {
+  padding: 0;
+  border: 0;
+  color: var(--ds-accent);
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+:root .user-access-form__note {
+  flex-basis: 100%;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+:root .user-access-form__message {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .user-access-form__message:empty {
+  display: none;
+}
+:root .user-access-form__message--saved {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .user-access-form__message--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+
+/* ---------- Teamwork connection ---------- */
+
+/* Status tones: a word plus a shape (● good, ◆ watch, ▲ problem). */
+:root .sync-tone--good {
+  --sync-tone: var(--dm-text-v-ds-good, var(--ds-good));
+  --sync-mark: "\25CF";
+}
+:root .sync-tone--watch,
+:root .sync-tone--running {
+  --sync-tone: var(--dm-text-v-ds-warn, var(--ds-warn));
+  --sync-mark: "\25C6";
+}
+:root .sync-tone--bad {
+  --sync-tone: var(--dm-text-v-ds-bad, var(--ds-bad));
+  --sync-mark: "\25B2";
+}
+:root .teamwork-status__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 1rem;
+  color: var(--sync-tone);
+  font-size: 1.25rem;
+}
+:root .teamwork-status__line::before,
+:root .sync-result::before {
+  content: var(--sync-mark) / "";
+  font-size: 0.75em;
+}
+:root .teamwork-status__detail {
+  color: var(--ds-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+:root .teamwork-status__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1.25rem;
+}
+:root .teamwork-status__facts dt {
+  color: var(--ds-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .teamwork-status__facts dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+:root .teamwork-sync {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ds-border);
+}
+:root .teamwork-sync__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+:root .teamwork-sync__hint,
+:root .teamwork-runs__note {
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .teamwork-sync__outcome:empty {
+  display: none;
+}
+:root .teamwork-sync__outcome p {
+  margin: 0;
+  max-width: 70ch;
+}
+:root .teamwork-sync__outcome > p:first-child::before {
+  content: var(--sync-mark) / "";
+  margin-right: 0.35rem;
+  color: var(--sync-tone);
+  font-size: 0.75em;
+}
+:root .teamwork-sync__outcome details {
+  margin-top: 0.35rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .sync-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--sync-tone);
+  font-weight: 600;
+}
+:root .teamwork-runs__note {
+  margin: 0.6rem 0 0;
+}
+
+/* ---------- Calculations ---------- */
+
+:root .sync-tone--none {
+  --sync-tone: var(--ds-text-secondary);
+  --sync-mark: "\2014";
+}
+:root .calculations-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+:root .calculations-counts dt {
+  color: var(--ds-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .calculations-counts dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:root .calculations-counts__issues span {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+:root .calculations-pilot__intro {
+  margin: -0.25rem 0 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+}
+:root .calculations-pilot {
+  margin-bottom: 0;
+}
+
+/* ---------- All-Hands settings ---------- */
+
+:root .all-hands-settings {
+  display: grid;
+  gap: 1rem;
+}
+:root .all-hands-settings .panel {
+  margin: 0;
+}
+:root .all-hands-settings h2 {
+  margin: 0 0 0.5rem;
+}
+:root .all-hands-settings__hint {
+  max-width: 75ch;
+  margin: 0 0 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+:root .all-hands-settings__pipelines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+:root .all-hands-settings__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root .all-hands-settings__group legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+:root .all-hands-settings__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+:root .all-hands-settings__check input {
+  margin-top: 0.15rem;
+  accent-color: var(--ds-accent);
+}
+:root .all-hands-settings__reset {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-text-secondary);
+}
+:root .all-hands-settings__calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem 2rem;
+}
+:root .all-hands-settings__field {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+:root .all-hands-settings__field > span:first-child {
+  font-weight: 700;
+}
+:root .all-hands-settings__field small {
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .all-hands-settings__field textarea {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: 0.2rem;
+}
+:root .all-hands-settings__status {
+  margin: 0;
+  color: var(--sync-tone);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .all-hands-settings__status::before {
+  content: var(--sync-mark) / "";
+  margin-right: 0.35rem;
+  font-size: 0.75em;
+}
+:root .all-hands-settings__tech {
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .all-hands-settings__tech p {
+  margin: 0.3rem 0 0;
+}
+:root .all-hands-settings__people th[scope="row"] {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root .all-hands-settings__people input[type="text"] {
+  width: 5rem;
+  text-transform: uppercase;
+}
+:root .all-hands-settings__people input[type="checkbox"] {
+  accent-color: var(--ds-accent);
+}
+:root .all-hands-settings__default {
+  margin-left: 0.5rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+:root .all-hands-settings__target {
+  margin-top: 1.25rem;
+}
+:root .all-hands-settings__percent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+:root .all-hands-settings__percent input {
+  width: 6rem;
+}
+:root .all-hands-settings__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem 0;
+  background: var(--ds-page);
+}
+:root .all-hands-settings__message {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .all-hands-settings__message--saved {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .all-hands-settings__message--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+
+/* ---------- Landing ---------- */
+
+/* One headline: the brand lockup names the product, the h1 says plainly what it is. */
+:root .public-home__copy h1 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+:root .public-home__copy .lede {
+  margin-bottom: 1.25rem;
+  text-wrap: pretty;
+}
+:root .public-home__copy .button {
+  margin-top: 0;
+}
+:root .public-home__note {
+  margin: 0.9rem 0 0;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+/* ---------- Sign in ---------- */
+
+/* Phones: a shorter brand panel so Continue with Teamwork is on the first screen. */
+@media (max-width: 640px) {
+  :root .auth-card__brand-panel {
+    padding-block: 22px;
+  }
+  :root .auth-card__brand-panel p {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  :root .auth-card__content {
+    padding-block: 24px;
+  }
+}
+
+/* ---------- System screens (not found, error, forbidden) ---------- */
+
+:root .app-state--error h1 {
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height: 1.15;
+}
+:root .app-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0;
+}
+:root .app-state__actions .button {
+  margin: 0;
+}
+:root .app-state__reference {
+  margin-top: 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
 }

@@ -73,6 +73,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           weekLabel={weekLabel}
           previousWeekHref={`/all-hands?week=${addWeeks(weekStart, -1)}`}
           nextWeekHref={`/all-hands?week=${addWeeks(weekStart, 1)}`}
+          thisWeekHref={weekStart === defaultWeek(easternIsoDate()) ? null : "/all-hands"}
           settingsHref={isAdmin ? "/admin/all-hands" : null}
           archiveHref="/all-hands/archive"
           historyHref={`/all-hands/history?week=${weekStart}`}

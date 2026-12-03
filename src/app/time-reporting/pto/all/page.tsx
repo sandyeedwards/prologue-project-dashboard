@@ -1,9 +1,17 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { requireRole } from "@/lib/auth/session";
-import { ptoDays, ptoDaysLabel, ptoHoursLabel } from "@/lib/reporting/pto-display";
+import {
+  ptoDays,
+  ptoDaysLabel,
+  ptoDaysLongLabel,
+  ptoHoursLabel,
+} from "@/lib/reporting/pto-display";
 import { getTimeReportingReport } from "@/lib/reporting/time-reporting-data";
-import { updatePtoAllowance } from "./actions";
+import { PtoAllowanceForm } from "./allowance-form";
+
+/** Fewer than 2 days left counts as near the allowance (owner's threshold). */
+const NEAR_ALLOWANCE_MINUTES = 2 * 8 * 60;
 
 export const dynamic = "force-dynamic";
 
@@ -70,106 +78,112 @@ export default async function AllPtoPage() {
         </section>
 
         <section className="pto-admin-grid">
-          {report.employees.map((employee) => {
-            const usedPercent =
-              employee.ptoAllowanceMinutes > 0
+          {/* Who needs attention first: over allowance, then fewest days left. */}
+          {[...report.employees]
+            .sort(
+              (a, b) =>
+                a.ptoRemainingMinutes - b.ptoRemainingMinutes || a.name.localeCompare(b.name),
+            )
+            .map((employee) => {
+              const hasAllowance = employee.ptoAllowanceMinutes > 0;
+              const usedPercent = hasAllowance
                 ? (employee.ptoUsedMinutes / employee.ptoAllowanceMinutes) * 100
-                : 0;
+                : null;
 
-            const cappedUsedPercent = Math.max(0, Math.min(100, usedPercent));
+              const overAllowance = employee.ptoRemainingMinutes < 0;
+              const overMinutes = Math.abs(Math.min(employee.ptoRemainingMinutes, 0));
+              const nearAllowance =
+                !overAllowance &&
+                hasAllowance &&
+                employee.ptoRemainingMinutes < NEAR_ALLOWANCE_MINUTES;
+              // No allowance: a dash, never 0%; any PTO used is already over, drawn as a full bar.
+              const cappedUsedPercent =
+                usedPercent === null
+                  ? employee.ptoUsedMinutes > 0
+                    ? 100
+                    : 0
+                  : Math.max(0, Math.min(100, usedPercent));
 
-            const overAllowance = employee.ptoRemainingMinutes < 0;
+              return (
+                <article
+                  className={
+                    overAllowance ? "pto-admin-card pto-admin-card--warning" : "pto-admin-card"
+                  }
+                  key={employee.personId}
+                >
+                  <header className="pto-admin-card__header">
+                    <div>
+                      <h3>{employee.name}</h3>
+                      <span>
+                        {usedPercent === null
+                          ? "— No allowance set"
+                          : `${usedPercent.toFixed(1)}% of allowance used`}
+                      </span>
+                    </div>
 
-            return (
-              <article
-                className={
-                  overAllowance ? "pto-admin-card pto-admin-card--warning" : "pto-admin-card"
-                }
-                key={employee.personId}
-              >
-                <header className="pto-admin-card__header">
-                  <div>
-                    <strong>{employee.name}</strong>
-                    <span>{usedPercent.toFixed(1)}% of allowance used</span>
+                    <div className="pto-admin-card__status">
+                      <strong className={overAllowance ? "pto-value--warning" : undefined}>
+                        {overAllowance
+                          ? `${ptoDaysLongLabel(overMinutes)} over`
+                          : `${ptoDaysLongLabel(employee.ptoRemainingMinutes)} left`}
+                      </strong>
+                      {/* Status in a word and a shape, like My PTO. */}
+                      {overAllowance ? (
+                        <span className="margin-badge margin-badge--red">Over allowance</span>
+                      ) : nearAllowance ? (
+                        <span className="margin-badge margin-badge--yellow">Near allowance</span>
+                      ) : null}
+                    </div>
+                  </header>
+
+                  <div className="pto-admin-progress" aria-hidden="true">
+                    <span
+                      className={
+                        overAllowance
+                          ? "pto-admin-progress__used pto-admin-progress__used--over"
+                          : "pto-admin-progress__used"
+                      }
+                      style={{
+                        width: `${cappedUsedPercent}%`,
+                      }}
+                    />
                   </div>
 
-                  <div
-                    className={
-                      overAllowance
-                        ? "pto-admin-card__balance pto-admin-card__balance--warning"
-                        : "pto-admin-card__balance"
-                    }
-                  >
-                    {`${ptoDaysLabel(employee.ptoRemainingMinutes)} remaining`}
-                  </div>
-                </header>
-
-                <div className="pto-admin-progress">
-                  <span
-                    className={
-                      overAllowance
-                        ? "pto-admin-progress__used pto-admin-progress__used--over"
-                        : "pto-admin-progress__used"
-                    }
-                    style={{
-                      width: `${cappedUsedPercent}%`,
-                    }}
-                  />
-                </div>
-
-                <div className="pto-admin-card__metrics">
-                  <div>
-                    <span>Used</span>
-                    <strong className={overAllowance ? "pto-value--warning" : undefined}>
-                      {ptoDaysLabel(employee.ptoUsedMinutes)}
-                    </strong>
-                    <small>{ptoHoursLabel(employee.ptoUsedMinutes)}</small>
-                  </div>
-
-                  <div>
-                    <span>Allowance</span>
-                    <strong>{ptoDaysLabel(employee.ptoAllowanceMinutes)}</strong>
-                    <small>{ptoHoursLabel(employee.ptoAllowanceMinutes)}</small>
-                  </div>
-
-                  <div>
-                    <span>Remaining</span>
-                    <strong className={overAllowance ? "pto-value--warning" : undefined}>
-                      {ptoDaysLabel(employee.ptoRemainingMinutes)}
-                    </strong>
-                    <small>{ptoHoursLabel(employee.ptoRemainingMinutes)}</small>
-                  </div>
-                </div>
-
-                <form className="pto-admin-card__editor" action={updatePtoAllowance}>
-                  <input type="hidden" name="personId" value={employee.personId} />
-
-                  <input type="hidden" name="calendarYear" value={report.ptoYear} />
-
-                  <label>
-                    <span>Annual allowance</span>
+                  <div className="pto-admin-card__metrics">
+                    <div>
+                      <span>Used</span>
+                      <strong className={overAllowance ? "pto-value--warning" : undefined}>
+                        {ptoDaysLabel(employee.ptoUsedMinutes)}
+                      </strong>
+                      <small>{ptoHoursLabel(employee.ptoUsedMinutes)}</small>
+                    </div>
 
                     <div>
-                      <input
-                        type="number"
-                        name="allowanceDays"
-                        min="0"
-                        step="0.5"
-                        defaultValue={allowanceDaysInput(employee.ptoAllowanceMinutes)}
-                        aria-label={`${employee.name} annual PTO allowance in days`}
-                      />
-
-                      <small>days (8h/day)</small>
+                      <span>Allowance</span>
+                      <strong>{ptoDaysLabel(employee.ptoAllowanceMinutes)}</strong>
+                      <small>{ptoHoursLabel(employee.ptoAllowanceMinutes)}</small>
                     </div>
-                  </label>
 
-                  <button className="button button--primary button--compact" type="submit">
-                    Save Allowance
-                  </button>
-                </form>
-              </article>
-            );
-          })}
+                    <div>
+                      <span>{overAllowance ? "Over by" : "Remaining"}</span>
+                      <strong className={overAllowance ? "pto-value--warning" : undefined}>
+                        {ptoDaysLabel(overAllowance ? overMinutes : employee.ptoRemainingMinutes)}
+                      </strong>
+                      <small>
+                        {ptoHoursLabel(overAllowance ? overMinutes : employee.ptoRemainingMinutes)}
+                      </small>
+                    </div>
+                  </div>
+
+                  <PtoAllowanceForm
+                    personId={employee.personId}
+                    personName={employee.name}
+                    calendarYear={report.ptoYear}
+                    defaultDays={allowanceDaysInput(employee.ptoAllowanceMinutes)}
+                  />
+                </article>
+              );
+            })}
         </section>
       </main>
     </AppShell>

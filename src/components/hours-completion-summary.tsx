@@ -276,9 +276,9 @@ export function HoursCompletionSummary({
 
       <p className="hours-completion__note">
         Bar lengths use a compressed shared hours scale (square-root) so smaller groups remain
-        readable while larger workloads still appear longer. Blue shows logged hours within the
-        estimate; red extends beyond the estimate when logged work is over plan. Rows without an
-        estimate show logged hours without a percentage target.
+        readable while larger workloads still appear longer. The solid bar is logged hours; the
+        hatched orange end is time beyond the estimate (the tick) when work is over plan. Rows
+        without an estimate show logged hours without a percentage target.
       </p>
     </div>
   );
