@@ -1320,3 +1320,92 @@ small {
 :root .portfolio-composition--groups .portfolio-composition__loss {
   min-width: 4px;
 }
+
+/* ---------- Reporting Issues ---------- */
+
+/* Severity drives the card edge again (one amber edge used to override it), and every card
+   says its severity in a word and a shape. */
+:root .issue-card--simple.issue-card--error {
+  border-left-color: var(--ds-bad, #b42318);
+}
+:root .issue-card--simple.issue-card--warning {
+  border-left-color: var(--ds-warn, #b54708);
+}
+:root .issue-card--simple.issue-card--info {
+  border-left-color: var(--ds-border-strong);
+}
+:root .issue-severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .issue-severity::before {
+  font-size: 0.75em;
+}
+:root .issue-severity--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .issue-severity--error::before {
+  content: "\25B2" / "";
+}
+:root .issue-severity--warning {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .issue-severity--warning::before {
+  content: "\25C6" / "";
+}
+:root .issue-severity--info {
+  color: var(--ds-text-muted);
+}
+:root .issue-severity--info::before {
+  content: "\25CB" / "";
+}
+
+/* The two sources: counts first, then a heading for each. */
+:root .issue-source-summary {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .issue-source-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: default;
+}
+:root .issue-source-heading span {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-hover);
+  font-size: 0.75rem;
+}
+:root summary.issue-source-heading {
+  cursor: pointer;
+}
+
+/* Active filters as removable chips, so a filtered view never looks like the whole queue. */
+:root .issue-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+  font-size: 0.8125rem;
+}
+:root .issue-active-filters__chip {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  color: var(--ds-text);
+  background: var(--ds-surface-subtle);
+  text-decoration: none;
+}
+:root .issue-active-filters__chip:hover {
+  border-color: var(--ds-accent);
+}

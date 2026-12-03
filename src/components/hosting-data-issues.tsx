@@ -119,12 +119,16 @@ export function HostingDataIssues({
                   <div className="issue-card__simple-heading">
                     <div>
                       <strong>{issue.title}</strong>
-                      <span>
-                        {issue.platform} ·{" "}
+                      <span
+                        className={`issue-severity issue-severity--${issue.severity.toLowerCase()}`}
+                      >
                         {issue.severity === "INFO"
                           ? "Review information"
-                          : issue.severity.toLowerCase()}
+                          : issue.severity === "ERROR"
+                            ? "Error"
+                            : "Warning"}
                       </span>
+                      <span>{issue.platform}</span>
                     </div>
                     <span>OPEN</span>
                   </div>
