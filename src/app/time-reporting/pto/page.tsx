@@ -24,14 +24,32 @@ export default async function MyPtoPage() {
 
   const overAllowance = employee ? employee.ptoRemainingMinutes < 0 : false;
 
+  // The ring shows what is left (the question an employee is asking); over allowance it is a
+  // full warning ring. The track colour comes from CSS so dark mode can set it.
   const ringColor = overAllowance ? "#c9413b" : "#2b78d0";
+  const ringPercent = overAllowance ? 100 : 100 - cappedUsedPercent;
+  const overMinutes = employee ? Math.abs(Math.min(employee.ptoRemainingMinutes, 0)) : 0;
+  const dayNumber = (minutes: number) => ptoDaysLabel(minutes).replace(/d$/, "");
+  const dataCurrent =
+    report.dataCurrentAt && !Number.isNaN(report.dataCurrentAt.valueOf())
+      ? new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        }).format(report.dataCurrentAt)
+      : "Not synchronized";
 
   return (
     <AppShell user={session.user} contentTone="portfolio">
       <main className="shell shell--wide time-reporting-page">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
-            <p className="eyebrow">Calendar year {report.ptoYear}</p>
+            <p className="eyebrow">
+              Calendar year {report.ptoYear} · data current through {dataCurrent}
+            </p>
 
             <h1>My PTO</h1>
 
@@ -70,15 +88,22 @@ export default async function MyPtoPage() {
             <section className="pto-visual-card">
               <div
                 className="pto-usage-ring"
+                role="img"
                 style={{
-                  background: `conic-gradient(${ringColor} ${cappedUsedPercent}%, #e8eef6 ${cappedUsedPercent}% 100%)`,
+                  background: `conic-gradient(${ringColor} ${ringPercent}%, var(--pto-ring-track) ${ringPercent}% 100%)`,
                 }}
-                aria-label={`${usedPercent.toFixed(1)}% of annual PTO allowance used`}
+                aria-label={
+                  overAllowance
+                    ? `${ptoDaysLongLabel(overMinutes)} over the ${ptoDaysLongLabel(employee.ptoAllowanceMinutes)} annual allowance`
+                    : `${ptoDaysLongLabel(employee.ptoRemainingMinutes)} left of ${ptoDaysLongLabel(employee.ptoAllowanceMinutes)}; ${usedPercent.toFixed(1)}% used`
+                }
               >
-                <div className="pto-usage-ring__inner">
-                  <strong>{ptoDaysLabel(employee.ptoUsedMinutes).replace("d", "")}</strong>
+                <div className="pto-usage-ring__inner" aria-hidden="true">
+                  <strong>
+                    {dayNumber(overAllowance ? overMinutes : employee.ptoRemainingMinutes)}
+                  </strong>
 
-                  <span>days used</span>
+                  <span>{overAllowance ? "days over" : "days left"}</span>
 
                   <small>of {ptoDaysLabel(employee.ptoAllowanceMinutes)}</small>
                 </div>
@@ -88,8 +113,14 @@ export default async function MyPtoPage() {
                 <p className="eyebrow">{employee.name}</p>
 
                 <h2 className={overAllowance ? "pto-value--warning" : undefined}>
-                  {`${ptoDaysLongLabel(employee.ptoRemainingMinutes)} remaining`}
+                  {overAllowance
+                    ? `${ptoDaysLongLabel(overMinutes)} over allowance`
+                    : `${ptoDaysLongLabel(employee.ptoRemainingMinutes)} remaining`}
                 </h2>
+                {/* Status reads without colour: a word and a shape, like every other badge. */}
+                {overAllowance ? (
+                  <span className="margin-badge margin-badge--red">Over allowance</span>
+                ) : null}
 
                 <p>
                   You have used <strong>{ptoDaysLongLabel(employee.ptoUsedMinutes)}</strong> (
@@ -147,11 +178,13 @@ export default async function MyPtoPage() {
               <article
                 className={overAllowance ? "pto-stat-card pto-stat-card--warning" : "pto-stat-card"}
               >
-                <span>PTO Remaining</span>
+                <span>{overAllowance ? "Over allowance by" : "PTO Remaining"}</span>
                 <strong className={overAllowance ? "pto-value--warning" : undefined}>
-                  {ptoDaysLabel(employee.ptoRemainingMinutes)}
+                  {ptoDaysLabel(overAllowance ? overMinutes : employee.ptoRemainingMinutes)}
                 </strong>
-                <small>{ptoHoursLabel(employee.ptoRemainingMinutes)}</small>
+                <small>
+                  {ptoHoursLabel(overAllowance ? overMinutes : employee.ptoRemainingMinutes)}
+                </small>
               </article>
             </section>
 
@@ -171,10 +204,12 @@ export default async function MyPtoPage() {
             </section>
           </>
         ) : (
-          <section className="time-reporting-panel">
-            <div className="time-reporting-panel__empty">
-              Your signed-in Teamwork account could not be matched to an active PTO record.
-            </div>
+          <section className="time-reporting-panel pto-empty">
+            <h2>No PTO record found for your account</h2>
+            <p>
+              Your signed-in Teamwork account could not be matched to an active PTO record. Ask an
+              administrator to check that your Teamwork user is linked to an active employee.
+            </p>
           </section>
         )}
       </main>

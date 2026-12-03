@@ -1211,3 +1211,36 @@ small {
 :root .time-reporting-project-filter__search input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
 }
+
+/* ---------- My PTO ---------- */
+
+/* Gauge tracks follow the theme: visible against the card in light and dark (the ring's
+   track used to be an inline light colour that glowed in dark mode). */
+:root {
+  --pto-ring-track: #dfe6ef;
+}
+:root .pto-progress__track {
+  background: var(--pto-ring-track);
+  box-shadow: inset 0 0 0 1px var(--ds-border);
+}
+:root .pto-visual-card .margin-badge {
+  justify-self: start;
+  width: fit-content;
+}
+
+/* No matched record: a heading and a next step at body size, not a muted footnote. */
+:root .pto-empty {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.5rem 1.75rem;
+}
+:root .pto-empty h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+:root .pto-empty p {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+}
