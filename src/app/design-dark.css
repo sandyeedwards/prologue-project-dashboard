@@ -33,6 +33,15 @@
     --ds-focus: 0 0 0 2px #0f141b, 0 0 0 4px #5b9bff;
   }
 
+  /* Revenue Trends lines and their 12px end labels sit on the dark panel, so the series use the
+     lighter dark-theme hues (each passes 4.5:1 on #171d26). */
+  :root[data-theme="dark"] .historical-profit-chart {
+    --ds-series-revenue: #8db8ff;
+    --ds-series-cost: #f59a6c;
+    --ds-series-profit: #5cc9b8;
+    --ds-series-loss: #ff8f86;
+  }
+
   /* The active nav tab stays a white tab on the navy header, so its subtitle keeps dark ink. */
   :root[data-theme="dark"] .app-nav a.app-nav__link--active small {
     color: #4a5568;

@@ -497,6 +497,9 @@ export function FlexibleDateRangeFields({
       setHistoricalAttention(Boolean(detail.focus));
 
       if (detail.focus) {
+        // The fields usually sit in the closed Filters popover; open it so they can be seen.
+        const panel = rootRef.current?.closest("details");
+        if (panel && !panel.open) panel.open = true;
         requestAnimationFrame(() => {
           rootRef.current?.querySelector<HTMLInputElement>(".flexible-date__visible")?.focus();
         });

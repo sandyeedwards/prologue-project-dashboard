@@ -1020,3 +1020,61 @@ small {
 :root .chart-grid--project {
   align-items: start;
 }
+
+/* Screen-reader-only text. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Revenue Trends: the reconciliation caveat sits beside the range buttons, read before the totals. */
+:root .historical-profit-chart__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+:root .historical-profit-chart__integrity-warning {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+:root .historical-profit-chart__integrity-warning a {
+  color: inherit;
+  font-weight: 700;
+}
+/* The zoom hint is a short note at the end of the legend row. */
+:root .historical-profit-chart__legend .historical-profit-chart__zoom-help {
+  margin: 0 0 0 auto;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+/* Sized to the window so the $0 line and dates stay on screen; never below the viewBox height,
+   where its 12px labels would shrink. */
+:root .focused-report--revenue-trends .historical-profit-chart__svg {
+  height: clamp(470px, calc(100dvh - 330px), 640px);
+  min-height: 0;
+  max-height: none;
+}
+/* Tighter chrome on this one-screen page so a 1280x800 laptop shows the date axis too. */
+:root .focused-report--revenue-trends {
+  gap: 10px;
+  padding-top: 10px;
+}
+:root .focused-report--revenue-trends > .report-titlebar {
+  padding: 12px 20px;
+}
+:root .focused-report--revenue-trends > .focused-report__primary {
+  padding-top: 10px;
+}
+:root .focused-report--revenue-trends .historical-profit-chart__controls {
+  padding-bottom: 2px;
+}
