@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+
 export default function GlobalError({
+  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -8,16 +11,26 @@ export default function GlobalError({
 }) {
   return (
     <main className="shell app-state app-state--error">
-      <section>
-        <p className="eyebrow">Reporting interruption</p>
-        <h1>We could not load this report.</h1>
+      <section role="alert">
+        <h1>This page could not load</h1>
         <p>
-          The application encountered an unexpected error while preparing the requested project
-          data. Your source data has not been changed.
+          Something went wrong while preparing it. Nothing in Teamwork or the reports was changed.
+          Try again; if it keeps happening, tell an Admin
+          {error.digest ? " and give them the reference below" : ""}.
         </p>
-        <button className="button button--primary" type="button" onClick={() => reset()}>
-          Try again
-        </button>
+        <div className="app-state__actions">
+          <button className="button button--primary" type="button" onClick={() => reset()}>
+            Try again
+          </button>
+          <Link className="button button--secondary" href="/dashboard">
+            Go to Company Overview
+          </Link>
+        </div>
+        {error.digest ? (
+          <p className="app-state__reference">
+            Reference: <code>{error.digest}</code>
+          </p>
+        ) : null}
       </section>
     </main>
   );
