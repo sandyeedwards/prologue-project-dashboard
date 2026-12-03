@@ -409,14 +409,15 @@ export function DivergingProfitChart({ rows }: { rows: ProfitabilityRow[] }) {
   );
 }
 
-export function OperationalBreakdown({ rows }: { rows: ProfitabilityRow[] }) {
+/** Company totals across operational groups: fee, forecast cost, profit and margin. */
+export function OperationalTotals({ rows }: { rows: ProfitabilityRow[] }) {
   // Totals cover only rows with a known fee, forecast cost and profit, so every total describes
   // the same groups; incomplete rows are counted and noted rather than added as zero.
   const totals = totalProfitabilityRows(rows);
   const totalValue = (value: number | null) => (value === null ? MISSING : compactCurrency(value));
 
   return (
-    <div className="operational-breakdown">
+    <>
       <div className="operational-breakdown__metrics">
         <div>
           <span>{REPORT_LABELS.fee}</span>
@@ -448,6 +449,14 @@ export function OperationalBreakdown({ rows }: { rows: ProfitabilityRow[] }) {
             : "No group has a known fee, forecast cost and profit, so totals are missing."}
         </p>
       ) : null}
+    </>
+  );
+}
+
+export function OperationalBreakdown({ rows }: { rows: ProfitabilityRow[] }) {
+  return (
+    <div className="operational-breakdown">
+      <OperationalTotals rows={rows} />
       <div className="table-wrap operational-breakdown__table-wrap">
         <table className="data-table operational-breakdown__table">
           <thead>

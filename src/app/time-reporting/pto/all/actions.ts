@@ -88,3 +88,44 @@ export async function updatePtoAllowance(formData: FormData): Promise<void> {
   revalidatePath("/time-reporting/pto");
   revalidatePath("/time-reporting/pto/all");
 }
+
+export type PtoAllowanceFormState =
+  { status: "idle" } | { status: "saved"; message: string } | { status: "error"; message: string };
+
+/**
+ * Form wrapper for the allowance editor: the same validation as updatePtoAllowance, but a bad
+ * value comes back as a message beside the field instead of an error page, and a save is
+ * confirmed.
+ */
+export async function savePtoAllowance(
+  _previous: PtoAllowanceFormState,
+  formData: FormData,
+): Promise<PtoAllowanceFormState> {
+  // An empty box would otherwise be read as 0 days.
+  if (String(formData.get("allowanceDays") ?? "").trim() === "") {
+    return { status: "error", message: "Enter an allowance in days." };
+  }
+  const checked = updatePtoAllowanceSchema.safeParse({
+    personId: formData.get("personId"),
+    calendarYear: formData.get("calendarYear"),
+    allowanceDays: formData.get("allowanceDays"),
+  });
+  if (!checked.success) {
+    const issue = checked.error.issues[0];
+    const field = issue?.path[0];
+    return {
+      status: "error",
+      message:
+        field === "allowanceDays"
+          ? issue.code === "too_big"
+            ? "Enter at most 1,250 days."
+            : issue.code === "too_small"
+              ? "Enter 0 days or more."
+              : (issue.message ?? "Enter the allowance in days, in 0.5-day steps.")
+          : "This allowance could not be saved. Reload the page and try again.",
+    };
+  }
+  await updatePtoAllowance(formData);
+  const days = checked.data.allowanceDays;
+  return { status: "saved", message: `Saved: ${days} day${days === 1 ? "" : "s"}.` };
+}

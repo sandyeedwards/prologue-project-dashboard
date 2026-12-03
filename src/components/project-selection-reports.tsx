@@ -137,7 +137,7 @@ export function ProjectComparisonReport({
           className="compare-hours-panel"
           eyebrow="Effort comparison"
           title="Logged vs Estimated Hours by Project"
-          description="Estimate length shows relative workload across projects. Blue shows logged hours within the estimate; red shows work beyond the estimate."
+          description="Estimate length shows relative workload across projects. The solid bar is logged hours; the hatched orange end is time beyond the estimate."
         >
           <HoursCompletionSummary rows={effortRows} />
         </ChartPanel>
@@ -322,11 +322,28 @@ export function CombinedPortfolioReport({
     },
   }));
 
+  // The same reconciliation check the history tab shows, raised above the totals it qualifies.
+  const historySeries =
+    historicalSeries.find((item) => item.projectType === "All project types") ??
+    historicalSeries[0] ??
+    null;
+  const reconciliationGap =
+    historySeries && Math.abs(historySeries.reconciliationDifference) > 0.05
+      ? historySeries.reconciliationDifference
+      : null;
+
   return (
     <section
       className="selection-report selection-report--combine executive-combined-report"
       aria-label="Combined Project Report"
     >
+      {reconciliationGap !== null ? (
+        <p className="selection-report__provisional" role="note">
+          <strong>◆ Provisional:</strong> source transaction costs differ from these project totals
+          by {money(Math.abs(reconciliationGap))}, so the Historical tab&apos;s actual cost will not
+          match Current Costs below until the calculations are refreshed.
+        </p>
+      ) : null}
       <section className="executive-kpis combined-metrics" aria-label="Combined financial summary">
         <div className="executive-kpis__primary">
           <MetricCard
@@ -366,10 +383,14 @@ export function CombinedPortfolioReport({
             label={
               summary.provisionalCount ? REPORT_LABELS.marginCeiling : REPORT_LABELS.forecastMargin
             }
-            value={
-              <MarginBadge value={combinedMargin} provisional={summary.provisionalCount > 0} />
+            // A full-size figure like its neighbours; the badge keeps the band word and shape.
+            value={combinedMargin === null ? MISSING : `${combinedMargin.toFixed(1)}%`}
+            detail={
+              <>
+                <MarginBadge value={combinedMargin} provisional={summary.provisionalCount > 0} />{" "}
+                {knownFor(summary.forecastMarginKnownCount, summary.projectCount)}
+              </>
             }
-            detail={knownFor(summary.forecastMarginKnownCount, summary.projectCount)}
             help="Combined projected profit divided by combined client fees. This is not an average of the selected project margins."
           />
           <MetricCard
@@ -407,8 +428,8 @@ export function CombinedPortfolioReport({
             className="executive-report-grid__effort executive-support-row__effort"
             eyebrow="Effort exposure"
             title="Logged vs Estimated Hours by Group"
-            description="Estimate length shows relative workload across groups. Blue shows logged hours within the estimate; red shows work beyond the estimate."
-            help="Estimated hours come from the reporting estimate baseline for each operational group. Logged hours come from synced Teamwork time entries. Blue represents logged time within the estimate; red represents logged time beyond the estimate."
+            description="Estimate length shows relative workload across groups. The solid bar is logged hours; the hatched orange end is time beyond the estimate."
+            help="Estimated hours come from the reporting estimate baseline for each operational group. Logged hours come from synced Teamwork time entries. The solid bar is logged time; the hatched orange end is logged time beyond the estimate."
           >
             <HoursCompletionSummary rows={effortRows} />
           </ChartPanel>

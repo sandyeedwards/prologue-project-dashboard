@@ -18,11 +18,28 @@ function saveBlob(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
-export function PayrollExportButton({ csvUrl, pdfUrl }: { csvUrl: string; pdfUrl: string }) {
-  const [state, setState] = useState<"idle" | "working" | "error">("idle");
+/**
+ * Downloads the ADP CSV and the PDF summary. The button names exactly what it exports (type,
+ * period, scope) and the result is announced: which files were saved, or that it failed.
+ */
+export function PayrollExportButton({
+  csvUrl,
+  pdfUrl,
+  label,
+  periodLabel,
+}: {
+  csvUrl: string;
+  pdfUrl: string;
+  /** e.g. "Export PTO · Jul 16–31 · all employees" */
+  label: string;
+  periodLabel: string;
+}) {
+  const [state, setState] = useState<
+    { kind: "idle" } | { kind: "working" } | { kind: "done"; files: string[] } | { kind: "error" }
+  >({ kind: "idle" });
 
-  const exportTime = async () => {
-    setState("working");
+  const exportFiles = async () => {
+    setState({ kind: "working" });
     try {
       const [csvResponse, pdfResponse] = await Promise.all([
         fetch(csvUrl, { credentials: "same-origin" }),
@@ -30,14 +47,13 @@ export function PayrollExportButton({ csvUrl, pdfUrl }: { csvUrl: string; pdfUrl
       ]);
       if (!csvResponse.ok || !pdfResponse.ok) throw new Error("Export failed");
       const [csvBlob, pdfBlob] = await Promise.all([csvResponse.blob(), pdfResponse.blob()]);
-      saveBlob(csvBlob, responseFilename(csvResponse, "Prologue_Time_ADP.csv"));
-      window.setTimeout(
-        () => saveBlob(pdfBlob, responseFilename(pdfResponse, "Prologue_Time_Summary.pdf")),
-        180,
-      );
-      setState("idle");
+      const csvName = responseFilename(csvResponse, "Prologue_Time_ADP.csv");
+      const pdfName = responseFilename(pdfResponse, "Prologue_Time_Summary.pdf");
+      saveBlob(csvBlob, csvName);
+      window.setTimeout(() => saveBlob(pdfBlob, pdfName), 180);
+      setState({ kind: "done", files: [csvName, pdfName] });
     } catch {
-      setState("error");
+      setState({ kind: "error" });
     }
   };
 
@@ -46,16 +62,26 @@ export function PayrollExportButton({ csvUrl, pdfUrl }: { csvUrl: string; pdfUrl
       <button
         className="button button--primary"
         type="button"
-        onClick={exportTime}
-        disabled={state === "working"}
+        onClick={exportFiles}
+        disabled={state.kind === "working"}
       >
-        {state === "working" ? "Preparing files..." : "Export Time"}
+        {state.kind === "working"
+          ? "Preparing files…"
+          : state.kind === "error"
+            ? "Try export again"
+            : label}
       </button>
-      <small>
-        {state === "error"
-          ? "The export could not be prepared. Please try again."
-          : "Downloads the ADP preparation CSV and branded PDF summary."}
-      </small>
+      <p
+        className={`payroll-export-action__result payroll-export-action__result--${state.kind}`}
+        role={state.kind === "error" ? "alert" : "status"}
+        aria-live="polite"
+      >
+        {state.kind === "done"
+          ? `✓ Downloaded ${state.files.join(" and ")} for ${periodLabel}.`
+          : state.kind === "error"
+            ? "▲ The export could not be prepared, so nothing was downloaded. Try again; if it fails again, the server may be unavailable."
+            : "Downloads 2 files: the ADP CSV and a PDF summary."}
+      </p>
     </div>
   );
 }

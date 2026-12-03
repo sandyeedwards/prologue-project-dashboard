@@ -102,7 +102,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
       ? Math.max(project.loggedMinutes - project.canonicalEstimatedMinutes, 0)
       : null;
   const watchReasons = projectWatchReasons(project);
-  const projectPulse =
+  const projectPulseBase =
     project.healthBand === "RED"
       ? `Needs attention: ${watchReasons[0] ?? "delivery or forecast risk"}.`
       : project.healthBand === "AMBER"
@@ -176,6 +176,29 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
       progressPercent: numeric(group.progressPercent),
     };
   });
+  // "On track" is the health rating; when figures shown further down say otherwise (hours over
+  // estimate, groups over their budget, as the cost chart labels them), the headline says so too.
+  const groupsOverTarget = groupCostPerformanceRows.filter((row) => {
+    if (row.targetCoverage !== "COMPLETE" || row.target === null || row.target <= 0) return false;
+    const actual = Math.max(row.actual ?? 0, 0);
+    const forecast = row.forecast === null ? null : Math.max(row.forecast, actual);
+    return actual > row.target || (forecast !== null && forecast - row.target > 0.005);
+  }).length;
+  const pulseCaveats = [
+    overEstimateMinutes && hoursUsed !== null
+      ? `hours are ${Math.round(hoursUsed - 100)}% over estimate`
+      : null,
+    groupsOverTarget
+      ? `${groupsOverTarget} group${groupsOverTarget === 1 ? "" : "s"} over target`
+      : null,
+  ].filter(Boolean);
+  const caveatText = pulseCaveats.join(" and ");
+  const projectPulse =
+    project.healthBand === "GREEN" && caveatText
+      ? project.isProvisional
+        ? `${projectPulseBase} Note: ${caveatText}.`
+        : `Rated on track, but ${caveatText}.`
+      : projectPulseBase;
 
   return (
     <AppShell user={session.user}>
@@ -654,7 +677,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
                       <strong>{money(group.forecastCost)}</strong>
                     </span>
                   </div>
-                  <CoverageBadge value={group.targetCostCoverage} />
+                  <CoverageBadge value={group.targetCostCoverage} subject="Budget data" />
                   <span className="operation-group__toggle">
                     <span>View tasks</span>
                     <i aria-hidden="true" />
@@ -731,7 +754,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
                             <td>{money(task.projectedLaborCost)}</td>
                             <td>{money(task.actualLaborCost)}</td>
                             <td>
-                              <CoverageBadge value={task.assignmentCoverage} />
+                              <CoverageBadge value={task.assignmentCoverage} subject="Assignment" />
                               {task.assignmentCoverage === "MISSING" && !task.isOutsourced ? (
                                 <small className="table-subvalue table-subvalue--warning">
                                   Assignment cost unresolved

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { ZodError } from "zod";
 import { requireRole } from "@/lib/auth/session";
 import { parseAllHandsSettings } from "@/lib/all-hands/settings";
 import { getAllHandsSettings, saveAllHandsSettings } from "@/lib/all-hands/settings-data";
@@ -13,9 +13,8 @@ function values(form: FormData, name: string): string[] {
     .filter(Boolean);
 }
 
-/** Saves All-Hands settings. Lists are sent as "all" + "checked" so unchecking is saved too. */
-export async function updateAllHandsSettings(form: FormData): Promise<void> {
-  const session = await requireRole("ADMIN", "/admin/all-hands");
+/** The save itself. Lists are sent as "all" + "checked" so unchecking is saved too. */
+async function applyAllHandsSettings(form: FormData, actorUserId: string): Promise<void> {
   const current = await getAllHandsSettings();
 
   let excludedStageIds = current.excludedStageIds;
@@ -55,8 +54,37 @@ export async function updateAllHandsSettings(form: FormData): Promise<void> {
     personInitials,
     outlookEnabled: form.get("outlookEnabled") === "1",
   });
-  await saveAllHandsSettings(next, session.user.id);
+  await saveAllHandsSettings(next, actorUserId);
   revalidatePath("/all-hands");
   revalidatePath("/admin/all-hands");
-  redirect("/admin/all-hands?saved=1");
+}
+
+export type AllHandsSettingsFormState =
+  { status: "idle" } | { status: "saved"; message: string } | { status: "error"; message: string };
+
+/**
+ * Form version: the same save, but the outcome comes back beside the Save button and a failure
+ * keeps everything the admin entered.
+ */
+export async function saveAllHandsSettingsForm(
+  _previous: AllHandsSettingsFormState,
+  form: FormData,
+): Promise<AllHandsSettingsFormState> {
+  const session = await requireRole("ADMIN", "/admin/all-hands");
+  try {
+    await applyAllHandsSettings(form, session.user.id);
+    return {
+      status: "saved",
+      message: "Saved. The All-Hands page uses these settings from now on.",
+    };
+  } catch (error) {
+    console.error("All-Hands settings save failed", error);
+    return {
+      status: "error",
+      message:
+        error instanceof ZodError
+          ? "Not saved: check the target billable % (0 to 100, or blank) and the initials, then save again."
+          : "Not saved: something went wrong. Your changes are still here; try again.",
+    };
+  }
 }

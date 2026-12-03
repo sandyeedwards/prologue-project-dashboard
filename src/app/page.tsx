@@ -1,28 +1,31 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { PrologueBrand } from "@/components/prologue-brand";
 import { getSession } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  // Signed-in people go straight to their reports; this page is only the way in.
   const session = await getSession();
+  if (session) redirect("/dashboard");
+
   return (
     <main className="public-home">
       <section className="public-home__card">
         <PrologueBrand subtitle="Project intelligence for Prologue Systems" markHeight={112} />
         <div className="public-home__copy">
-          <p className="eyebrow">Forecast with confidence</p>
-          <h1>One trusted view of project performance.</h1>
+          <h1>Prologue’s internal project reporting</h1>
           <p className="lede">
-            Explore Teamwork project data, actual costs, forecast exposure, profitability, health,
-            and source-data quality in a secure internal workspace.
+            Project costs, margins and forecasts, hours and payroll, and the weekly All&#8209;Hands,
+            kept up to date from Teamwork.
           </p>
-          <Link
-            className="button button--primary button--large"
-            href={session ? "/dashboard" : "/login"}
-          >
-            {session ? "Open dashboard" : "Employee sign in"}
+          <Link className="button button--primary button--large" href="/login">
+            Sign in
           </Link>
+          <p className="public-home__note">
+            For Prologue Systems employees. Sign in with your Prologue Teamwork account.
+          </p>
         </div>
       </section>
     </main>

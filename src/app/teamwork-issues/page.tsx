@@ -196,6 +196,36 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
   const visibleIssueGroups = issueGroups.slice(0, groupLimit);
   const hiddenIssueGroupCount = issueGroups.length - visibleIssueGroups.length;
   const dataAsOf = syncDiagnostics?.lastSuccessfulCompletedAt ?? null;
+  // Filters narrow every tab. When any is on, each tab shows "N of total" so a filtered zero is
+  // never read as "nothing needs attention".
+  const activeFilters = [
+    query ? { key: "q", label: `Search “${query}”` } : null,
+    status !== "ALL" ? { key: "status", label: `Status ${status.toLowerCase()}` } : null,
+    severity !== "ALL" ? { key: "severity", label: `Severity ${severity.toLowerCase()}` } : null,
+    code !== "ALL" ? { key: "code", label: plainIssueTitle(code) } : null,
+    correctionPath !== "ALL"
+      ? { key: "path", label: `Path ${correctionPath.replaceAll("_", " ").toLowerCase()}` }
+      : null,
+    projectId ? { key: "project", label: "One project" } : null,
+    hostingPlatform !== "ALL" ? { key: "platform", label: hostingPlatform } : null,
+  ].filter((item): item is { key: string; label: string } => item !== null);
+  const filtersActive = activeFilters.length > 0;
+  const unfilteredOpen = scopedIssues.filter((issue) => issue.status === "OPEN");
+  const totals: Record<string, number | null> =
+    filtersActive && !hostingView
+      ? {
+          ATTENTION:
+            unfilteredOpen.filter(isAttentionIssue).length +
+            hostingDataIssues.filter((issue) => issue.severity !== "INFO").length,
+          REVIEW_UNPLANNED: unfilteredOpen.filter((issue) => issue.code === "UNPLANNED_ACTUAL_WORK")
+            .length,
+          REVIEWED: scopedIssues.filter((issue) => issue.status === "REVIEWED").length,
+          ALL: scopedIssues.length + hostingDataIssues.length,
+          HOSTING: hostingDataIssues.length,
+        }
+      : filtersActive
+        ? { HOSTING: hostingDataIssues.length }
+        : {};
   const tabs = [
     {
       view: "ATTENTION",
@@ -225,7 +255,7 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
       view: "HOSTING",
       active: hostingView,
       label: "Hosting Data",
-      count: hostingDataIssues.length,
+      count: filtersActive ? scopedHostingIssues.length : hostingDataIssues.length,
     },
   ];
 
@@ -266,6 +296,7 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
               {(fastCounts?.attention ?? attentionIssues.length) + hostingAttentionCount} need
               attention {"\u00b7"} {fastCounts?.unplannedOpen ?? unplannedReviewIssues.length}{" "}
               awaiting review {"\u00b7"} {fastCounts?.reviewed ?? reviewedIssues.length} reviewed
+              {filtersActive ? " (filtered)" : ""}
             </span>
           </div>
 
@@ -293,10 +324,32 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
                 href={issueViewHref(params, tab.view)}
                 aria-current={tab.active ? "page" : undefined}
               >
-                {tab.label} <b>{tab.count}</b>
+                {tab.label}{" "}
+                <b>
+                  {typeof totals[tab.view] === "number"
+                    ? `${tab.count} of ${totals[tab.view]}`
+                    : tab.count}
+                </b>
               </Link>
             ))}
           </nav>
+
+          {filtersActive ? (
+            <div className="issue-active-filters" role="status">
+              <span>Filters on:</span>
+              {activeFilters.map((filter) => (
+                <Link
+                  key={filter.key}
+                  className="issue-active-filters__chip"
+                  href={issueViewHref({ ...params, [filter.key]: undefined }, view)}
+                  aria-label={`Remove filter: ${filter.label}`}
+                >
+                  {filter.label} <span aria-hidden="true">×</span>
+                </Link>
+              ))}
+              <Link href={issueViewHref({}, view)}>Clear filters</Link>
+            </div>
+          ) : null}
 
           {projectId && !hostingView ? (
             <p className="section-description">
@@ -401,16 +454,29 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
           ) : null}
 
           <div className="issue-list">
-            {hostingView || visibleHostingIssues.length ? (
+            {hostingView ? (
               <HostingDataIssues
                 issues={visibleHostingIssues}
                 allIssues={hostingDataIssues}
-                showFilters={hostingView}
+                showFilters
                 query={query}
                 severity={severity}
                 code={code}
                 platform={hostingPlatform}
               />
+            ) : null}
+            {/* Two sources in one queue: counts first, project data before hosting data. */}
+            {!hostingView && visibleHostingIssues.length ? (
+              <p className="issue-source-summary">
+                <a href="#project-issues">Project data ({issues.length})</a>
+                {" \u00b7 "}
+                <a href="#hosting-issues">Hosting data ({visibleHostingIssues.length})</a>
+              </p>
+            ) : null}
+            {!hostingView && visibleHostingIssues.length && issues.length ? (
+              <h3 id="project-issues" className="issue-source-heading">
+                Project data <span>{issues.length}</span>
+              </h3>
             ) : null}
             {visibleIssueGroups.map((group) => (
               <section className="issue-project-group" key={group.projectId}>
@@ -432,6 +498,16 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
                       <div className="issue-card__simple-heading">
                         <div>
                           <strong>{plainIssueTitle(issue.code)}</strong>
+                          {/* Severity in words and a shape, not only the card's edge colour. */}
+                          <span
+                            className={`issue-severity issue-severity--${issue.severity.toLowerCase()}`}
+                          >
+                            {issue.severity === "ERROR"
+                              ? "Error"
+                              : issue.severity === "WARNING"
+                                ? "Warning"
+                                : "Info"}
+                          </span>
                           {issue.taskListName || issue.taskName ? (
                             <span>
                               {[issue.taskListName, issue.taskName].filter(Boolean).join(" · ")}
@@ -575,6 +651,23 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
               </section>
             ))}
 
+            {!hostingView && visibleHostingIssues.length ? (
+              <details id="hosting-issues" className="issue-source" open>
+                <summary className="issue-source-heading">
+                  Hosting data <span>{visibleHostingIssues.length}</span>
+                </summary>
+                <HostingDataIssues
+                  issues={visibleHostingIssues}
+                  allIssues={hostingDataIssues}
+                  showFilters={false}
+                  query={query}
+                  severity={severity}
+                  code={code}
+                  platform={hostingPlatform}
+                />
+              </details>
+            ) : null}
+
             {hiddenIssueGroupCount > 0 ? (
               <div className="empty-panel">
                 Showing {visibleIssueGroups.length} of {issueGroups.length} projects.{" "}
@@ -584,9 +677,22 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
 
             {!issues.length && !visibleHostingIssues.length && !hostingView ? (
               <div className="empty-panel">
-                {view === "REVIEW_UNPLANNED"
-                  ? "No unplanned-time items are waiting for review."
-                  : "No current reporting data issues match this view."}
+                {/* A filter that matches nothing is not the same as nothing to fix. */}
+                {filtersActive ? (
+                  <>
+                    No issues match these filters in {tabs.find((tab) => tab.active)?.label}.{" "}
+                    {typeof totals[view] === "number" && totals[view]
+                      ? `${totals[view]} ${totals[view] === 1 ? "is" : "are"} hidden by filters. `
+                      : ""}
+                    <Link href={issueViewHref({}, view)}>Clear filters</Link>
+                  </>
+                ) : view === "REVIEW_UNPLANNED" ? (
+                  "No unplanned-time items are waiting for review."
+                ) : view === "REVIEWED" ? (
+                  "No items have been reviewed yet."
+                ) : (
+                  `Nothing needs attention.${dataAsOf ? ` Checked against data as of ${reportingTimestamp(dataAsOf)}.` : ""}`
+                )}
               </div>
             ) : null}
           </div>

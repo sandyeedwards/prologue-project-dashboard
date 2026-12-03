@@ -46,19 +46,20 @@ export async function saveAgendaNotes(input: unknown): Promise<SaveAgendaResult>
       conflict: true,
       message: "This meeting was marked held, so its notes are locked. An admin can unlock it.",
     };
-  const notesJson = notes.data as Parameters<typeof sql.json>[0];
-  const json = sql.json(notesJson);
+  // JSON text cast to jsonb: Drizzle shares this client and turns off its JSON serializer, so
+  // sql.json() would send a raw object and fail.
+  const json = JSON.stringify(notes.data);
   const rows =
     parsed.data.version === 0
       ? await sql<{ version: number; updatedAt: Date }[]>`
           insert into all_hands_notes (week_start, notes, version, updated_by_user_id)
-          values (${weekStart}::date, ${json}, 1, ${userId})
+          values (${weekStart}::date, ${json}::jsonb, 1, ${userId})
           on conflict (week_start) do nothing
           returning version, updated_at as "updatedAt"
         `
       : await sql<{ version: number; updatedAt: Date }[]>`
           update all_hands_notes
-          set notes = ${json}, version = version + 1, updated_by_user_id = ${userId},
+          set notes = ${json}::jsonb, version = version + 1, updated_by_user_id = ${userId},
             updated_at = now()
           where week_start = ${weekStart}::date and version = ${parsed.data.version}
           returning version, updated_at as "updatedAt"
@@ -71,14 +72,14 @@ export async function saveAgendaNotes(input: unknown): Promise<SaveAgendaResult>
       message:
         "Someone else saved this week's notes after you opened the page. Copy anything you need, then reload to see their changes.",
     };
-  await recordHistory(weekStart, saved.version, notesJson, userId);
+  await recordHistory(weekStart, saved.version, json, userId);
   await sql`
     insert into audit_log (actor_user_id, action, entity_type, entity_id, after)
     values (${userId}, 'ALL_HANDS_NOTES_SAVED', 'all_hands_notes', ${weekStart},
-      ${sql.json({ version: saved.version })})
+      ${JSON.stringify({ version: saved.version })}::jsonb)
   `;
   revalidatePath("/all-hands");
-  return { ok: true, version: saved.version, savedAt: saved.updatedAt.toISOString() };
+  return { ok: true, version: saved.version, savedAt: new Date(saved.updatedAt).toISOString() };
 }
 
 /**
@@ -88,13 +89,14 @@ export async function saveAgendaNotes(input: unknown): Promise<SaveAgendaResult>
 async function recordHistory(
   weekStart: string,
   version: number,
-  notes: Parameters<ReturnType<typeof getSqlClient>["json"]>[0],
+  /** The notes as JSON text. */
+  notes: string,
   userId: string,
 ): Promise<void> {
   const sql = getSqlClient();
   const merged = await sql`
     update all_hands_notes_history
-    set notes = ${sql.json(notes)}, version = ${version}, saved_at = now()
+    set notes = ${notes}::jsonb, version = ${version}, saved_at = now()
     where id = (
       select id from all_hands_notes_history
       where week_start = ${weekStart}::date
@@ -107,6 +109,6 @@ async function recordHistory(
   if (merged.length) return;
   await sql`
     insert into all_hands_notes_history (week_start, version, notes, saved_by_user_id)
-    values (${weekStart}::date, ${version}, ${sql.json(notes)}, ${userId})
+    values (${weekStart}::date, ${version}, ${notes}::jsonb, ${userId})
   `;
 }

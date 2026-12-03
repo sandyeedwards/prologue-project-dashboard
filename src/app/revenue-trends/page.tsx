@@ -40,6 +40,7 @@ export default async function RevenueTrendsPage({ searchParams }: { searchParams
                 : undefined
             }
             defaultRange="6M"
+            isAdmin={session.user.role === "ADMIN"}
           />
         </section>
       </main>

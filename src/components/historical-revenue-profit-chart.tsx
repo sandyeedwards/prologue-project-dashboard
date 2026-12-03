@@ -284,10 +284,13 @@ export function HistoricalRevenueProfitChart({
   series,
   initialDateRange,
   defaultRange = "LIFE",
+  isAdmin = false,
 }: {
   series: HistoricalProfitSeries[];
   initialDateRange?: { from?: string; to?: string };
   defaultRange?: Exclude<RangeId, "CUSTOM">;
+  /** Admins get a link to fix a reconciliation gap; viewers are told how to read it. */
+  isAdmin?: boolean;
 }) {
   const initialCustomRange =
     initialDateRange?.from && initialDateRange?.to
@@ -627,8 +630,9 @@ export function HistoricalRevenueProfitChart({
     clearInspection();
 
     if (option.id === "CUSTOM") {
+      // Opens the Filters panel at its date fields. The chart keeps the current range until
+      // both dates are valid, rather than jumping to a range nobody chose.
       const external = readExternalDateFields();
-      setRange("CUSTOM");
       syncExternalDateFields(external.from, external.to, "custom", true);
       if (
         external.from &&
@@ -637,13 +641,12 @@ export function HistoricalRevenueProfitChart({
         (!availableStartDate || external.from >= availableStartDate) &&
         (!availableEndDate || external.to <= availableEndDate)
       ) {
+        setRange("CUSTOM");
         setCustomRange(external);
-        setCustomPrompt(
-          "Adjust the highlighted Project date fields above to refine this custom range.",
-        );
+        setCustomPrompt("Adjust Project date from and through in the Filters panel to refine it.");
       } else {
         setCustomPrompt(
-          "Enter Project date from and Project date through above. The fields are highlighted for a custom historical range.",
+          "Enter Project date from and through in the Filters panel; the chart updates when both are set.",
         );
       }
       return;
@@ -731,6 +734,18 @@ export function HistoricalRevenueProfitChart({
             Reset range
           </button>
         </div>
+        {/* Read before the totals, not after: shown beside the range buttons. */}
+        {selectedSeries && Math.abs(selectedSeries.reconciliationDifference) > 0.05 ? (
+          <p className="historical-profit-chart__integrity-warning" role="alert">
+            <strong>Provisional:</strong> source costs differ from the project totals by{" "}
+            {fullCurrency(selectedSeries.reconciliationDifference)}.{" "}
+            {isAdmin ? (
+              <a href="/admin/calculations">Refresh and verify calculations</a>
+            ) : (
+              "An admin needs to refresh the calculations."
+            )}
+          </p>
+        ) : null}
       </div>
 
       {customPrompt ? (
@@ -739,10 +754,6 @@ export function HistoricalRevenueProfitChart({
         </p>
       ) : null}
 
-      <p className="historical-profit-chart__zoom-help">
-        Press and drag across the graph to zoom, or click once to set a starting point and click
-        again to finish. Press Escape to cancel.
-      </p>
       {zoomMessage ? (
         <p className="historical-profit-chart__zoom-status" aria-live="polite">
           {zoomMessage}
@@ -769,6 +780,9 @@ export function HistoricalRevenueProfitChart({
         <span>
           <i className="historical-profit-chart__legend-line historical-profit-chart__legend-line--forecast-net" />
           Forecasted net profit
+        </span>
+        <span className="historical-profit-chart__zoom-help">
+          Drag, or click twice, to zoom · Esc cancels
         </span>
       </div>
 
@@ -1032,6 +1046,12 @@ export function HistoricalRevenueProfitChart({
             />
           </svg>
 
+          {/* Announces the inspected values; the legend and tooltip are visual only. */}
+          <p className="visually-hidden" aria-live="polite" aria-atomic="true">
+            {hoveredPoint
+              ? `${formatDate(hoveredPoint.date)}: gross revenue ${fullCurrency(hoveredPoint.grossRevenue)}, actual cost to date ${fullCurrency(hoveredPoint.actualCostToDate)}, anticipated cost to date ${fullCurrency(hoveredPoint.anticipatedCostToDate)}, net profit to date ${fullCurrency(hoveredPoint.netProfitToDate)}, forecasted net profit ${fullCurrency(hoveredPoint.forecastNetProfitToDate)}.`
+              : ""}
+          </p>
           {hoveredPoint && tooltipPosition ? (
             <div
               className="historical-profit-chart__tooltip"
@@ -1125,13 +1145,6 @@ export function HistoricalRevenueProfitChart({
         <div className="chart-empty">No project history is available for this date range.</div>
       )}
 
-      {selectedSeries && Math.abs(selectedSeries.reconciliationDifference) > 0.05 ? (
-        <p className="historical-profit-chart__integrity-warning" role="alert">
-          Source transaction costs differ from the latest project-metric total by{" "}
-          {fullCurrency(selectedSeries.reconciliationDifference)}. Run the calculation refresh and
-          verification commands before relying on this historical result.
-        </p>
-      ) : null}
       <details className="historical-profit-chart__methodology">
         <summary>About this chart</summary>
         <p>

@@ -2,7 +2,11 @@ import { AppShell } from "@/components/app-shell";
 import { FinancialReportFilters } from "@/components/financial-report-filters";
 import { HoursCompletionSummary } from "@/components/hours-completion-summary";
 import { PortfolioFinancialComposition } from "@/components/portfolio-financial-composition";
-import { ChartPanel, PortfolioAnalysisDisclosure } from "@/components/reporting-charts";
+import {
+  ChartPanel,
+  OperationalTotals,
+  PortfolioAnalysisDisclosure,
+} from "@/components/reporting-charts";
 import { requireUser } from "@/lib/auth/session";
 import { getFinancialPageData } from "@/lib/reporting/financial-page-data";
 import { dateLabel } from "@/lib/reporting/format";
@@ -37,6 +41,12 @@ export default async function OperationalPerformancePage({
           </div>
         </section>
         <section className="report-section focused-report__primary">
+          {/* The company total first: what a profitability review asks for before the groups. */}
+          {data.profitabilityRows.length ? (
+            <div className="operational-breakdown operational-breakdown--summary">
+              <OperationalTotals rows={data.profitabilityRows} />
+            </div>
+          ) : null}
           <PortfolioFinancialComposition
             rows={data.profitabilityRows}
             variant="groups"
@@ -46,7 +56,7 @@ export default async function OperationalPerformancePage({
         <ChartPanel
           eyebrow="Effort exposure"
           title="Logged vs Estimated Hours by Group"
-          description="Compare workload and overrun exposure across operational groups. Blue shows logged work within estimate; red shows work beyond estimate."
+          description="Compare workload and overrun exposure across operational groups. Solid bars are logged hours; the hatched orange end is time beyond the estimate."
           help="Estimated hours come from the reporting estimate baseline for each operational group. Logged hours come from synchronized Teamwork time entries."
         >
           <HoursCompletionSummary rows={data.effortRows} />

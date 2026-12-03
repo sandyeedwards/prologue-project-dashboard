@@ -45,10 +45,11 @@ export async function markMeetingHeld(weekStartInput: unknown): Promise<MeetingA
     numbers,
     notes,
   };
-  const value = sql.json(JSON.parse(JSON.stringify(snapshot)));
+  // JSON text cast to jsonb: Drizzle turns off sql.json() on this shared client.
+  const value = JSON.stringify(snapshot);
   await sql`
     insert into all_hands_meetings (week_start, held_at, held_by_user_id, snapshot, locked)
-    values (${weekStart}::date, now(), ${session.user.id}, ${value}, true)
+    values (${weekStart}::date, now(), ${session.user.id}, ${value}::jsonb, true)
     on conflict (week_start) do update
       set held_at = now(), held_by_user_id = excluded.held_by_user_id,
         snapshot = excluded.snapshot, locked = true, unlocked_at = null,

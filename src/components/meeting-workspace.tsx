@@ -962,7 +962,8 @@ export function MeetingWorkspace({
             <h2>Active project review</h2>
             <p>
               What needs attention, what is coming up, and where each project is projected to
-              finish.
+              finish. This review has its own filters below; the summary filters above do not apply
+              here.
             </p>
             <small>
               Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
@@ -1261,9 +1262,12 @@ export function MeetingWorkspace({
                         <small>{project.dueThisWeek} due this week</small>
                       </div>
                       <div data-label="Logged / estimated">
+                        {/* Uncalculated: say "Missing" once, with the reason, not on every line. */}
                         <strong>{hours(project.metrics?.loggedMinutes)}</strong>
                         <small>
-                          of {hours(project.metrics?.canonicalEstimatedMinutes)} estimated
+                          {project.metrics
+                            ? `of ${hours(project.metrics.canonicalEstimatedMinutes)} estimated`
+                            : "not calculated yet"}
                         </small>
                       </div>
                       <div data-label="Projected hours">
@@ -1297,8 +1301,12 @@ export function MeetingWorkspace({
                           {profitText(project.metrics?.forecastProfit)}
                         </strong>
                         <small>
-                          {percent(project.metrics?.forecastMarginPercent)} margin
-                          {project.metrics?.isProvisional ? " · provisional" : ""}
+                          {project.metrics ? (
+                            <>
+                              {percent(project.metrics.forecastMarginPercent)} margin
+                              {project.metrics.isProvisional ? " · provisional" : ""}
+                            </>
+                          ) : null}
                         </small>
                       </div>
                       <div data-label="Issues" className={styles.issuesCell}>
