@@ -38,6 +38,9 @@
   --ds-series-nonbillable: #9aa5b4;
   /* Hours: neutral ink, so effort charts never borrow the fee blue or the loss red. */
   --ds-series-hours: #52627a;
+  /* Non-billable time: neutrals, so time off and internal work never read as a problem. */
+  --ds-series-special: #6b7a8f;
+  --ds-series-out: #b3a28c;
 
   /* Status (badges only, always with a word or icon) */
   --ds-good: #15803d;
@@ -1129,4 +1132,82 @@ small {
   margin-bottom: 1rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--ds-border);
+}
+
+/* ---------- Time & Payroll ---------- */
+
+/* Time categories use the system series: billable blue, office light blue, and neutrals for
+   the rest (replaces the layered v8-v11 overrides). A 1px surface gap separates segments. */
+:root .time-reporting-swatch--billable,
+:root .time-reporting-bar__segment--billable {
+  background: var(--ds-series-billable);
+}
+:root .time-reporting-swatch--office,
+:root .time-reporting-bar__segment--office {
+  background: var(--ds-series-office);
+}
+:root .time-reporting-swatch--special,
+:root .time-reporting-bar__segment--special {
+  background: var(--ds-series-special);
+}
+:root .time-reporting-swatch--out,
+:root .time-reporting-bar__segment--out {
+  background: var(--ds-series-out);
+}
+:root .time-reporting-swatch--other,
+:root .time-reporting-bar__segment--other {
+  background: var(--ds-series-nonbillable);
+}
+:root .time-reporting-bar__segment + .time-reporting-bar__segment {
+  box-shadow: inset 1px 0 0 var(--ds-surface);
+}
+:root .time-reporting-category--out-of-office {
+  border-color: var(--dm-border-e2dbd0, #e2dbd0);
+  color: var(--dm-text-6e6352, #6e6352);
+  background: var(--dm-bg-f6f3ef, #f6f3ef);
+}
+:root .time-reporting-category--other-non-billable {
+  border-color: var(--ds-border);
+  color: var(--ds-text-muted);
+  background: var(--ds-surface-subtle);
+}
+
+/* The expected-hours marker follows the text colour, so it stays visible in dark mode. */
+:root .time-reporting-target-key,
+:root .time-reporting-bar__expected-marker {
+  background: var(--ds-text);
+}
+
+/* Hover card: rows without a colour key (Logged vs Expected, Clerical, PTO) use two columns. */
+:root .time-reporting-hover-card__rows > span:not(:has(i)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Expandable employee and project rows show a chevron that turns when open. */
+:root .time-reporting-employee-breakdown > summary::after,
+:root .time-reporting-breakdown__project > summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.75rem;
+  border-right: 2px solid var(--ds-text-muted);
+  border-bottom: 2px solid var(--ds-text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 150ms ease-out;
+}
+:root .time-reporting-employee-breakdown[open] > summary::after,
+:root .time-reporting-breakdown__project[open] > summary::after {
+  transform: rotate(225deg) translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root .time-reporting-employee-breakdown > summary::after,
+  :root .time-reporting-breakdown__project > summary::after {
+    transition: none;
+  }
+}
+
+/* One clear control in the project search: the app's ×, not the browser's as well. */
+:root .time-reporting-project-filter__search input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }
