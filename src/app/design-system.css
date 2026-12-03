@@ -1852,3 +1852,148 @@ small {
 :root .labor-table__muted {
   color: var(--ds-text-muted);
 }
+
+/* ---------- Guide ---------- */
+
+:root .guide-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .guide-section {
+  margin-bottom: 1.75rem;
+  scroll-margin-top: 9rem;
+}
+:root .guide-section > h2,
+:root .guide-section .section-heading h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+}
+:root .guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+:root .guide-card {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 10px);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow);
+  color: var(--ds-text);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+:root .guide-card--wide {
+  max-width: 75ch;
+}
+:root .guide-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+:root .guide-card p {
+  margin: 0 0 0.75rem;
+}
+:root .guide-card p:last-child {
+  margin-bottom: 0;
+}
+:root .guide-key {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 0 0.75rem;
+}
+:root .guide-key > div {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+:root .guide-key dt {
+  display: flex;
+  align-items: center;
+  min-height: 1.4rem;
+}
+:root .guide-key dd {
+  margin: 0;
+}
+:root .guide-shape {
+  font-size: 1rem;
+  font-weight: 700;
+}
+:root .guide-shape--good {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .guide-shape--watch {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .guide-shape--problem {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .guide-shape--missing {
+  color: var(--ds-text-muted);
+}
+:root .guide-swatch {
+  display: inline-block;
+  width: 2.5rem;
+  height: 0.85rem;
+  border-radius: 3px;
+}
+:root .guide-swatch--revenue {
+  background: var(--ds-series-revenue);
+}
+:root .guide-swatch--cost {
+  background: var(--ds-series-cost);
+}
+:root .guide-swatch--remaining {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-remaining) 0 5px,
+    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+  );
+}
+:root .guide-swatch--profit {
+  background: var(--ds-series-profit);
+}
+:root .guide-swatch--loss {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+:root .guide-swatch--hours {
+  background:
+    linear-gradient(90deg, var(--ds-series-hours) 0 70%, transparent 70%),
+    repeating-linear-gradient(-45deg, var(--ds-series-cost) 0 4px, #f5b48f 4px 7px);
+}
+:root .guide-pages {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 75ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .guide-pages li {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+:root .guide-pages a {
+  font-weight: 700;
+}
+:root .guide-rules {
+  display: grid;
+  gap: 0.75rem;
+}
+:root .guide-rules dt {
+  font-weight: 700;
+}
+:root .guide-rules dd {
+  margin: 0.1rem 0 0;
+}
+:root .guide-page .tool-card p {
+  text-wrap: pretty;
+}
