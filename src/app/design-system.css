@@ -2408,3 +2408,20 @@ small {
   font-size: 0.875rem;
   text-wrap: pretty;
 }
+
+/* ---------- Sign in ---------- */
+
+/* Phones: a shorter brand panel so Continue with Teamwork is on the first screen. */
+@media (max-width: 640px) {
+  :root .auth-card__brand-panel {
+    padding-block: 22px;
+  }
+  :root .auth-card__brand-panel p {
+    margin-top: 14px;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  :root .auth-card__content {
+    padding-block: 24px;
+  }
+}
