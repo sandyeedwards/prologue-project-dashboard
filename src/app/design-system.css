@@ -938,3 +938,16 @@ small {
     display: none;
   }
 }
+
+/* Company Overview: which projects the summary figures are based on. */
+:root .company-pulse__basis {
+  margin: 0;
+  color: var(--ds-text-muted, var(--muted));
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* In-page links (#meeting, #profit-forecast…) land below the sticky header, not under it. */
+:root .executive-dashboard section[id] {
+  scroll-margin-top: 9rem;
+}

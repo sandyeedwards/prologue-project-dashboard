@@ -16,7 +16,59 @@ import {
   resolveProfitabilityRow,
   type ResolvedProfitabilityRow,
 } from "@/lib/reporting/forecast-position";
-import { MISSING, REPORT_LABELS as L } from "@/lib/reporting/labels";
+import { MISSING, REPORT_LABELS } from "@/lib/reporting/labels";
+
+/**
+ * "forecast" for projects still running; "final" for finished projects, where the same figures
+ * from the latest calculation are worded as an outcome rather than a projection.
+ */
+export type CompositionOutcome = "forecast" | "final";
+
+const FORECAST_LABELS: Record<
+  | "fee"
+  | "currentCosts"
+  | "estimatedRemainingCosts"
+  | "forecastCost"
+  | "projectedProfit"
+  | "projectedLoss"
+  | "forecastMargin",
+  string
+> = {
+  fee: REPORT_LABELS.fee,
+  currentCosts: REPORT_LABELS.currentCosts,
+  estimatedRemainingCosts: REPORT_LABELS.estimatedRemainingCosts,
+  forecastCost: REPORT_LABELS.forecastCost,
+  projectedProfit: REPORT_LABELS.projectedProfit,
+  projectedLoss: REPORT_LABELS.projectedLoss,
+  forecastMargin: REPORT_LABELS.forecastMargin,
+};
+
+type CompositionLabels = typeof FORECAST_LABELS;
+
+const FINAL_LABELS: CompositionLabels = {
+  fee: REPORT_LABELS.fee,
+  currentCosts: "Recorded Costs",
+  estimatedRemainingCosts: "Remaining Estimate",
+  forecastCost: "Total Cost",
+  projectedProfit: "Profit",
+  projectedLoss: "Loss",
+  forecastMargin: "Margin",
+};
+
+function outcomeLabels(outcome: CompositionOutcome): CompositionLabels {
+  return outcome === "final" ? FINAL_LABELS : FORECAST_LABELS;
+}
+
+function rowProfitLabel(
+  row: ProfitabilityRow,
+  values: ResolvedRow,
+  outcome: CompositionOutcome,
+): string {
+  if (outcome === "forecast") return profitLabel(row, values);
+  return values.known.profit && values.profit < 0
+    ? FINAL_LABELS.projectedLoss
+    : FINAL_LABELS.projectedProfit;
+}
 
 function finite(value: number | null | undefined): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -56,14 +108,19 @@ function shown(value: number, known: boolean): string {
   return known ? fullCurrency(value) : MISSING;
 }
 
-function ariaLabel(row: ProfitabilityRow, values: ResolvedRow): string {
+function ariaLabel(
+  row: ProfitabilityRow,
+  values: ResolvedRow,
+  outcome: CompositionOutcome,
+): string {
+  const L = outcomeLabels(outcome);
   return [
     row.label,
     row.detail,
     `${L.fee} ${shown(values.revenue, values.known.revenue)}.`,
     `${L.currentCosts} ${shown(values.actual, values.known.actual)}.`,
     `${L.estimatedRemainingCosts} ${shown(values.remaining, values.known.remaining)}.`,
-    `${profitLabel(row, values)} ${shown(values.profit, values.known.profit)}.`,
+    `${rowProfitLabel(row, values, outcome)} ${shown(values.profit, values.known.profit)}.`,
     `${L.forecastMargin} ${formatMargin(values.margin)}.`,
     row.provisional ? "Provisional: missing inputs may increase costs." : null,
   ]
@@ -76,12 +133,15 @@ function CompositionRow({
   maximumOverrunRatio,
   hero = false,
   showHeroMetrics = true,
+  outcome,
 }: {
   row: ProfitabilityRow;
   maximumOverrunRatio: number;
   hero?: boolean;
   showHeroMetrics?: boolean;
+  outcome: CompositionOutcome;
 }) {
+  const L = outcomeLabels(outcome);
   const tooltipId = useId();
   const plotRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<{ x: number; y: number } | null>(null);
@@ -165,7 +225,7 @@ function CompositionRow({
             <strong>{shown(values.remaining, values.known.remaining)}</strong>
           </span>
           <span className={profitTone(row, values)}>
-            <small>{profitLabel(row, values)}</small>
+            <small>{rowProfitLabel(row, values, outcome)}</small>
             <strong>{shown(values.profit, values.known.profit)}</strong>
           </span>
           <span>
@@ -181,7 +241,7 @@ function CompositionRow({
           style={style}
           role="img"
           tabIndex={0}
-          aria-label={ariaLabel(row, values)}
+          aria-label={ariaLabel(row, values, outcome)}
           aria-describedby={tooltip ? tooltipId : undefined}
           onPointerEnter={onPointerMove}
           onPointerMove={onPointerMove}
@@ -248,7 +308,7 @@ function CompositionRow({
               <div className={profitTone(row, values)}>
                 <dt>
                   <i />
-                  {profitLabel(row, values)}
+                  {rowProfitLabel(row, values, outcome)}
                 </dt>
                 <dd>{shown(values.profit, values.known.profit)}</dd>
               </div>
@@ -264,7 +324,7 @@ function CompositionRow({
       {!hero ? (
         <div className={`portfolio-composition__outcome ${profitTone(row, values)}`}>
           <strong>{values.known.profit ? compactCurrency(values.profit) : MISSING}</strong>
-          <small>{profitLabel(row, values)}</small>
+          <small>{rowProfitLabel(row, values, outcome)}</small>
           <span>{formatMargin(values.margin)} margin</span>
         </div>
       ) : null}
@@ -277,6 +337,7 @@ function CompositionRow({
  * size reads against delivery work, and never coloured as a loss.
  */
 function CostOnlyRow({ row, scale }: { row: ProfitabilityRow; scale: number }) {
+  const L = FORECAST_LABELS;
   const values = resolveRow(row);
   const width = (value: number) => `${Math.min(Math.max(value / Math.max(scale, 1), 0), 1) * 100}%`;
   const style = {
@@ -325,12 +386,15 @@ export function PortfolioFinancialComposition({
   variant = "groups",
   showHeroMetrics = true,
   emptyMessage = "No complete financial position is available.",
+  outcome = "forecast",
 }: {
   rows: ProfitabilityRow[];
   variant?: "total" | "groups";
   showHeroMetrics?: boolean;
   emptyMessage?: string;
+  outcome?: CompositionOutcome;
 }) {
+  const L = outcomeLabels(outcome);
   const available = rows.filter(
     (row) => finite(row.revenue) || finite(row.actualCost) || finite(row.cost),
   );
@@ -383,6 +447,7 @@ export function PortfolioFinancialComposition({
               maximumOverrunRatio={maximumOverrunRatio}
               hero={variant === "total"}
               showHeroMetrics={showHeroMetrics}
+              outcome={outcome}
             />
           ),
         )}
