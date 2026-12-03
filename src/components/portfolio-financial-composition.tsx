@@ -134,12 +134,15 @@ function CompositionRow({
   hero = false,
   showHeroMetrics = true,
   outcome,
+  share = 1,
 }: {
   row: ProfitabilityRow;
   maximumOverrunRatio: number;
   hero?: boolean;
   showHeroMetrics?: boolean;
   outcome: CompositionOutcome;
+  /** This row's fee as a share of the largest fee shown, so group bars share one scale. */
+  share?: number;
 }) {
   const L = outcomeLabels(outcome);
   const tooltipId = useId();
@@ -168,14 +171,15 @@ function CompositionRow({
           100 - revenueBoundary,
         )
       : 0;
+  const k = Math.min(Math.max(share, 0), 1);
   const style = {
-    "--portfolio-actual-width": `${actualInsideRatio * revenueBoundary}%`,
-    "--portfolio-remaining-left": `${actualInsideRatio * revenueBoundary}%`,
-    "--portfolio-remaining-width": `${remainingInsideRatio * revenueBoundary}%`,
-    "--portfolio-profit-left": `${Math.min(values.forecastCost / Math.max(revenue, 1), 1) * revenueBoundary}%`,
-    "--portfolio-profit-width": `${profitRatio * revenueBoundary}%`,
-    "--portfolio-revenue-boundary": `${revenueBoundary}%`,
-    "--portfolio-loss-width": `${overrunWidth}%`,
+    "--portfolio-actual-width": `${actualInsideRatio * revenueBoundary * k}%`,
+    "--portfolio-remaining-left": `${actualInsideRatio * revenueBoundary * k}%`,
+    "--portfolio-remaining-width": `${remainingInsideRatio * revenueBoundary * k}%`,
+    "--portfolio-profit-left": `${Math.min(values.forecastCost / Math.max(revenue, 1), 1) * revenueBoundary * k}%`,
+    "--portfolio-profit-width": `${profitRatio * revenueBoundary * k}%`,
+    "--portfolio-revenue-boundary": `${revenueBoundary * k}%`,
+    "--portfolio-loss-width": `${overrunWidth * k}%`,
   } as CSSProperties;
 
   const positionTooltip = (clientX: number, clientY: number) => {
@@ -260,6 +264,16 @@ function CompositionRow({
         <div className="portfolio-composition__meta">
           <span>
             {L.fee} <strong>{shown(values.revenue, values.known.revenue)}</strong>
+            {/* Group rows show their costs as text: on a shared screen nobody hovers. */}
+            {!hero ? (
+              <>
+                {" · "}
+                {L.currentCosts} <strong>{shown(values.actual, values.known.actual)}</strong>
+                {" · "}
+                {L.estimatedRemainingCosts}{" "}
+                <strong>{shown(values.remaining, values.known.remaining)}</strong>
+              </>
+            ) : null}
           </span>
           <span>
             {L.forecastCost}{" "}
@@ -448,6 +462,11 @@ export function PortfolioFinancialComposition({
               hero={variant === "total"}
               showHeroMetrics={showHeroMetrics}
               outcome={outcome}
+              share={
+                variant === "groups" && profitabilityPlotComplete(resolveRow(row))
+                  ? resolveRow(row).revenue / scale
+                  : 1
+              }
             />
           ),
         )}

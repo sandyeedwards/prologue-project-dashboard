@@ -36,6 +36,8 @@
   --ds-series-billable: #2563c9;
   --ds-series-office: #93b4e6;
   --ds-series-nonbillable: #9aa5b4;
+  /* Hours: neutral ink, so effort charts never borrow the fee blue or the loss red. */
+  --ds-series-hours: #52627a;
 
   /* Status (badges only, always with a word or icon) */
   --ds-good: #15803d;
@@ -1077,4 +1079,54 @@ small {
 }
 :root .focused-report--revenue-trends .historical-profit-chart__controls {
   padding-bottom: 2px;
+}
+
+/* ---------- Operational Performance ---------- */
+
+/* Profit Drivers: teal profit and hatched red loss, like every other money chart. The lanes are
+   neutral; red appears only where a group actually lost money. */
+:root .diverging-profit__plot {
+  background: linear-gradient(
+    90deg,
+    transparent 0 calc(var(--diverging-loss-lane, 50%) - 1px),
+    var(--ds-border-strong, #c3ccd8) calc(var(--diverging-loss-lane, 50%) - 1px)
+      calc(var(--diverging-loss-lane, 50%) + 1px),
+    transparent calc(var(--diverging-loss-lane, 50%) + 1px) 100%
+  );
+  background-color: var(--ds-surface-subtle);
+}
+:root .diverging-profit__bar--profit {
+  background: var(--ds-series-profit-soft);
+}
+:root .diverging-profit__bar--loss {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+:root .diverging-profit__value,
+:root .operational-breakdown__total--profit,
+:root .operational-breakdown__profit {
+  color: var(--ds-series-profit);
+}
+
+/* Hours: flat neutral logged bar; time beyond the estimate is hatched in the cost colour. */
+:root .hours-completion__fill,
+:root .hours-completion__track--near .hours-completion__fill,
+:root .hours-completion__track--over .hours-completion__fill,
+:root .hours-completion__swatch--fill {
+  background: var(--ds-series-hours);
+}
+:root .hours-completion__overrun,
+:root .hours-completion__swatch--overrun {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-cost) 0 4px,
+    var(--dm-bg-f5b48f, #f5b48f) 4px 7px
+  );
+  box-shadow: none;
+}
+
+/* The company total above the group bars. */
+:root .operational-breakdown--summary {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--ds-border);
 }
