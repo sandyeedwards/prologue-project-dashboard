@@ -992,3 +992,31 @@ small {
   font-size: 0.75rem;
   text-align: right;
 }
+
+/* Cost against target: the same cost colours as the Profit Forecast (dark orange current,
+   hatched light orange remaining, hatched red above target). */
+:root .cost-performance__actual,
+:root .cost-performance-chart .chart-tone--navy {
+  background: var(--ds-series-cost);
+}
+:root .cost-performance__remaining,
+:root .cost-performance-chart .chart-tone--amber {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-remaining) 0 5px,
+    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+  );
+}
+:root .cost-performance__overrun,
+:root .cost-performance__overrun-key {
+  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+}
+:root .cost-performance__remaining,
+:root .cost-performance__overrun {
+  box-shadow: inset 2px 0 0 var(--dm-shadow-ffffff, #fff);
+}
+
+/* Project detail: the hours card keeps its own height instead of stretching to the cost card. */
+:root .chart-grid--project {
+  align-items: start;
+}

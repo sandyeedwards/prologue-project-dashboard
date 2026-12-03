@@ -57,10 +57,15 @@ export function MarginText({
   return <span className={`margin-text margin-text--${tone}`}>{label}</span>;
 }
 
-export function CoverageBadge({ value }: { value: Coverage }) {
+/**
+ * Data coverage status. Pass `subject` where the badge sits beside progress figures, so
+ * "COMPLETE" cannot be read as "the work is complete" (for example "Budget data complete").
+ */
+export function CoverageBadge({ value, subject }: { value: Coverage; subject?: string }) {
+  const status = value.replaceAll("_", " ");
   return (
     <span className={`coverage-badge coverage-badge--${value.toLowerCase()}`}>
-      {value.replaceAll("_", " ")}
+      {subject ? `${subject} ${status.toLowerCase()}` : status}
     </span>
   );
 }
