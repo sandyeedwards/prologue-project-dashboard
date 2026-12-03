@@ -530,7 +530,7 @@ export function HostingReport({
     dataNotes.push({
       title: `IVION costs are missing for ${missingInvoiceMonths} month${missingInvoiceMonths === 1 ? "" : "s"}.`,
       detail:
-        "NavVis invoices after September 2026 have not been loaded, so those months show $0 IVION cost rather than a confirmed amount.",
+        "NavVis invoices after September 2026 have not been loaded, so IVION cost for those months is unknown: the totals leave it out rather than count it as $0, and those periods show as incomplete.",
     });
   }
   if (view !== "benaco" && ivionEstimatedCost > 0) {
@@ -738,7 +738,15 @@ export function HostingReport({
             <span className={styles.kpiSub}>Contracted fees, counted at paid start</span>
           </article>
           <article className={styles.kpi}>
-            <span className={styles.kpiLabel}>Direct costs</span>
+            <span className={styles.kpiLabel}>
+              Direct costs
+              {missingInvoiceMonths > 0 ? (
+                <span className={styles.tag}>
+                  ◆ Incomplete · {missingInvoiceMonths} month{missingInvoiceMonths === 1 ? "" : "s"}{" "}
+                  missing
+                </span>
+              ) : null}
+            </span>
             <strong className={styles.kpiValue}>
               {hasSourceData ? currency(selectedPeriodTotals.costs) : "No data"}
             </strong>
@@ -754,6 +762,12 @@ export function HostingReport({
             <span className={styles.kpiLabel}>
               Contribution
               {unclassifiedNavvisCost > 0 ? <span className={styles.tag}>Provisional</span> : null}
+              {missingInvoiceMonths > 0 ? (
+                <span className={styles.tag}>
+                  ◆ Incomplete · {missingInvoiceMonths} month{missingInvoiceMonths === 1 ? "" : "s"}{" "}
+                  missing
+                </span>
+              ) : null}
             </span>
             <strong
               className={`${styles.kpiValue}${hasSourceData && selectedPeriodTotals.netProfit < 0 ? ` ${styles.kpiValueLoss}` : ""}`}
@@ -783,8 +797,21 @@ export function HostingReport({
 
         {dataNotes.length ? (
           <details className={styles.notes}>
+            {/* Collapsed, but the closed line already names the most important caveats. */}
             <summary>
-              {dataNotes.length} data note{dataNotes.length === 1 ? "" : "s"} affect these totals
+              <span className={styles.notesLead}>
+                {[...dataNotes]
+                  // Missing and provisional costs change the totals most, so they lead.
+                  .sort(
+                    (a, b) =>
+                      Number(!/missing/i.test(a.title)) - Number(!/missing/i.test(b.title)) ||
+                      Number(!/provisional/i.test(a.title)) - Number(!/provisional/i.test(b.title)),
+                  )
+                  .slice(0, 2)
+                  .map((note) => note.title.replace(/\.$/, ""))
+                  .join(" · ")}
+                {dataNotes.length > 2 ? ` · ${dataNotes.length - 2} more` : ""}
+              </span>
             </summary>
             <ul className={styles.notesList}>
               {dataNotes.map((note) => (
@@ -810,11 +837,14 @@ export function HostingReport({
           <section className={styles.card} aria-label="Running contribution">
             <div className={styles.cardHeader}>
               <h2>Running contribution</h2>
-              <p>
-                {hasSourceData ? currency(overallTotals.netProfit) : "No data"} since{" "}
-                {dateLabel(HOSTING_REPORT_START)}
-              </p>
+              <p>Since {dateLabel(HOSTING_REPORT_START)}</p>
             </div>
+            {/* The running total is the card's answer, so it reads as a value, not a caption. */}
+            <strong
+              className={`${styles.runningValue}${hasSourceData && overallTotals.netProfit < 0 ? ` ${styles.kpiValueLoss}` : ""}`}
+            >
+              {hasSourceData ? currency(overallTotals.netProfit) : "No data"}
+            </strong>
             <HostingCumulativeChart rows={overallActualRows} view={view} compact />
           </section>
 
@@ -1006,20 +1036,38 @@ export function HostingReport({
                           </td>
                           <td>{status}</td>
                           <td>{currency(values.revenue)}</td>
-                          <td>{currency(values.costs)}</td>
-                          <td
-                            className={
-                              // Green only for a fully recorded period; estimated, provisional or
-                              // incomplete periods stay neutral even when positive.
-                              values.netProfit < 0
-                                ? "hosting-value--loss"
-                                : hostingPeriodIsConfirmed(status)
-                                  ? "hosting-value--profit"
-                                  : "hosting-value--provisional"
-                            }
-                          >
-                            <strong>{currency(values.netProfit)}</strong>
-                          </td>
+                          {status === "IVION invoices not loaded" ? (
+                            // IVION cost unknown: never shown as $0 or as a loss.
+                            <>
+                              <td>
+                                {view === "ivion" ? "—" : currency(values.costs)}
+                                <small className="table-subvalue">IVION not loaded</small>
+                              </td>
+                              <td>
+                                <strong className="hosting-value--provisional">—</strong>
+                                <small className="table-subvalue">incomplete</small>
+                              </td>
+                            </>
+                          ) : (
+                            <>
+                              <td>{currency(values.costs)}</td>
+                              <td>
+                                <strong
+                                  className={
+                                    // Teal only for a fully recorded period; estimated or
+                                    // provisional periods stay neutral even when positive.
+                                    values.netProfit < 0
+                                      ? "hosting-value--loss"
+                                      : hostingPeriodIsConfirmed(status)
+                                        ? "hosting-value--profit"
+                                        : "hosting-value--provisional"
+                                  }
+                                >
+                                  {currency(values.netProfit)}
+                                </strong>
+                              </td>
+                            </>
+                          )}
                         </tr>
                       );
                     })}

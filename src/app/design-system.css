@@ -1244,3 +1244,28 @@ small {
   color: var(--ds-text-secondary);
   font-size: 0.875rem;
 }
+
+/* ---------- Hosting ---------- */
+
+/* Periods without IVION invoices: the result is unknown, so no red loss — a hollow grey point
+   on a dashed grey line. */
+:root .hosting-chart__net-line--incomplete {
+  stroke: var(--ds-text-muted);
+  stroke-dasharray: 4 4;
+}
+:root .hosting-chart__net-point--incomplete {
+  fill: var(--ds-surface);
+  stroke: var(--ds-text-muted);
+  stroke-width: 2;
+}
+
+/* Period table: the contribution colour sits on the figure itself, in the series colours. */
+:root .hosting-financial-table strong.hosting-value--profit {
+  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+}
+:root .hosting-financial-table strong.hosting-value--loss {
+  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+}
+:root .hosting-financial-table strong.hosting-value--provisional {
+  color: var(--ds-text-secondary);
+}
