@@ -951,3 +951,44 @@ small {
 :root .executive-dashboard section[id] {
   scroll-margin-top: 9rem;
 }
+
+/* All Projects: client and tags on one compact line under the project name. */
+:root .project-table .project-table__meta {
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.2rem;
+}
+:root .project-table__client {
+  margin-right: 0.2rem;
+  color: var(--ds-text-muted, var(--muted));
+  font-size: 0.75rem;
+}
+:root .project-table .tag {
+  padding: 0.05rem 0.4rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+:root .project-table .tag--status {
+  border-style: dashed;
+}
+/* The old shading followed the previous column order; rows keep their hover highlight. */
+:root .project-table--financial-first tbody tr:not(:hover) td {
+  background: transparent;
+}
+
+/* Compare / Combine are unavailable until a project is ticked. */
+:root .selection-action-bar__buttons .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+:root .selection-action-bar__buttons:has(.selection-action-bar__hint) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+:root .selection-action-bar__hint {
+  flex-basis: 100%;
+  color: var(--ds-text-muted, var(--muted));
+  font-size: 0.75rem;
+  text-align: right;
+}

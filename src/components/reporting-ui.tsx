@@ -170,16 +170,17 @@ export function ProjectTable({
           <tr>
             {selectable ? <th aria-label="Select project">Select</th> : null}
             <th>Project</th>
-            <th className="num">{REPORT_LABELS.projectedProfit}</th>
-            <th className="num">{REPORT_LABELS.forecastMargin}</th>
-            <th className="num">
-              {REPORT_LABELS.estimatedRemainingCosts}
-              <small className="th-note">to complete</small>
-            </th>
+            {/* Cost to outcome, in the same order as the Company Overview forecast. */}
             <th className="num">
               {REPORT_LABELS.currentCosts}
               <small className="th-note">to date</small>
             </th>
+            <th className="num">
+              {REPORT_LABELS.estimatedRemainingCosts}
+              <small className="th-note">to complete</small>
+            </th>
+            <th className="num">{REPORT_LABELS.projectedProfit}</th>
+            <th className="num">{REPORT_LABELS.forecastMargin}</th>
             <th className="num">
               Hours
               <small className="th-note">logged of estimate</small>
@@ -217,21 +218,30 @@ export function ProjectTable({
                 <td>
                   <Link className="project-link" href={`/projects/${row.id}`}>
                     <strong>{projectDisplayName(row.name, row.projectNumber)}</strong>
-                    <span>{row.companyName ?? "No client company"}</span>
                   </Link>
-                  <div className="tag-row">
+                  {/* Client and tags share one line so each row stays compact. */}
+                  <div className="tag-row project-table__meta">
+                    <span className="project-table__client">
+                      {row.companyName ?? "No client company"}
+                    </span>
                     {getProjectTypeFacets(row).map((type) => (
                       <span className="tag" key={type}>
                         {type}
                       </span>
                     ))}
                     {row.archivedAt || row.status.toLowerCase() === "archived" ? (
-                      <span className="tag">Archived</span>
+                      <span className="tag tag--status">Archived</span>
                     ) : null}
                     {row.isProvisional ? (
                       <span className="tag tag--warning">Provisional</span>
                     ) : null}
                   </div>
+                </td>
+                <td className="num project-table__money">
+                  <strong>{money(row.actualTotalCost)}</strong>
+                </td>
+                <td className="num project-table__money">
+                  <strong>{money(remaining)}</strong>
                 </td>
                 <td className={`num project-table__money project-table__money--${profitTone}`}>
                   <strong>{money(row.forecastProfit)}</strong>
@@ -249,12 +259,6 @@ export function ProjectTable({
                   {row.isProvisional ? (
                     <small className="table-subvalue table-subvalue--warning">Ceiling</small>
                   ) : null}
-                </td>
-                <td className="num project-table__money">
-                  <strong>{money(remaining)}</strong>
-                </td>
-                <td className="num project-table__money">
-                  <strong>{money(row.actualTotalCost)}</strong>
                 </td>
                 <td className="num">
                   {hours(row.loggedMinutes)}

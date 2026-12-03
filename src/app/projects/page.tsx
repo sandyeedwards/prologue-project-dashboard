@@ -1,6 +1,7 @@
 import { AppShell } from "@/components/app-shell";
 import { ProjectFilterBar } from "@/components/project-filters";
 import { ProjectLiveSearch } from "@/components/project-live-search";
+import { ProjectSelectionActions } from "@/components/project-selection-actions";
 import { ProjectSelectionTray } from "@/components/project-selection-tray";
 import { ProjectPageSizeSelect } from "@/components/project-page-size-select";
 import {
@@ -163,7 +164,7 @@ export async function ProjectsWorkspace({
           ? "Combined Project Report"
           : mode === "compare" && reportProjects.length
             ? "Compared Project Report"
-            : "Compare or Combine Projects";
+            : "All Projects";
   const pageDescription = directoryOnly
     ? "Search and filter every reporting project, then open a project to see its full financial and delivery detail."
     : mode === "combine" && reportProjects.length
@@ -254,28 +255,12 @@ export async function ProjectsWorkspace({
               />
             </div>
             <div className="selection-action-bar__controls">
-              <div className="selection-action-bar__buttons">
-                <button
-                  className="button button--secondary"
-                  type="submit"
-                  form="project-selection"
-                  name="action"
-                  value="compare"
-                >
-                  Compare selected
-                  <small>Up to {COMPARE_PROJECT_LIMIT} projects</small>
-                </button>
-                <button
-                  className="button button--primary"
-                  type="submit"
-                  form="project-selection"
-                  name="action"
-                  value="combine"
-                >
-                  Build combined report
-                  <small>Up to {COMBINE_PROJECT_LIMIT} projects</small>
-                </button>
-              </div>
+              <ProjectSelectionActions
+                formId="project-selection"
+                initialCount={selectedIds.length}
+                compareLimit={COMPARE_PROJECT_LIMIT}
+                combineLimit={COMBINE_PROJECT_LIMIT}
+              />
             </div>
           </section>
         ) : null}
@@ -374,36 +359,6 @@ export async function ProjectsWorkspace({
 
             <ProjectPageSizeSelect formId="project-selection" value={pageSize} />
           </div>
-
-          {!directoryOnly ? (
-            <div className="selection-action-bar selection-action-bar--bottom">
-              <div>
-                <strong>Ready to analyze the selected projects?</strong>
-                <span>
-                  Compare keeps each project separate. Combine produces one aggregate financial and
-                  performance view.
-                </span>
-              </div>
-              <div className="selection-action-bar__buttons">
-                <button
-                  className="button button--secondary"
-                  type="submit"
-                  name="action"
-                  value="compare"
-                >
-                  Compare selected
-                </button>
-                <button
-                  className="button button--primary"
-                  type="submit"
-                  name="action"
-                  value="combine"
-                >
-                  Build combined report
-                </button>
-              </div>
-            </div>
-          ) : null}
         </form>
       </main>
     </AppShell>
