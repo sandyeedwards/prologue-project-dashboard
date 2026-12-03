@@ -1997,3 +1997,114 @@ small {
 :root .guide-page .tool-card p {
   text-wrap: pretty;
 }
+
+/* ---------- Admin permissions ---------- */
+
+:root .admin-users-page__summary {
+  margin-top: 0.35rem;
+  color: var(--ds-text);
+  font-weight: 600;
+}
+:root .admin-users-page__roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+}
+:root .admin-users-page__roles dt {
+  font-weight: 700;
+}
+:root .admin-users-page__roles dd {
+  margin: 0.1rem 0 0;
+  color: var(--ds-text-secondary);
+}
+:root .admin-users-table td strong {
+  font-size: 0.875rem;
+}
+:root .admin-users-you {
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .admin-users-table tr.is-disabled td {
+  color: var(--ds-text-muted);
+}
+/* Access now: a word and a shape. */
+:root .admin-access {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root .admin-access--admin {
+  color: var(--ds-accent);
+}
+:root .admin-access--admin::before {
+  content: "\25C6" / "";
+  font-size: 0.75em;
+}
+:root .admin-access--disabled {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
+:root .admin-access--disabled::before {
+  content: "\25B2" / "";
+  font-size: 0.75em;
+}
+:root .user-access-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+:root .user-access-form select,
+:root .user-access-form .button {
+  border-color: var(--ds-border-strong);
+}
+:root .user-access-form .button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+:root .user-access-form__unsaved {
+  flex-basis: 100%;
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .user-access-form__unsaved::before {
+  content: "\25C6  " / "";
+}
+:root .user-access-form__reset {
+  padding: 0;
+  border: 0;
+  color: var(--ds-accent);
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+:root .user-access-form__note {
+  flex-basis: 100%;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+:root .user-access-form__message {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .user-access-form__message:empty {
+  display: none;
+}
+:root .user-access-form__message--saved {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .user-access-form__message--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}

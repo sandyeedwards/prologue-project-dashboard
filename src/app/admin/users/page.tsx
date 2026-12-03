@@ -1,84 +1,109 @@
 import { asc } from "drizzle-orm";
+import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { getDb } from "@/db/client";
 import { appUsers } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
 import { reportingTimestamp } from "@/lib/reporting/format";
-import { updateUserAccess } from "./actions";
+import { UserAccessForm } from "./access-form";
 
 export const dynamic = "force-dynamic";
 
-export default async function UsersAdminPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | undefined>>;
-}) {
+export default async function UsersAdminPage() {
   const session = await requireRole("ADMIN", "/admin/users");
-  const params = await searchParams;
   const users = await getDb().select().from(appUsers).orderBy(asc(appUsers.displayName));
+  const active = users.filter((user) => user.isActive);
+  const admins = active.filter((user) => user.role === "ADMIN").length;
+  const managers = active.filter((user) => user.role === "MANAGER").length;
+  const viewers = active.filter((user) => user.role === "VIEWER").length;
+  const disabled = users.length - active.length;
+
   return (
     <AppShell user={session.user}>
-      <main className="shell">
-        <section className="hero">
-          <p className="eyebrow">Administration</p>
-          <h1>Admin permissions</h1>
-          <p className="lede">
-            Teamwork employees are added automatically. Grant Admin access to people who should see
-            and manage Teamwork Issues; remove it when they no longer need administrative access.
-            The final active administrator cannot be removed.
-          </p>
+      <main className="shell shell--wide admin-users-page">
+        <section className="report-titlebar report-titlebar--executive">
+          <div className="report-titlebar__copy">
+            <p className="eyebrow">Guide · Tools · Admin only</p>
+            <h1>Admin permissions</h1>
+            <p>Who can see what. Teamwork employees are added automatically as Viewers.</p>
+            {/* Who has access today, at a glance. */}
+            <p className="admin-users-page__summary">
+              {admins} active Admin{admins === 1 ? "" : "s"} · {managers} Manager
+              {managers === 1 ? "" : "s"} · {viewers} Viewer{viewers === 1 ? "" : "s"}
+              {disabled ? ` · ${disabled} disabled` : ""}
+            </p>
+          </div>
+          <div className="report-titlebar__actions">
+            <Link className="button button--secondary" href="/help">
+              ← Guide
+            </Link>
+          </div>
         </section>
-        {params.updated ? (
-          <p className="notice" role="status">
-            Access updated successfully.
-          </p>
-        ) : null}
+
+        <dl className="admin-users-page__roles">
+          <div>
+            <dt>Viewer</dt>
+            <dd>Company and project reports; never employee cost rates.</dd>
+          </div>
+          <div>
+            <dt>Manager</dt>
+            <dd>Also Labor analysis (employee hours and labor cost).</dd>
+          </div>
+          <div>
+            <dt>Admin</dt>
+            <dd>Also Reporting Issues, PTO for everyone, payroll export and every Admin page.</dd>
+          </div>
+          <div>
+            <dt>Disabled</dt>
+            <dd>Signed out at once and cannot sign in. At least one active Admin must remain.</dd>
+          </div>
+        </dl>
+
         <section className="panel panel--single">
           <div className="table-wrap">
-            <table className="data-table">
+            <table className="data-table admin-users-table">
+              <caption className="visually-hidden">Dashboard access for Teamwork employees</caption>
               <thead>
                 <tr>
-                  <th>Employee</th>
-                  <th>Email</th>
-                  <th>Last login</th>
-                  <th>Dashboard permission</th>
+                  <th scope="col">Employee</th>
+                  <th scope="col">Access now</th>
+                  <th scope="col">Last login</th>
+                  <th scope="col">Change access</th>
                 </tr>
               </thead>
               <tbody>
                 {users.map((user) => (
-                  <tr key={user.id}>
+                  <tr key={user.id} className={user.isActive ? undefined : "is-disabled"}>
                     <td>
                       <strong>{user.displayName}</strong>
                       {user.id === session.user.id ? (
-                        <small className="table-subvalue">You</small>
+                        <span className="admin-users-you">You</span>
                       ) : null}
+                      <small className="table-subvalue">{user.email}</small>
                     </td>
-                    <td>{user.email}</td>
+                    <td>
+                      <span
+                        className={`admin-access admin-access--${user.isActive ? user.role.toLowerCase() : "disabled"}`}
+                      >
+                        {!user.isActive
+                          ? "Disabled"
+                          : user.role === "ADMIN"
+                            ? "Admin"
+                            : user.role === "MANAGER"
+                              ? "Manager"
+                              : "Viewer"}
+                      </span>
+                    </td>
                     <td>{user.lastLoginAt ? reportingTimestamp(user.lastLoginAt) : "Never"}</td>
                     <td>
-                      <form className="inline-form" action={updateUserAccess}>
-                        <input name="userId" type="hidden" value={user.id} />
-                        <select
-                          name="role"
-                          defaultValue={user.role}
-                          aria-label={`${user.displayName} role`}
-                        >
-                          <option value="VIEWER">Viewer</option>
-                          <option value="MANAGER">Manager</option>
-                          <option value="ADMIN">Admin</option>
-                        </select>
-                        <select
-                          name="isActive"
-                          defaultValue={String(user.isActive)}
-                          aria-label={`${user.displayName} status`}
-                        >
-                          <option value="true">Active</option>
-                          <option value="false">Disabled</option>
-                        </select>
-                        <button className="button button--secondary" type="submit">
-                          Update access
-                        </button>
-                      </form>
+                      <UserAccessForm
+                        userId={user.id}
+                        name={user.displayName}
+                        role={user.role}
+                        isActive={user.isActive}
+                        isSelf={user.id === session.user.id}
+                        isOnlyAdmin={user.role === "ADMIN" && user.isActive && admins <= 1}
+                      />
                     </td>
                   </tr>
                 ))}
