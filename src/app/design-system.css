@@ -2108,3 +2108,100 @@ small {
 :root .user-access-form__message--error {
   color: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
+
+/* ---------- Teamwork connection ---------- */
+
+/* Status tones: a word plus a shape (● good, ◆ watch, ▲ problem). */
+:root .sync-tone--good {
+  --sync-tone: var(--dm-text-v-ds-good, var(--ds-good));
+  --sync-mark: "\25CF";
+}
+:root .sync-tone--watch,
+:root .sync-tone--running {
+  --sync-tone: var(--dm-text-v-ds-warn, var(--ds-warn));
+  --sync-mark: "\25C6";
+}
+:root .sync-tone--bad {
+  --sync-tone: var(--dm-text-v-ds-bad, var(--ds-bad));
+  --sync-mark: "\25B2";
+}
+:root .teamwork-status__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  margin: 0 0 1rem;
+  color: var(--sync-tone);
+  font-size: 1.25rem;
+}
+:root .teamwork-status__line::before,
+:root .sync-result::before {
+  content: var(--sync-mark) / "";
+  font-size: 0.75em;
+}
+:root .teamwork-status__detail {
+  color: var(--ds-text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+:root .teamwork-status__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1.25rem;
+}
+:root .teamwork-status__facts dt {
+  color: var(--ds-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .teamwork-status__facts dd {
+  margin: 0.15rem 0 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+:root .teamwork-sync {
+  display: grid;
+  gap: 0.6rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ds-border);
+}
+:root .teamwork-sync__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+:root .teamwork-sync__hint,
+:root .teamwork-runs__note {
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .teamwork-sync__outcome:empty {
+  display: none;
+}
+:root .teamwork-sync__outcome p {
+  margin: 0;
+  max-width: 70ch;
+}
+:root .teamwork-sync__outcome > p:first-child::before {
+  content: var(--sync-mark) / "";
+  margin-right: 0.35rem;
+  color: var(--sync-tone);
+  font-size: 0.75em;
+}
+:root .teamwork-sync__outcome details {
+  margin-top: 0.35rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .sync-result {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--sync-tone);
+  font-weight: 600;
+}
+:root .teamwork-runs__note {
+  margin: 0.6rem 0 0;
+}

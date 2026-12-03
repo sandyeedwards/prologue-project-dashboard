@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -22,18 +23,40 @@ type SyncResult = {
   error?: string;
 };
 
-export function TeamworkSyncControl({ disabled = false }: { disabled?: boolean }) {
+type Outcome =
+  | { tone: "running"; text: string }
+  | { tone: "good" | "watch"; text: string; detail?: string }
+  | { tone: "bad"; text: string; detail: string };
+
+const count = (value: number) => value.toLocaleString("en-US");
+
+/**
+ * Start a sync by hand. It asks first (a sync takes several minutes and the scheduled one may be
+ * close), then says in a sentence how it went; the raw numbers sit under "Details".
+ */
+export function TeamworkSyncControl({
+  disabled = false,
+  nextSync,
+}: {
+  disabled?: boolean;
+  /** When the next automatic sync runs, already formatted. */
+  nextSync: string;
+}) {
   const router = useRouter();
   const [running, setRunning] = useState(false);
-  const [message, setMessage] = useState<string>();
-  const [failed, setFailed] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>();
 
   async function runSync() {
-    setRunning(true);
-    setFailed(false);
-    setMessage(
-      "Refreshing Teamwork, financial sources, and reporting calculations. This can take several minutes...",
+    const confirmed = window.confirm(
+      `Start a Teamwork sync now? It refreshes Teamwork, the financial sources and every report, and takes several minutes.\n\nThe next automatic sync is ${nextSync}.`,
     );
+    if (!confirmed) return;
+
+    setRunning(true);
+    setOutcome({
+      tone: "running",
+      text: "Syncing Teamwork, the financial sources and the reports. This takes several minutes; you can leave this page open.",
+    });
 
     try {
       const response = await fetch("/api/teamwork/sync", { method: "POST" });
@@ -45,42 +68,79 @@ export function TeamworkSyncControl({ disabled = false }: { disabled?: boolean }
 
       const totals = result.totals;
       const timeEntries = result.datasets?.timeEntries;
-      const summary = [
-        `Reporting refresh ${result.status?.toLowerCase() ?? "completed"}.`,
-        totals ? `${totals.read.toLocaleString()} total records read.` : undefined,
+      const detail = [
+        totals ? `${count(totals.read)} records read.` : undefined,
         timeEntries
-          ? `${timeEntries.created.toLocaleString()} time entries created, ${timeEntries.updated.toLocaleString()} updated, and ${timeEntries.skipped.toLocaleString()} skipped.`
+          ? `Time entries: ${count(timeEntries.created)} new, ${count(timeEntries.updated)} updated, ${count(timeEntries.skipped)} skipped.`
           : undefined,
       ]
         .filter(Boolean)
         .join(" ");
 
-      setMessage(summary);
+      const warned = result.status === "SUCCEEDED_WITH_WARNINGS";
+      setOutcome({
+        tone: warned ? "watch" : "good",
+        text: warned
+          ? "Sync finished with warnings. Reports are updated; check what needs attention."
+          : "Sync finished. Reports are up to date.",
+        detail: detail || undefined,
+      });
       router.refresh();
     } catch (error) {
-      setFailed(true);
-      setMessage(error instanceof Error ? error.message : String(error));
+      setOutcome({
+        tone: "bad",
+        text: "Sync failed. Reports still show the last successful import. Try again, or tell the developer if it keeps failing.",
+        detail: error instanceof Error ? error.message : String(error),
+      });
+      router.refresh();
     } finally {
       setRunning(false);
     }
   }
 
   return (
-    <div style={{ display: "grid", justifyItems: "start", gap: 12, marginTop: 18 }}>
-      <button
-        className="button button--primary"
-        type="button"
-        disabled={disabled || running}
-        onClick={runSync}
+    <div className="teamwork-sync">
+      <div className="teamwork-sync__row">
+        <button
+          className="button button--primary"
+          type="button"
+          disabled={disabled || running}
+          onClick={runSync}
+        >
+          {running ? "Syncing Teamwork…" : "Sync Teamwork now"}
+        </button>
+        {disabled ? (
+          <span className="teamwork-sync__hint">Connect Teamwork before syncing.</span>
+        ) : (
+          <span className="teamwork-sync__hint">Only needed if you can’t wait for {nextSync}.</span>
+        )}
+      </div>
+      {/* Always present, so screen readers hear each change. */}
+      <div
+        className={`teamwork-sync__outcome${outcome ? ` sync-tone--${outcome.tone}` : ""}`}
+        role={outcome?.tone === "bad" ? "alert" : "status"}
+        aria-live="polite"
       >
-        {running ? "Running Teamwork sync..." : "Run Teamwork sync"}
-      </button>
-      {disabled && <p>Connect Teamwork before running a synchronization.</p>}
-      {message && (
-        <p role={failed ? "alert" : "status"} aria-live="polite">
-          {message}
-        </p>
-      )}
+        {outcome ? (
+          <>
+            <p>
+              {outcome.text}
+              {outcome.tone === "watch" ? (
+                <>
+                  {" "}
+                  <Link href="/teamwork-issues">Open Reporting Issues</Link>
+                </>
+              ) : null}
+            </p>
+            {"detail" in outcome && outcome.detail ? (
+              <details>
+                <summary>Details</summary>
+                <p>{outcome.detail}</p>
+              </details>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
