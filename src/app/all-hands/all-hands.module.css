@@ -76,6 +76,18 @@
   align-items: center;
   gap: 0.45rem;
 }
+/* Week, meeting actions and quieter links sit in separate groups. */
+.actionGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.actionGroup + .actionGroup {
+  margin-left: 0.4rem;
+  padding-left: 0.85rem;
+  border-left: 1px solid var(--ah-line);
+}
 .saveStatus {
   margin-right: 0.3rem;
   color: var(--ah-muted);
@@ -153,15 +165,16 @@ a.tile:hover {
   border-color: var(--ah-ink);
 }
 .hostOverride {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.4rem;
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 0.5rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--ah-line);
   color: var(--ah-muted);
   font-size: 0.75rem;
 }
 .hostOverride input {
-  width: 5.5rem;
+  width: 100%;
   min-height: 1.9rem;
   padding: 0.25rem 0.45rem;
   border: 1px solid var(--ah-line);
@@ -597,6 +610,17 @@ a.tile:hover {
 }
 /* Content sits at the top of the section (no stretched gaps), and the page keeps room below it
    so the fixed Back/Next bar never covers the last lines. */
+/* Presenting: the room needs the agenda, not the app navigation or the page's own details. */
+:global(body:has([data-presenting="true"])) :global(.app-header),
+.workspace[data-presenting="true"] .eyebrow,
+.workspace[data-presenting="true"] .savedLine,
+.workspace[data-presenting="true"] .snapshotLine {
+  display: none;
+}
+.workspace[data-presenting="true"] .pageHeader {
+  align-items: center;
+  padding: 0.6rem 1.2rem;
+}
 .workspace[data-presenting="true"] {
   padding-bottom: 6.5rem;
 }
@@ -752,7 +776,7 @@ a.tile:hover {
 .quickAdd {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.4rem;
   padding: 0.5rem;
   border: 1px dashed var(--ah-line);
@@ -769,8 +793,20 @@ a.tile:hover {
   font: inherit;
   font-size: 0.82rem;
 }
-.quickAdd input[type="text"] {
+.quickField {
+  display: grid;
+  gap: 0.15rem;
+}
+.quickField > span {
+  color: var(--ah-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.quickFieldWide {
   flex: 1 1 12rem;
+}
+.quickFieldWide input {
+  width: 100%;
 }
 .quickAdd input::placeholder {
   color: var(--dm-text-9aa3b2, #9aa3b2);
