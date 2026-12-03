@@ -34,7 +34,7 @@ export async function addCalendarEntry(input: unknown): Promise<CalendarActionRe
   await sql`
     insert into all_hands_calendar_entries
       (category, people, start_date, end_date, half_day, status, note, created_by_user_id)
-    values (${entry.category}, ${sql.json(people)}, ${entry.startDate}::date,
+    values (${entry.category}, ${JSON.stringify(people)}::jsonb, ${entry.startDate}::date,
       ${entry.endDate}::date, ${entry.halfDay ?? null}, ${entry.status},
       ${entry.note?.trim() || null}, ${session.user.id})
   `;
@@ -58,7 +58,7 @@ export async function deleteCalendarEntry(id: unknown): Promise<CalendarActionRe
     await sql`
       insert into audit_log (actor_user_id, action, entity_type, entity_id, before)
       values (${session.user.id}, 'ALL_HANDS_CALENDAR_ENTRY_DELETED', 'all_hands_calendar_entries',
-        ${parsed.data}, ${sql.json(removed[0])})
+        ${parsed.data}, ${JSON.stringify(removed[0])}::jsonb)
     `;
   }
   revalidatePath("/all-hands");

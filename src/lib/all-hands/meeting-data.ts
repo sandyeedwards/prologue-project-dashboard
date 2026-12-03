@@ -58,7 +58,8 @@ export async function getMeeting(weekStart: string): Promise<MeetingRecord | nul
   if (!row) return null;
   return {
     weekStart,
-    heldAt: row.heldAt,
+    // Raw-SQL timestamps arrive as text (Drizzle shares this client); make a Date.
+    heldAt: new Date(row.heldAt),
     heldBy: row.heldBy,
     locked: row.locked,
     snapshot: reviveSnapshot(row.snapshot),
@@ -114,7 +115,7 @@ export async function listArchive(): Promise<ArchiveRow[]> {
       weekStart: row.weekStart,
       host: row.snapshotHost || override || scheduledHost(row.weekStart),
       held: row.heldAt !== null,
-      heldAt: row.heldAt,
+      heldAt: row.heldAt === null ? null : new Date(row.heldAt),
       highlight: notes ? weekHighlight(notes) : null,
     };
   });
@@ -139,5 +140,9 @@ export async function listNotesHistory(weekStart: string): Promise<NotesVersion[
     order by h.saved_at desc
     limit 200
   `;
-  return rows.map((row) => ({ ...row, notes: parseNotes(row.notes) }));
+  return rows.map((row) => ({
+    ...row,
+    savedAt: new Date(row.savedAt),
+    notes: parseNotes(row.notes),
+  }));
 }
