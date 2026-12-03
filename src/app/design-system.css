@@ -1683,3 +1683,108 @@ small {
 :root .pto-admin-card__message--error {
   color: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
+
+/* ---------- Payroll export ---------- */
+
+:root .payroll-page__period-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin-top: 0.35rem;
+  font-size: 0.8125rem;
+}
+:root .payroll-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+}
+:root .payroll-status::before {
+  font-size: 0.75em;
+}
+:root .payroll-status--closed {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .payroll-status--closed::before {
+  content: "\25CF" / "";
+}
+:root .payroll-status--open,
+:root .payroll-status--upcoming {
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+}
+:root .payroll-status--open::before,
+:root .payroll-status--upcoming::before {
+  content: "\25C6" / "";
+}
+:root .payroll-sync--stale {
+  border-color: var(--dm-border-f1d39a, #f1d39a);
+  color: var(--dm-text-8a5300, #8a5300);
+  background: var(--dm-bg-fffaf0, #fffaf0);
+}
+:root .payroll-warning {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
+  border-radius: 8px;
+  color: var(--dm-text-8a5300, #8a5300);
+  background: var(--dm-bg-fffaf0, #fffaf0);
+  font-size: 0.875rem;
+}
+:root .payroll-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+:root .payroll-summary__total {
+  display: grid;
+  gap: 0.15rem;
+}
+:root .payroll-summary__total strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+:root .payroll-summary__total span {
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+}
+:root .payroll-summary__about {
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+}
+:root .payroll-summary__about p {
+  max-width: 75ch;
+  margin: 0.4rem 0 0;
+}
+:root .payroll-export-action__result {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+}
+:root .payroll-export-action__result--done {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+  font-weight: 600;
+}
+:root .payroll-export-action__result--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+  font-weight: 600;
+}
+:root .payroll-people {
+  max-width: 48rem;
+}
+:root .payroll-flag {
+  margin-left: 0.4rem;
+  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+:root .payroll-flag--none {
+  color: var(--ds-text-muted);
+}
+:root .payroll-entries {
+  margin-top: 1rem;
+}
+:root .payroll-entries > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
