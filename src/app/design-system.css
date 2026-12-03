@@ -2241,3 +2241,147 @@ small {
 :root .calculations-pilot {
   margin-bottom: 0;
 }
+
+/* ---------- All-Hands settings ---------- */
+
+:root .all-hands-settings {
+  display: grid;
+  gap: 1rem;
+}
+:root .all-hands-settings .panel {
+  margin: 0;
+}
+:root .all-hands-settings h2 {
+  margin: 0 0 0.5rem;
+}
+:root .all-hands-settings__hint {
+  max-width: 75ch;
+  margin: 0 0 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+:root .all-hands-settings__pipelines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+:root .all-hands-settings__group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:root .all-hands-settings__group legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+:root .all-hands-settings__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+:root .all-hands-settings__check input {
+  margin-top: 0.15rem;
+  accent-color: var(--ds-accent);
+}
+:root .all-hands-settings__reset {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-text-secondary);
+}
+:root .all-hands-settings__calendar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 1rem 2rem;
+}
+:root .all-hands-settings__field {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+}
+:root .all-hands-settings__field > span:first-child {
+  font-weight: 700;
+}
+:root .all-hands-settings__field small {
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .all-hands-settings__field textarea {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: 0.2rem;
+}
+:root .all-hands-settings__status {
+  margin: 0;
+  color: var(--sync-tone);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .all-hands-settings__status::before {
+  content: var(--sync-mark) / "";
+  margin-right: 0.35rem;
+  font-size: 0.75em;
+}
+:root .all-hands-settings__tech {
+  color: var(--ds-text-secondary);
+  font-size: 0.8125rem;
+}
+:root .all-hands-settings__tech p {
+  margin: 0.3rem 0 0;
+}
+:root .all-hands-settings__people th[scope="row"] {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root .all-hands-settings__people input[type="text"] {
+  width: 5rem;
+  text-transform: uppercase;
+}
+:root .all-hands-settings__people input[type="checkbox"] {
+  accent-color: var(--ds-accent);
+}
+:root .all-hands-settings__default {
+  margin-left: 0.5rem;
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+:root .all-hands-settings__target {
+  margin-top: 1.25rem;
+}
+:root .all-hands-settings__percent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+:root .all-hands-settings__percent input {
+  width: 6rem;
+}
+:root .all-hands-settings__save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  position: sticky;
+  bottom: 0;
+  padding: 0.75rem 0;
+  background: var(--ds-page);
+}
+:root .all-hands-settings__message {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .all-hands-settings__message--saved {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .all-hands-settings__message--error {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+}
