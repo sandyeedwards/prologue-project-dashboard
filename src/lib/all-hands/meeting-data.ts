@@ -65,7 +65,31 @@ export async function getMeeting(weekStart: string): Promise<MeetingRecord | nul
   };
 }
 
-export type ArchiveRow = { weekStart: string; host: string; held: boolean; heldAt: Date | null };
+export type ArchiveRow = {
+  weekStart: string;
+  host: string;
+  held: boolean;
+  heldAt: Date | null;
+  /** First item new that week (not carried over), so the archive can say what was covered. */
+  highlight: string | null;
+};
+
+const HIGHLIGHT_SECTIONS = [
+  "announcements",
+  "projectUpdates",
+  "specialInitiatives",
+  "missionMoment",
+  "technology",
+  "breakouts",
+] as const;
+
+function weekHighlight(notes: AllHandsNotes): string | null {
+  for (const key of HIGHLIGHT_SECTIONS) {
+    const item = notes[key].find((entry) => entry.text.trim() && !entry.fromWeek);
+    if (item) return item.text.trim();
+  }
+  return null;
+}
 
 /** Every week that has notes or a held meeting, newest first. */
 export async function listArchive(): Promise<ArchiveRow[]> {
@@ -84,12 +108,14 @@ export async function listArchive(): Promise<ArchiveRow[]> {
     order by w.week_start desc
   `;
   return rows.map((row) => {
-    const override = row.notes ? parseNotes(row.notes).hostOverride.trim() : "";
+    const notes = row.notes ? parseNotes(row.notes) : null;
+    const override = notes ? notes.hostOverride.trim() : "";
     return {
       weekStart: row.weekStart,
       host: row.snapshotHost || override || scheduledHost(row.weekStart),
       held: row.heldAt !== null,
       heldAt: row.heldAt,
+      highlight: notes ? weekHighlight(notes) : null,
     };
   });
 }

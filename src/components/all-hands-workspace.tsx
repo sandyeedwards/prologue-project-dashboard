@@ -261,6 +261,7 @@ export function AllHandsWorkspace({
   weekLabel,
   previousWeekHref,
   nextWeekHref,
+  thisWeekHref = null,
   settingsHref,
   initialNotes,
   initialVersion,
@@ -287,6 +288,8 @@ export function AllHandsWorkspace({
   weekLabel: string;
   previousWeekHref: string;
   nextWeekHref: string;
+  /** Set when viewing another week (e.g. from the archive): a direct way back to this week. */
+  thisWeekHref?: string | null;
   /** Admins only: link to All-Hands settings. */
   settingsHref: string | null;
   archiveHref: string;
@@ -567,8 +570,8 @@ export function AllHandsWorkspace({
   const savedLine = saved
     ? `Last saved by ${saved.by ?? "someone"} at ${timeLabel(saved.at)}`
     : carriedFrom
-      ? "Nothing entered yet this week · open items carried over from last meeting"
-      : "Nothing entered yet this week";
+      ? "Nothing entered for this week · open items carried over from last meeting"
+      : "Nothing entered for this week";
 
   return (
     <div className={styles.workspace} data-presenting={presenting}>
@@ -607,6 +610,11 @@ export function AllHandsWorkspace({
               <Link className={styles.ghostButton} href={nextWeekHref}>
                 Next week →
               </Link>
+              {thisWeekHref ? (
+                <Link className={styles.ghostButton} href={thisWeekHref}>
+                  This week
+                </Link>
+              ) : null}
             </span>
           )}
           <span className={styles.actionGroup}>

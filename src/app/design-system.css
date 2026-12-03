@@ -1409,3 +1409,73 @@ small {
 :root .issue-active-filters__chip:hover {
   border-color: var(--ds-accent);
 }
+
+/* ---------- All-Hands archive ---------- */
+
+:root .all-hands-archive__table {
+  table-layout: fixed;
+}
+:root .all-hands-archive__table th:nth-child(1) {
+  width: 11rem;
+}
+:root .all-hands-archive__table th:nth-child(3) {
+  width: 6rem;
+}
+:root .all-hands-archive__table th:nth-child(4) {
+  width: 11rem;
+}
+:root .all-hands-archive__table th:nth-child(5) {
+  width: 8rem;
+}
+:root .all-hands-archive__month th {
+  padding-top: 1rem;
+  color: var(--ds-text);
+  background: var(--ds-surface-subtle);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+:root .all-hands-archive__week {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+:root .all-hands-archive__highlight {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root .all-hands-archive__none {
+  color: var(--ds-text-muted);
+}
+:root .all-hands-archive__row--current td {
+  background: var(--ds-accent-soft);
+}
+:root .all-hands-archive__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+:root .all-hands-archive__status::before {
+  font-size: 0.75em;
+}
+:root .all-hands-archive__status--held {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+}
+:root .all-hands-archive__status--held::before {
+  content: "\25CF" / "";
+}
+:root .all-hands-archive__status--current {
+  color: var(--ds-accent);
+}
+:root .all-hands-archive__status--current::before {
+  content: "\25C6" / "";
+}
+:root .all-hands-archive__status--unmarked {
+  color: var(--ds-text-muted);
+}
+:root .all-hands-archive__status--unmarked::before {
+  content: "\25B2" / "";
+}
