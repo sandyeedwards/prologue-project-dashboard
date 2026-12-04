@@ -1,5 +1,5 @@
-/* All-Hands: minimal colour. Status is shown by words and order; colour only for bars and the
-   overdue number. */
+/* All-Hands: each agenda section has its own colour (badge, header band, light tint) so the room
+   can follow the meeting. Status is still shown in words; colour never carries it alone. */
 .page {
   display: grid;
   gap: 1rem;
@@ -1122,5 +1122,362 @@ a.tile:hover {
   .earlierNotes p {
     margin: 0;
     font-size: 8pt;
+  }
+}
+
+/* ---------- Colour: one tone per agenda section ---------- */
+/* --tone is readable text on white (4.5:1 or more); --tone-soft is its light tint; --tone-ink sits
+   on a solid --tone fill. Dark mode lightens the tone and darkens the tint. */
+.workspace [data-tone="rose"] {
+  --tone: #c0265a;
+  --tone-soft: #fdeef3;
+}
+.workspace [data-tone="green"] {
+  --tone: #15803d;
+  --tone-soft: #e8f6ec;
+}
+.workspace [data-tone="blue"] {
+  --tone: #1f5fbf;
+  --tone-soft: #eaf1fb;
+}
+.workspace [data-tone="amber"] {
+  --tone: #b45309;
+  --tone-soft: #fef3e2;
+}
+.workspace [data-tone="violet"] {
+  --tone: #7c3aed;
+  --tone-soft: #f2ecfe;
+}
+.workspace [data-tone="teal"] {
+  --tone: #0f766e;
+  --tone-soft: #e6f5f3;
+}
+.workspace [data-tone="orange"] {
+  --tone: #c2410c;
+  --tone-soft: #fff0e8;
+}
+.workspace [data-tone="indigo"] {
+  --tone: #4338ca;
+  --tone-soft: #eceefe;
+}
+.workspace [data-tone="cyan"] {
+  --tone: #0e7490;
+  --tone-soft: #e5f6fa;
+}
+.workspace [data-tone] {
+  --tone-ink: #ffffff;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="rose"] {
+  --tone: #ff8fb1;
+  --tone-soft: #3a1c26;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="green"] {
+  --tone: #6ee7a0;
+  --tone-soft: #15301f;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="blue"] {
+  --tone: #8ab4f8;
+  --tone-soft: #172a44;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="amber"] {
+  --tone: #fbbf62;
+  --tone-soft: #3a2a12;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="violet"] {
+  --tone: #c4a5ff;
+  --tone-soft: #2a1f45;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="teal"] {
+  --tone: #5eead4;
+  --tone-soft: #12302d;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="orange"] {
+  --tone: #fdba74;
+  --tone-soft: #3a2215;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="indigo"] {
+  --tone: #a5b4fc;
+  --tone-soft: #1f2246;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone="cyan"] {
+  --tone: #67e8f9;
+  --tone-soft: #11303a;
+}
+:global(:root[data-theme="dark"]) .workspace [data-tone] {
+  --tone-ink: #10151c;
+}
+
+/* Section: tinted border and a header band in the section colour. */
+.block[data-tone] {
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--ah-line));
+  overflow: hidden;
+}
+.block[data-tone] .blockHeader {
+  margin: -0.95rem -1.1rem 0;
+  padding: 0.7rem 1.1rem;
+  background: var(--tone-soft);
+}
+.block[data-tone] .blockHeader h2 {
+  color: var(--tone);
+}
+.block[data-tone] .number {
+  border-color: var(--tone);
+  color: var(--tone-ink);
+  background: var(--tone);
+}
+.block[data-tone] .blockHeader small {
+  color: var(--tone);
+  font-weight: 600;
+}
+.workspace[data-presenting="true"] .block[data-tone] .blockHeader {
+  margin: -1.4rem -1.7rem 0;
+  padding: 1rem 1.7rem;
+  border-bottom: 0;
+}
+
+/* Agenda bar: coloured badges; a ready section fills with its tint. */
+.agendaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+.agendaBar ol {
+  flex: 1 1 auto;
+}
+.agendaBar a[data-tone] b {
+  color: var(--tone-ink);
+  background: var(--tone);
+}
+.agendaBar a[data-tone]:not([data-status="empty"]) {
+  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+  background: var(--tone-soft);
+}
+.agendaBar a[data-tone]:hover,
+.agendaBar a[data-tone][aria-current="step"] {
+  border-color: var(--tone);
+}
+.agendaBar a[data-tone][aria-current="step"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 35%, transparent);
+}
+.agendaBar a[data-tone] small[data-status="filled"] {
+  color: var(--tone);
+  font-weight: 700;
+}
+.readyCount {
+  margin: 0;
+  padding-right: 0.4rem;
+  color: var(--ah-muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.readyCount strong {
+  color: var(--ah-ink);
+}
+
+/* At a glance: each tile takes the colour of the section it opens. */
+a.tile[href="#section-projects"] {
+  --tone: #0f766e;
+  --tone-soft: #e6f5f3;
+}
+a.tile[href="#section-wins"] {
+  --tone: #15803d;
+  --tone-soft: #e8f6ec;
+}
+a.tile[href="#section-calendar"] {
+  --tone: #1f5fbf;
+  --tone-soft: #eaf1fb;
+}
+a.tile[href="#section-pipeline"] {
+  --tone: #7c3aed;
+  --tone-soft: #f2ecfe;
+}
+:global(:root[data-theme="dark"]) a.tile[href="#section-projects"] {
+  --tone: #5eead4;
+  --tone-soft: #12302d;
+}
+:global(:root[data-theme="dark"]) a.tile[href="#section-wins"] {
+  --tone: #6ee7a0;
+  --tone-soft: #15301f;
+}
+:global(:root[data-theme="dark"]) a.tile[href="#section-calendar"] {
+  --tone: #8ab4f8;
+  --tone-soft: #172a44;
+}
+:global(:root[data-theme="dark"]) a.tile[href="#section-pipeline"] {
+  --tone: #c4a5ff;
+  --tone-soft: #2a1f45;
+}
+a.tile[href^="#section-"] {
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--ah-line));
+  background: var(--tone-soft);
+}
+a.tile[href^="#section-"] small,
+a.tile[href^="#section-"] strong {
+  color: var(--tone);
+}
+a.tile[href^="#section-"]:hover {
+  border-color: var(--tone);
+}
+
+/* Host: a bold badge, the first thing the room sees. */
+.hostCard {
+  border-color: color-mix(in srgb, #1f5fbf 30%, var(--ah-line));
+}
+.hostBadge {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  background: #1f5fbf;
+}
+:global(:root[data-theme="dark"]) .hostBadge {
+  color: #10151c;
+  background: #8ab4f8;
+}
+
+/* Project updates: a way to the outstanding work on Company Overview. */
+.sectionLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+.sectionLink {
+  color: var(--tone, var(--ah-accent));
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Wins: a celebration line when there is something real to celebrate, and the week in numbers. */
+.greatWeek {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  border-radius: 0.6rem;
+  color: var(--tone);
+  background: var(--tone-soft);
+  font-size: 0.95rem;
+}
+.winStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.winStats li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--tone) 25%, var(--ah-line));
+  border-radius: 0.6rem;
+}
+.winStats strong {
+  color: var(--tone);
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.winStats span {
+  color: var(--ah-muted);
+  font-size: 0.8rem;
+}
+
+/* Presenting, first section: a big welcome with the host. */
+.spotlight {
+  display: grid;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 1.6rem 1rem 1.8rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  text-align: center;
+}
+.spotlight small {
+  color: var(--ah-muted);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.spotlight strong {
+  padding: 0.2rem 1.2rem;
+  border-radius: 0.8rem;
+  color: #ffffff;
+  background: #1f5fbf;
+  font-size: clamp(3rem, 8vw, 5.5rem);
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+:global(:root[data-theme="dark"]) .spotlight strong {
+  color: #10151c;
+  background: #8ab4f8;
+}
+.spotlight span {
+  color: var(--ah-muted);
+  font-size: 1rem;
+}
+
+/* Marked held: a short line, and confetti for those who allow motion. */
+.celebration {
+  flex-basis: 100%;
+  margin: 0;
+  color: #15803d;
+  font-weight: 700;
+}
+.celebration:empty {
+  display: none;
+}
+:global(:root[data-theme="dark"]) .celebration {
+  color: #6ee7a0;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -1rem;
+  width: 0.55rem;
+  height: 0.85rem;
+  border-radius: 0.12rem;
+  background: var(--tone);
+  animation: confetti-fall 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}
+@media print {
+  .confetti,
+  .celebration,
+  .readyCount,
+  .spotlight,
+  .sectionLink {
+    display: none !important;
+  }
+  .block[data-tone] .blockHeader,
+  .greatWeek,
+  a.tile[href^="#section-"] {
+    background: none;
   }
 }

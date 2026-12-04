@@ -162,6 +162,44 @@ export function Wins({
         {dateLabel(highlights.lastWeekStart)} – {dateLabel(highlights.lastWeekEnd)}
       </p>
       {nothing ? <p className={styles.muted}>Nothing recorded last week.</p> : null}
+      {/* Worth celebrating: a won deal or a finished project, read from the data, never assumed. */}
+      {(won?.deals.length ?? 0) > 0 || highlights.projectsCompleted.length > 0 ? (
+        <p className={styles.greatWeek}>
+          <strong>Great week!</strong>{" "}
+          {[
+            won?.deals.length
+              ? `${won.deals.length} deal${won.deals.length === 1 ? "" : "s"} won`
+              : null,
+            highlights.projectsCompleted.length
+              ? `${highlights.projectsCompleted.length} project${highlights.projectsCompleted.length === 1 ? "" : "s"} completed`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ) : null}
+      {!nothing ? (
+        <ul className={styles.winStats} aria-label="Last week in numbers">
+          <li>
+            <strong>{highlights.tasksCompleted}</strong>
+            <span>tasks finished</span>
+          </li>
+          <li>
+            <strong>{highlights.projectsCompleted.length}</strong>
+            <span>projects completed</span>
+          </li>
+          <li>
+            <strong>{highlights.projectsStarted.length}</strong>
+            <span>projects kicked off</span>
+          </li>
+          {won ? (
+            <li>
+              <strong>{won.deals.length}</strong>
+              <span>deals won</span>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
       <div className={styles.winColumns}>
         {won && won.deals.length ? (
           <div>

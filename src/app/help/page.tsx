@@ -195,9 +195,9 @@ export default async function HelpPage() {
             <li>
               <Link href="/dashboard">Company Overview</Link>
               <span>
-                Company profit, project health and data confidence, plus the Monday Morning Meeting
-                review. Switch between Active, Completed and All projects at the top; every figure
-                follows the switch.
+                Company profit, project health and data confidence for active projects, plus the
+                outstanding work on each. Switch between Active, Completed and All projects at the
+                top; every figure follows the switch.
               </span>
             </li>
             <li>

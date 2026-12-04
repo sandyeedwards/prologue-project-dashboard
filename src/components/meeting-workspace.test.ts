@@ -73,13 +73,13 @@ describe("MMM page source", () => {
 
 describe("primary navigation", () => {
   const navigation = read("components/primary-navigation.tsx");
-  it("lists All-Hands, and MMM under Company Overview (the MMM tab moved there)", () => {
+  it("lists Company Overview for active projects and All-Hands as the Monday meeting", () => {
     expect(navigation).toContain(
-      '{ href: "/dashboard", label: "Company Overview", shortLabel: "Projects & MMM" }',
+      '{ href: "/dashboard", label: "Company Overview", shortLabel: "Active projects" }',
     );
     expect(navigation).not.toContain('href: "/mmm"');
     expect(navigation).toContain(
-      '{ href: "/all-hands", label: "All-Hands", shortLabel: "Monday agenda" }',
+      '{ href: "/all-hands", label: "All-Hands", shortLabel: "Monday meeting" }',
     );
   });
 });

@@ -77,8 +77,7 @@ function scopeHref(
 }
 
 const SCOPE_INTRO: Record<ProjectScope, string> = {
-  active:
-    "Active projects: profitability, delivery health and the Monday meeting review of what is left outstanding.",
+  active: "Active projects: profitability, delivery health and what is left outstanding.",
   completed: "Completed projects: how each one finished, and the combined result.",
   all: "Every reporting project: active, completed, and those in neither group (such as on hold).",
 };
@@ -275,7 +274,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           <div className="report-titlebar__actions">
             {meeting ? (
               <a className="button button--primary" href="#meeting">
-                Meeting review ↓
+                Outstanding work ↓
               </a>
             ) : null}
             <Link
@@ -313,7 +312,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               <p className="company-pulse__basis">
                 Based on {calculatedLabel}
                 {uncalculatedActive
-                  ? `. ${uncalculatedActive} active project${uncalculatedActive === 1 ? " is" : "s are"} not calculated yet and appear only in the meeting review.`
+                  ? `. ${uncalculatedActive} active project${uncalculatedActive === 1 ? " is" : "s are"} not calculated yet and appear only in Outstanding work.`
                   : "."}
               </p>
             ) : null}
