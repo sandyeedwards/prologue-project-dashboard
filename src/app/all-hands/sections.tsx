@@ -500,6 +500,60 @@ export function changeText(
   return `${points > 0 ? "+" : "−"}${Math.abs(points).toFixed(0)} pts`;
 }
 
+/**
+ * One bar per person on a shared hour scale: billable hours solid, other logged hours lighter,
+ * and a tick at the hours expected that week.
+ */
+function UtilizationChart({ people, title }: { people: UtilizationPerson[]; title: string }) {
+  const scale = Math.max(
+    1,
+    ...people.map((person) => Math.max(person.totalMinutes, person.expectedMinutes)),
+  );
+  const width = (minutes: number) => `${Math.min(100, (minutes / scale) * 100)}%`;
+  return (
+    <figure className={styles.utilChart}>
+      <figcaption>
+        <strong>{title}</strong>
+        <span className={styles.utilKey} aria-hidden="true">
+          <i data-part="billable" /> Billable <i data-part="other" /> Other logged{" "}
+          <i data-part="expected" /> Expected
+        </span>
+      </figcaption>
+      <ul>
+        {people.map((person) => {
+          const other = Math.max(0, person.totalMinutes - person.billableMinutes);
+          const summary = person.totalMinutes
+            ? `${hours(person.billableMinutes)} billable of ${hours(person.totalMinutes)} logged · ${percentText(person.billablePercent)}`
+            : "No time logged";
+          return (
+            <li key={person.name}>
+              <span className={styles.utilName}>{person.name}</span>
+              <span
+                className={styles.utilTrack}
+                role="img"
+                aria-label={`${person.name}: ${summary}; ${hours(person.expectedMinutes)} expected`}
+              >
+                <span
+                  className={styles.utilBillable}
+                  style={{ width: width(person.billableMinutes) }}
+                />
+                <span className={styles.utilOther} style={{ width: width(other) }} />
+                {person.expectedMinutes ? (
+                  <span
+                    className={styles.utilExpected}
+                    style={{ left: width(person.expectedMinutes) }}
+                  />
+                ) : null}
+              </span>
+              <span className={styles.utilValue}>{summary}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </figure>
+  );
+}
+
 function PeopleTable({ people, caption }: { people: UtilizationPerson[]; caption: string }) {
   return (
     <table className={styles.utilTable}>
@@ -557,12 +611,24 @@ export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
           (billable staff)
         </span>
       </p>
-      {data.staff?.length ? <PeopleTable people={data.staff} caption="Billable staff" /> : null}
+      {data.staff?.length ? <UtilizationChart people={data.staff} title="Billable staff" /> : null}
       {data.otherRoles?.length ? (
-        <PeopleTable
+        <UtilizationChart
           people={data.otherRoles}
-          caption="Other roles (not counted in the team billable %)"
+          title="Other roles (not counted in the team billable %)"
         />
+      ) : null}
+      {data.staff?.length || data.otherRoles?.length ? (
+        <details className={styles.utilDetails}>
+          <summary>Exact numbers</summary>
+          {data.staff?.length ? <PeopleTable people={data.staff} caption="Billable staff" /> : null}
+          {data.otherRoles?.length ? (
+            <PeopleTable
+              people={data.otherRoles}
+              caption="Other roles (not counted in the team billable %)"
+            />
+          ) : null}
+        </details>
       ) : null}
       <p className={styles.muted}>
         Billable ÷ logged hours, the same rule as <a href="/time-reporting">Time &amp; Payroll</a>.

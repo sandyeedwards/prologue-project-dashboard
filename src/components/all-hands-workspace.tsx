@@ -254,7 +254,7 @@ function ActionItems({
   );
 }
 
-/** Sections share the brand blue; Wins is green because it is the celebration. */
+/** Blue until the meeting has covered a section, then green. */
 type Tone = "blue" | "green";
 
 const CONFETTI_TONES: Tone[] = ["blue", "green"];
@@ -316,7 +316,6 @@ function Confetti({ burst }: { burst: number }) {
 type AgendaSection = {
   id: string;
   title: string;
-  tone: Tone;
   short: string;
   minutes: number;
   /** "filled" / "empty" for typed sections; "auto" for sections that fill themselves. */
@@ -398,6 +397,8 @@ export function AllHandsWorkspace({
   }, [notes]);
   const [presenting, setPresenting] = useState(false);
   const [current, setCurrent] = useState(0);
+  // The furthest section reached while presenting: every section before it has been covered.
+  const [reached, setReached] = useState(0);
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
 
@@ -508,7 +509,6 @@ export function AllHandsWorkspace({
   const sections: AgendaSection[] = [
     {
       id: "mission",
-      tone: "blue",
       title: "Mission Moment",
       short: "Mission",
       minutes: 5,
@@ -517,7 +517,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "wins",
-      tone: "green",
       title: "Last week's wins",
       short: "Wins",
       minutes: 5,
@@ -526,7 +525,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "calendar",
-      tone: "blue",
       title: "Calendar & week ahead",
       short: "Week ahead",
       minutes: 5,
@@ -540,7 +538,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "announcements",
-      tone: "blue",
       title: "Announcements & requests",
       short: "Announcements",
       minutes: 5,
@@ -549,7 +546,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "pipeline",
-      tone: "blue",
       title: "Pipeline",
       short: "Pipeline",
       minutes: 15,
@@ -567,7 +563,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "projects",
-      tone: "blue",
       title: "Project updates & utilization",
       short: "Projects",
       minutes: 15,
@@ -587,7 +582,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "initiatives",
-      tone: "blue",
       title: "Special initiatives",
       short: "Initiatives",
       minutes: 5,
@@ -596,7 +590,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "technology",
-      tone: "blue",
       title: "Technology & equipment",
       short: "Tech",
       minutes: 3,
@@ -605,7 +598,6 @@ export function AllHandsWorkspace({
     },
     {
       id: "breakouts",
-      tone: "blue",
       title: "Breakout sessions",
       short: "Breakouts",
       minutes: 2,
@@ -615,9 +607,13 @@ export function AllHandsWorkspace({
   ];
   const totalMinutes = sections.reduce((sum, section) => sum + section.minutes, 0);
   const ready = sections.filter((section) => section.status !== "empty").length;
+  /** Covered: passed while presenting, or the whole agenda once the meeting is marked held. */
+  const toneOf = (index: number): Tone => (meeting.held || index < reached ? "green" : "blue");
 
   const go = (index: number) => {
-    setCurrent(Math.min(Math.max(index, 0), sections.length - 1));
+    const next = Math.min(Math.max(index, 0), sections.length - 1);
+    setCurrent(next);
+    setReached((furthest) => Math.max(furthest, next));
     setSectionStarted(Date.now());
     if (presenting) window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -835,7 +831,7 @@ export function AllHandsWorkspace({
           {sections.map((section, index) => (
             <li key={section.id}>
               <a
-                data-tone={section.tone}
+                data-tone={toneOf(index)}
                 data-status={section.status}
                 href={`#section-${section.id}`}
                 aria-current={presenting && index === current ? "step" : undefined}
@@ -878,7 +874,7 @@ export function AllHandsWorkspace({
             key={section.id}
             id={`section-${section.id}`}
             className={styles.block}
-            data-tone={section.tone}
+            data-tone={toneOf(index)}
             data-active={!presenting || index === current}
             data-empty={section.status === "empty"}
           >
@@ -914,6 +910,7 @@ export function AllHandsWorkspace({
             type="button"
             onClick={() => {
               if (current === sections.length - 1) {
+                setReached(sections.length);
                 setBurst((value) => value + 1);
                 setPresenting(false);
               } else go(current + 1);
