@@ -12,10 +12,15 @@ import { getSession } from "@/lib/auth/session";
 export type MeetingActionResult = { ok: true } | { ok: false; message: string };
 
 /**
- * Marks the week's meeting held: saves a snapshot of the numbers as shown with the saved notes,
- * and locks the week. Marking again (after an admin unlock) replaces the snapshot.
+ * Marks the week's meeting held: saves a snapshot of the numbers as shown with the saved notes.
+ * By default the week is locked. Finishing a presentation marks it held without locking
+ * (`lock: false`), so notes can still be corrected; marking again replaces the snapshot.
  */
-export async function markMeetingHeld(weekStartInput: unknown): Promise<MeetingActionResult> {
+export async function markMeetingHeld(
+  weekStartInput: unknown,
+  options: { lock?: boolean } = {},
+): Promise<MeetingActionResult> {
+  const lock = options.lock !== false;
   const session = await getSession();
   if (!session)
     return { ok: false, message: "Your sign-in has expired. Sign in again, then try again." };
@@ -49,10 +54,10 @@ export async function markMeetingHeld(weekStartInput: unknown): Promise<MeetingA
   const value = JSON.stringify(snapshot);
   await sql`
     insert into all_hands_meetings (week_start, held_at, held_by_user_id, snapshot, locked)
-    values (${weekStart}::date, now(), ${session.user.id}, ${value}::jsonb, true)
+    values (${weekStart}::date, now(), ${session.user.id}, ${value}::jsonb, ${lock})
     on conflict (week_start) do update
       set held_at = now(), held_by_user_id = excluded.held_by_user_id,
-        snapshot = excluded.snapshot, locked = true, unlocked_at = null,
+        snapshot = excluded.snapshot, locked = excluded.locked, unlocked_at = null,
         unlocked_by_user_id = null, updated_at = now()
   `;
   await sql`

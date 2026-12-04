@@ -329,6 +329,7 @@ export function AllHandsWorkspace({
   previousWeekHref,
   nextWeekHref,
   thisWeekHref = null,
+  autoHold = false,
   settingsHref,
   initialNotes,
   initialVersion,
@@ -357,6 +358,8 @@ export function AllHandsWorkspace({
   nextWeekHref: string;
   /** Set when viewing another week (e.g. from the archive): a direct way back to this week. */
   thisWeekHref?: string | null;
+  /** The week under way: pressing Finish while presenting marks the meeting held. */
+  autoHold?: boolean;
   /** Admins only: link to All-Hands settings. */
   settingsHref: string | null;
   archiveHref: string;
@@ -477,17 +480,24 @@ export function AllHandsWorkspace({
     />
   );
 
-  /** Saves pending notes, then snapshots and locks the week. */
-  const markHeld = () =>
+  /**
+   * Saves pending notes, then snapshots the week. The button locks it; finishing a presentation
+   * leaves the notes open so they can still be corrected.
+   */
+  const markHeld = (lock = true) =>
     startMeetingTransition(async () => {
       if (state.kind === "dirty" || state.kind === "error") await save();
-      const result = await markMeetingHeld(weekStart).catch(
+      const result = await markMeetingHeld(weekStart, { lock }).catch(
         () => ({ ok: false, message: "Couldn't mark the meeting held. Try again." }) as const,
       );
       setMeetingMessage(result.ok ? null : result.message);
       if (result.ok) {
         setBurst((value) => value + 1);
-        setCelebration("Meeting held. Nice work, everyone.");
+        setCelebration(
+          lock
+            ? "Meeting held. Nice work, everyone."
+            : "Meeting held. Nice work, everyone. Notes stay open if anything needs correcting.",
+        );
         router.refresh();
       }
     });
@@ -678,7 +688,7 @@ export function AllHandsWorkspace({
           {meeting.snapshotLabel ? (
             <p className={styles.snapshotLine}>
               {meeting.snapshotLabel}
-              {locked ? " · notes locked" : " · unlocked for edits"}
+              {locked ? " · notes locked" : " · notes open for edits"}
             </p>
           ) : null}
         </div>
@@ -722,13 +732,13 @@ export function AllHandsWorkspace({
                     type="button"
                     className={styles.ghostButton}
                     disabled={meetingPending}
-                    onClick={markHeld}
+                    onClick={() => markHeld(true)}
                     title="Saves this week's numbers and notes as shown, then locks the week"
                   >
                     {meetingPending
                       ? "Saving…"
                       : meeting.held
-                        ? "Mark held again"
+                        ? "Save and lock notes"
                         : "Mark meeting held"}
                   </button>
                 ) : null}
@@ -911,8 +921,10 @@ export function AllHandsWorkspace({
             onClick={() => {
               if (current === sections.length - 1) {
                 setReached(sections.length);
-                setBurst((value) => value + 1);
                 setPresenting(false);
+                // The week under way is recorded as held; notes stay editable.
+                if (autoHold && !locked) markHeld(false);
+                else setBurst((value) => value + 1);
               } else go(current + 1);
             }}
           >

@@ -74,6 +74,9 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           previousWeekHref={`/all-hands?week=${addWeeks(weekStart, -1)}`}
           nextWeekHref={`/all-hands?week=${addWeeks(weekStart, 1)}`}
           thisWeekHref={weekStart === defaultWeek(easternIsoDate()) ? null : "/all-hands"}
+          // Finishing the presentation marks this week held, but only for the week under way, so a
+          // rehearsal of next week or a look back at an old week never records a meeting.
+          autoHold={weekStart === mondayOf(easternIsoDate())}
           settingsHref={isAdmin ? "/admin/all-hands" : null}
           archiveHref="/all-hands/archive"
           historyHref={`/all-hands/history?week=${weekStart}`}
