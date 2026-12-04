@@ -1,5 +1,7 @@
 import { AllHandsWorkspace } from "@/components/all-hands-workspace";
 import { AppShell } from "@/components/app-shell";
+import { MeetingWorkspace } from "@/components/meeting-workspace";
+import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
 import { addWeeks, mondayOf, parseWeek, scheduledHost } from "@/lib/all-hands/agenda";
 import { getAgendaNotes } from "@/lib/all-hands/all-hands-data";
 import { emailSummary, keyNumbersLine, withoutPeople } from "@/lib/all-hands/meeting";
@@ -35,7 +37,13 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   const isAdmin = roleAllows(session.user.role, "ADMIN");
   const settings = await getAllHandsSettings();
 
-  const [notes, meeting] = await Promise.all([getAgendaNotes(weekStart), getMeeting(weekStart)]);
+  // Outstanding work is live, so it shows for this week and weeks ahead, not past meetings.
+  const showOutstanding = weekStart >= mondayOf(easternIsoDate());
+  const [notes, meeting, outstanding] = await Promise.all([
+    getAgendaNotes(weekStart),
+    getMeeting(weekStart),
+    showOutstanding ? getMeetingWorkspaceData() : Promise.resolve(null),
+  ]);
   // A held meeting shows its snapshot, not recalculated live numbers.
   const snapshot = meeting?.snapshot ?? null;
   const live = snapshot ? null : await loadAgendaNumbers(weekStart, settings);
@@ -133,6 +141,21 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
             />
           }
           utilization={<Utilization data={numbers.utilization} />}
+          outstanding={
+            outstanding ? (
+              <MeetingWorkspace
+                embedded
+                projects={outstanding.projects}
+                window={outstanding.window}
+                teamworkBase={outstanding.teamworkBase}
+                reportingIssues={outstanding.reportingIssues}
+                // Company-wide (hosting) issues belong on Reporting Issues, not the meeting.
+                companyIssues={[]}
+                isAdmin={isAdmin}
+                userId={session.user.id}
+              />
+            ) : null
+          }
         />
       </main>
     </AppShell>

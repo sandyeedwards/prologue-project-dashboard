@@ -10,11 +10,9 @@ const css = read("app/mmm/mmm.module.css");
 const page = read("app/mmm/page.tsx");
 
 describe("MMM page source", () => {
-  it("does not link to or mention All-Hands", () => {
-    for (const source of [workspace, page]) {
-      expect(source).not.toContain("/all-hands");
-      expect(source).not.toMatch(/all-hands/i);
-    }
+  it("sends old /mmm links to All-Hands, where Outstanding work now lives", () => {
+    expect(page).toContain('redirect("/all-hands#section-projects")');
+    expect(workspace).not.toContain("/all-hands");
   });
 
   it("has no coloured status classes on rows, cells or badges", () => {

@@ -1280,20 +1280,6 @@ a.tile[href^="#section-"]:hover {
   background: #8ab4f8;
 }
 
-/* Project updates: a way to the outstanding work on Company Overview. */
-.sectionLead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.3rem 1rem;
-}
-.sectionLink {
-  color: var(--tone, var(--ah-accent));
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
 /* Wins: a celebration line when there is something real to celebrate, and the week in numbers. */
 .greatWeek {
   margin: 0;
@@ -1616,4 +1602,18 @@ a.tile[href^="#section-"]:hover {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* Outstanding work sits inside Project updates; the two-page printout leaves it out. */
+.outstanding {
+  min-width: 0;
+}
+@media print {
+  .outstanding {
+    display: none;
+  }
+}
+/* Its own print button is for a standalone report; All-Hands has its own Print. */
+.outstanding :global(.report-titlebar__actions) {
+  display: none;
 }

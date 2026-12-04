@@ -345,6 +345,7 @@ export function AllHandsWorkspace({
   calendarFilled,
   pipeline,
   utilization,
+  outstanding = null,
   archiveHref,
   historyHref,
   meeting,
@@ -386,6 +387,8 @@ export function AllHandsWorkspace({
   calendarFilled: boolean;
   pipeline: ReactNode;
   utilization: ReactNode;
+  /** Outstanding work on active projects; null for past weeks. */
+  outstanding?: ReactNode;
 }) {
   const [notes, setNotes] = useState(initialNotes);
   const [version, setVersion] = useState(initialVersion);
@@ -579,13 +582,9 @@ export function AllHandsWorkspace({
       status: filled("projectUpdates"),
       body: (
         <>
-          <div className={styles.sectionLead}>
-            <h3>Project updates</h3>
-            <Link className={styles.sectionLink} href="/dashboard#meeting">
-              Outstanding work on Company Overview →
-            </Link>
-          </div>
+          <h3>Project updates</h3>
           {list("projectUpdates", "Project updates", "e.g. Ritz Carlton – scan moved to Dec 8")}
+          {outstanding ? <div className={styles.outstanding}>{outstanding}</div> : null}
           {utilization}
         </>
       ),

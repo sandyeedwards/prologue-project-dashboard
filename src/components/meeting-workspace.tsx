@@ -782,7 +782,7 @@ export function MeetingWorkspace({
   isAdmin?: boolean;
   userId?: string | null;
   /**
-   * Shown inside the Company Overview, below its summary: no page title of its own, and the
+   * Shown inside All-Hands (Project updates): no page title of its own, and the
    * Profit Forecast only appears when the meeting filters narrow the list (otherwise it would
    * repeat the Overview's forecast for the same projects).
    */
@@ -965,8 +965,7 @@ export function MeetingWorkspace({
             <h2>Outstanding work</h2>
             <p>
               What is left to do on each active project, what is coming up, and where each project
-              is projected to finish. This list has its own filters below; the summary filters above
-              do not apply here.
+              is projected to finish.
             </p>
             <small>
               Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
