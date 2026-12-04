@@ -782,7 +782,7 @@ export function MeetingWorkspace({
   isAdmin?: boolean;
   userId?: string | null;
   /**
-   * Shown inside the Company Overview, below its summary: no page title of its own, and the
+   * Shown inside All-Hands (Project updates): no page title of its own, and the
    * Profit Forecast only appears when the meeting filters narrow the list (otherwise it would
    * repeat the Overview's forecast for the same projects).
    */
@@ -956,18 +956,16 @@ export function MeetingWorkspace({
   return (
     <Wrapper
       id={embedded ? "meeting" : undefined}
-      aria-label={embedded ? "Monday Morning Meeting: active projects" : undefined}
+      aria-label={embedded ? "Outstanding work on active projects" : undefined}
       className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report ${styles.workspace}`}
     >
       {embedded ? (
         <section className={`report-titlebar ${styles.embeddedTitle}`}>
           <div className="report-titlebar__copy">
-            <p className="eyebrow">Monday Morning Meeting</p>
-            <h2>Active project review</h2>
+            <h2>Outstanding work</h2>
             <p>
-              What needs attention, what is coming up, and where each project is projected to
-              finish. This review has its own filters below; the summary filters above do not apply
-              here.
+              What is left to do on each active project, what is coming up, and where each project
+              is projected to finish.
             </p>
             <small>
               Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
@@ -975,7 +973,7 @@ export function MeetingWorkspace({
           </div>
           <div className="report-titlebar__actions">
             <button className="button button--secondary" onClick={printMeetingReport}>
-              Print meeting report
+              Print outstanding work
             </button>
           </div>
         </section>
@@ -984,12 +982,11 @@ export function MeetingWorkspace({
           <div className="breadcrumb">
             <Link href="/dashboard">Company Overview</Link>
             <span>/</span>
-            <span>MMM</span>
+            <span>Outstanding work</span>
           </div>
           <section className="report-titlebar report-titlebar--executive">
             <div className="report-titlebar__copy">
-              <p className="eyebrow">Active project review</p>
-              <h1>Monday Morning Meeting</h1>
+              <h1>Outstanding work</h1>
               <p>
                 What needs attention, what is coming up, and where each project is projected to
                 finish.
@@ -1003,7 +1000,7 @@ export function MeetingWorkspace({
                 Company Overview
               </Link>
               <button className="button button--secondary" onClick={printMeetingReport}>
-                Print meeting report
+                Print outstanding work
               </button>
             </div>
           </section>
@@ -1140,7 +1137,7 @@ export function MeetingWorkspace({
           </select>
         </label>
         <label>
-          Meeting focus
+          Show
           <select value={focus} onChange={(e) => setFocus(e.target.value)}>
             <option value="ALL">All active projects</option>
             <option value="ATTENTION">Needs discussion</option>
@@ -1151,7 +1148,7 @@ export function MeetingWorkspace({
         <label>
           Order
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="PRIORITY">Meeting priority</option>
+            <option value="PRIORITY">Needs action first</option>
             <option value="END">Project end date</option>
             <option value="NAME">Project name</option>
           </select>
@@ -1163,7 +1160,6 @@ export function MeetingWorkspace({
       <section className="report-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Meeting agenda</p>
             <h2>Active projects at a glance</h2>
             <p className="section-description">
               Open a project to review its work groups, tasks, and forecast. Task completion is a
@@ -1366,7 +1362,7 @@ export function MeetingWorkspace({
         ) : null}
       </section>
       <section className={`report-section ${styles.notes}`}>
-        <h2>How to read this meeting report</h2>
+        <h2>How to read this report</h2>
         <p>
           Projects are grouped by what they need. Needs action: overdue tasks, a passed end date, a
           projected loss, or an open reporting issue. Review: estimates, dates, or forecast inputs

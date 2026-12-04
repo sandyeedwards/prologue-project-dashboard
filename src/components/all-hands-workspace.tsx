@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { saveAgendaNotes } from "@/app/all-hands/actions";
 import { markMeetingHeld, unlockMeeting } from "@/app/all-hands/meeting-actions";
 import {
@@ -246,6 +254,65 @@ function ActionItems({
   );
 }
 
+/** Blue until the meeting has covered a section, then green. */
+type Tone = "blue" | "green";
+
+const CONFETTI_TONES: Tone[] = ["blue", "green"];
+
+type ConfettiPiece = {
+  id: number;
+  left: number;
+  delay: number;
+  tone: Tone;
+  drift: number;
+  spin: number;
+};
+
+/**
+ * A short burst of confetti for a finished meeting. Skipped for people who ask for reduced
+ * motion; the pieces remove themselves.
+ */
+function Confetti({ burst }: { burst: number }) {
+  const [pieces, setPieces] = useState<ConfettiPiece[]>([]);
+  useEffect(() => {
+    if (!burst) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const next = Array.from({ length: 70 }, (_, i) => ({
+      id: burst * 1000 + i,
+      left: Math.random() * 100,
+      delay: Math.random() * 0.35,
+      tone: CONFETTI_TONES[i % CONFETTI_TONES.length],
+      drift: (Math.random() - 0.5) * 30,
+      spin: 360 + Math.random() * 540,
+    }));
+    const start = window.setTimeout(() => setPieces(next), 0);
+    const stop = window.setTimeout(() => setPieces([]), 2600);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(stop);
+    };
+  }, [burst]);
+  if (!pieces.length) return null;
+  return (
+    <div className={styles.confetti} aria-hidden="true">
+      {pieces.map((piece) => (
+        <i
+          key={piece.id}
+          data-tone={piece.tone}
+          style={
+            {
+              left: `${piece.left}%`,
+              animationDelay: `${piece.delay}s`,
+              "--drift": `${piece.drift}vw`,
+              "--spin": `${piece.spin}deg`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 type AgendaSection = {
   id: string;
   title: string;
@@ -262,6 +329,7 @@ export function AllHandsWorkspace({
   previousWeekHref,
   nextWeekHref,
   thisWeekHref = null,
+  autoHold = false,
   settingsHref,
   initialNotes,
   initialVersion,
@@ -277,6 +345,7 @@ export function AllHandsWorkspace({
   calendarFilled,
   pipeline,
   utilization,
+  outstanding = null,
   archiveHref,
   historyHref,
   meeting,
@@ -290,6 +359,8 @@ export function AllHandsWorkspace({
   nextWeekHref: string;
   /** Set when viewing another week (e.g. from the archive): a direct way back to this week. */
   thisWeekHref?: string | null;
+  /** The week under way: pressing Finish while presenting marks the meeting held. */
+  autoHold?: boolean;
   /** Admins only: link to All-Hands settings. */
   settingsHref: string | null;
   archiveHref: string;
@@ -316,6 +387,8 @@ export function AllHandsWorkspace({
   calendarFilled: boolean;
   pipeline: ReactNode;
   utilization: ReactNode;
+  /** Outstanding work on active projects; null for past weeks. */
+  outstanding?: ReactNode;
 }) {
   const [notes, setNotes] = useState(initialNotes);
   const [version, setVersion] = useState(initialVersion);
@@ -330,6 +403,8 @@ export function AllHandsWorkspace({
   }, [notes]);
   const [presenting, setPresenting] = useState(false);
   const [current, setCurrent] = useState(0);
+  // The furthest section reached while presenting: every section before it has been covered.
+  const [reached, setReached] = useState(0);
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
 
@@ -338,6 +413,8 @@ export function AllHandsWorkspace({
   const [meetingMessage, setMeetingMessage] = useState<string | null>(null);
   const [meetingPending, startMeetingTransition] = useTransition();
   const [printTip, setPrintTip] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const [celebration, setCelebration] = useState<string | null>(null);
 
   const change = <K extends keyof AllHandsNotes>(key: K, value: AllHandsNotes[K]) => {
     if (locked) return;
@@ -406,15 +483,26 @@ export function AllHandsWorkspace({
     />
   );
 
-  /** Saves pending notes, then snapshots and locks the week. */
-  const markHeld = () =>
+  /**
+   * Saves pending notes, then snapshots the week. The button locks it; finishing a presentation
+   * leaves the notes open so they can still be corrected.
+   */
+  const markHeld = (lock = true) =>
     startMeetingTransition(async () => {
       if (state.kind === "dirty" || state.kind === "error") await save();
-      const result = await markMeetingHeld(weekStart).catch(
+      const result = await markMeetingHeld(weekStart, { lock }).catch(
         () => ({ ok: false, message: "Couldn't mark the meeting held. Try again." }) as const,
       );
       setMeetingMessage(result.ok ? null : result.message);
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        setBurst((value) => value + 1);
+        setCelebration(
+          lock
+            ? "Meeting held. Nice work, everyone."
+            : "Meeting held. Nice work, everyone. Notes stay open if anything needs correcting.",
+        );
+        router.refresh();
+      }
     });
   const unlock = () =>
     startMeetingTransition(async () => {
@@ -496,6 +584,7 @@ export function AllHandsWorkspace({
         <>
           <h3>Project updates</h3>
           {list("projectUpdates", "Project updates", "e.g. Ritz Carlton – scan moved to Dec 8")}
+          {outstanding ? <div className={styles.outstanding}>{outstanding}</div> : null}
           {utilization}
         </>
       ),
@@ -526,9 +615,14 @@ export function AllHandsWorkspace({
     },
   ];
   const totalMinutes = sections.reduce((sum, section) => sum + section.minutes, 0);
+  const ready = sections.filter((section) => section.status !== "empty").length;
+  /** Covered: passed while presenting, or the whole agenda once the meeting is marked held. */
+  const toneOf = (index: number): Tone => (meeting.held || index < reached ? "green" : "blue");
 
   const go = (index: number) => {
-    setCurrent(Math.min(Math.max(index, 0), sections.length - 1));
+    const next = Math.min(Math.max(index, 0), sections.length - 1);
+    setCurrent(next);
+    setReached((furthest) => Math.max(furthest, next));
     setSectionStarted(Date.now());
     if (presenting) window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -575,6 +669,7 @@ export function AllHandsWorkspace({
 
   return (
     <div className={styles.workspace} data-presenting={presenting}>
+      <Confetti burst={burst} />
       {/* Print only: compact header with the key numbers on one line. */}
       <div className={styles.printHeader}>
         <strong>Prologue All-Hands · {weekLabel}</strong>
@@ -592,7 +687,7 @@ export function AllHandsWorkspace({
           {meeting.snapshotLabel ? (
             <p className={styles.snapshotLine}>
               {meeting.snapshotLabel}
-              {locked ? " · notes locked" : " · unlocked for edits"}
+              {locked ? " · notes locked" : " · notes open for edits"}
             </p>
           ) : null}
         </div>
@@ -636,13 +731,13 @@ export function AllHandsWorkspace({
                     type="button"
                     className={styles.ghostButton}
                     disabled={meetingPending}
-                    onClick={markHeld}
+                    onClick={() => markHeld(true)}
                     title="Saves this week's numbers and notes as shown, then locks the week"
                   >
                     {meetingPending
                       ? "Saving…"
                       : meeting.held
-                        ? "Mark held again"
+                        ? "Save and lock notes"
                         : "Mark meeting held"}
                   </button>
                 ) : null}
@@ -712,12 +807,15 @@ export function AllHandsWorkspace({
             {meetingMessage}
           </p>
         ) : null}
+        <p className={styles.celebration} role="status">
+          {celebration}
+        </p>
       </header>
 
       <section className={styles.hero} aria-label="This week at a glance">
         <div className={styles.hostCard}>
           <small>Hosting this week</small>
-          <strong>{host}</strong>
+          <strong className={styles.hostBadge}>{host}</strong>
           <span>
             {notes.hostOverride.trim() ? `Covering for ${scheduledHost} · ` : ""}
             Next week: {nextWeekHost}
@@ -742,6 +840,8 @@ export function AllHandsWorkspace({
           {sections.map((section, index) => (
             <li key={section.id}>
               <a
+                data-tone={toneOf(index)}
+                data-status={section.status}
                 href={`#section-${section.id}`}
                 aria-current={presenting && index === current ? "step" : undefined}
                 onClick={(event) => {
@@ -761,7 +861,21 @@ export function AllHandsWorkspace({
             </li>
           ))}
         </ol>
+        <p className={styles.readyCount}>
+          <strong>
+            {ready} of {sections.length}
+          </strong>{" "}
+          ready
+        </p>
       </nav>
+
+      {presenting && current === 0 ? (
+        <section className={styles.spotlight} aria-label="Today's host">
+          <small>Good morning, Prologue. Hosting today</small>
+          <strong>{host}</strong>
+          <span>Next week: {nextWeekHost}</span>
+        </section>
+      ) : null}
 
       <div className={styles.agenda}>
         {sections.map((section, index) => (
@@ -769,6 +883,7 @@ export function AllHandsWorkspace({
             key={section.id}
             id={`section-${section.id}`}
             className={styles.block}
+            data-tone={toneOf(index)}
             data-active={!presenting || index === current}
             data-empty={section.status === "empty"}
           >
@@ -802,9 +917,15 @@ export function AllHandsWorkspace({
           </div>
           <button
             type="button"
-            onClick={() =>
-              current === sections.length - 1 ? setPresenting(false) : go(current + 1)
-            }
+            onClick={() => {
+              if (current === sections.length - 1) {
+                setReached(sections.length);
+                setPresenting(false);
+                // The week under way is recorded as held; notes stay editable.
+                if (autoHold && !locked) markHeld(false);
+                else setBurst((value) => value + 1);
+              } else go(current + 1);
+            }}
           >
             {current === sections.length - 1 ? "Finish ✓" : "Next →"}
           </button>

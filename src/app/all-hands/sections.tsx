@@ -142,6 +142,17 @@ export function Glance({
 
 const TASKS_PER_PROJECT = 5;
 
+/** Real deliverables first: "(log time)" tasks are time buckets, closed as a matter of routine. */
+function deliverables(tasks: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const task of tasks) {
+    if (/\(log time\)/i.test(task)) continue;
+    counts.set(task, (counts.get(task) ?? 0) + 1);
+  }
+  // The same task finished on several items reads once, with a count.
+  return [...counts].map(([task, count]) => (count > 1 ? `${task} ×${count}` : task));
+}
+
 export function Wins({
   highlights,
   pipeline,
@@ -156,12 +167,62 @@ export function Wins({
     !highlights.projectsCompleted.length &&
     !highlights.projectsStarted.length &&
     !won?.deals.length;
+  // Projects arrive busiest first.
+  const leader = highlights.finishedByProject[0] ?? null;
+  const busiest = Math.max(1, ...highlights.finishedByProject.map((p) => p.tasks.length));
+  const milestones = [
+    { label: "deals won", value: won?.deals.length ?? 0 },
+    { label: "projects completed", value: highlights.projectsCompleted.length },
+    { label: "projects kicked off", value: highlights.projectsStarted.length },
+  ].filter((milestone) => milestone.value > 0);
   return (
     <div className={styles.wins}>
       <p className={styles.muted}>
         {dateLabel(highlights.lastWeekStart)} – {dateLabel(highlights.lastWeekEnd)}
       </p>
       {nothing ? <p className={styles.muted}>Nothing recorded last week.</p> : null}
+      {/* Worth celebrating: a won deal or a finished project, read from the data, never assumed. */}
+      {(won?.deals.length ?? 0) > 0 || highlights.projectsCompleted.length > 0 ? (
+        <p className={styles.greatWeek}>
+          <strong>Great week!</strong>{" "}
+          {[
+            won?.deals.length
+              ? `${won.deals.length} deal${won.deals.length === 1 ? "" : "s"} won`
+              : null,
+            highlights.projectsCompleted.length
+              ? `${highlights.projectsCompleted.length} project${highlights.projectsCompleted.length === 1 ? "" : "s"} completed`
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ) : null}
+      {highlights.tasksCompleted ? (
+        <p className={styles.winHeadline}>
+          <strong>
+            {highlights.tasksCompleted} task{highlights.tasksCompleted === 1 ? "" : "s"} finished
+          </strong>{" "}
+          across {highlights.finishedByProject.length} project
+          {highlights.finishedByProject.length === 1 ? "" : "s"}
+          {leader ? (
+            <>
+              {" "}
+              · most on <b>{leader.name}</b> ({leader.tasks.length})
+            </>
+          ) : null}
+        </p>
+      ) : null}
+      {/* Only the counts worth saying out loud: a zero tile reads like a failure. */}
+      {milestones.length ? (
+        <ul className={styles.winStats} aria-label="Milestones last week">
+          {milestones.map((milestone) => (
+            <li key={milestone.label}>
+              <strong>{milestone.value}</strong>
+              <span>{milestone.label}</span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <div className={styles.winColumns}>
         {won && won.deals.length ? (
           <div>
@@ -205,24 +266,39 @@ export function Wins({
         ) : null}
       </div>
       {highlights.finishedByProject.length ? (
-        <div>
-          <h3>Tasks finished · {highlights.tasksCompleted}</h3>
-          <ul className={styles.finished}>
-            {highlights.finishedByProject.map((project) => (
+        <ul className={styles.winBoard} aria-label="Tasks finished by project">
+          {highlights.finishedByProject.map((project) => {
+            const done = deliverables(project.tasks);
+            const logOnly = project.tasks.filter((task) => /\(log time\)/i.test(task)).length;
+            return (
               <li key={project.id}>
-                <strong>
-                  {project.name} <small>({project.tasks.length})</small>
-                </strong>
-                <span>
-                  {project.tasks.slice(0, TASKS_PER_PROJECT).join(" · ")}
-                  {project.tasks.length > TASKS_PER_PROJECT
-                    ? ` · +${project.tasks.length - TASKS_PER_PROJECT} more`
-                    : ""}
+                <span className={styles.winProject}>
+                  <a href={`/projects/${project.id}`}>{project.name}</a>
+                </span>
+                <span className={styles.winBar} aria-hidden="true">
+                  <span style={{ width: `${(project.tasks.length / busiest) * 100}%` }} />
+                </span>
+                <span className={styles.winCount}>
+                  {project.tasks.length} task{project.tasks.length === 1 ? "" : "s"}
+                </span>
+                <span className={styles.winWork}>
+                  {done.length
+                    ? done.slice(0, TASKS_PER_PROJECT).join(" · ") +
+                      (done.length > TASKS_PER_PROJECT
+                        ? ` · +${done.length - TASKS_PER_PROJECT} more`
+                        : "")
+                    : "Time-logging tasks closed"}
+                  {done.length && logOnly ? (
+                    <small>
+                      {" "}
+                      · plus {logOnly} time-logging task{logOnly === 1 ? "" : "s"}
+                    </small>
+                  ) : null}
                 </span>
               </li>
-            ))}
-          </ul>
-        </div>
+            );
+          })}
+        </ul>
       ) : null}
     </div>
   );
@@ -462,6 +538,60 @@ export function changeText(
   return `${points > 0 ? "+" : "−"}${Math.abs(points).toFixed(0)} pts`;
 }
 
+/**
+ * One bar per person on a shared hour scale: billable hours solid, other logged hours lighter,
+ * and a tick at the hours expected that week.
+ */
+function UtilizationChart({ people, title }: { people: UtilizationPerson[]; title: string }) {
+  const scale = Math.max(
+    1,
+    ...people.map((person) => Math.max(person.totalMinutes, person.expectedMinutes)),
+  );
+  const width = (minutes: number) => `${Math.min(100, (minutes / scale) * 100)}%`;
+  return (
+    <figure className={styles.utilChart}>
+      <figcaption>
+        <strong>{title}</strong>
+        <span className={styles.utilKey} aria-hidden="true">
+          <i data-part="billable" /> Billable <i data-part="other" /> Other logged{" "}
+          <i data-part="expected" /> Expected
+        </span>
+      </figcaption>
+      <ul>
+        {people.map((person) => {
+          const other = Math.max(0, person.totalMinutes - person.billableMinutes);
+          const summary = person.totalMinutes
+            ? `${hours(person.billableMinutes)} billable of ${hours(person.totalMinutes)} logged · ${percentText(person.billablePercent)}`
+            : "No time logged";
+          return (
+            <li key={person.name}>
+              <span className={styles.utilName}>{person.name}</span>
+              <span
+                className={styles.utilTrack}
+                role="img"
+                aria-label={`${person.name}: ${summary}; ${hours(person.expectedMinutes)} expected`}
+              >
+                <span
+                  className={styles.utilBillable}
+                  style={{ width: width(person.billableMinutes) }}
+                />
+                <span className={styles.utilOther} style={{ width: width(other) }} />
+                {person.expectedMinutes ? (
+                  <span
+                    className={styles.utilExpected}
+                    style={{ left: width(person.expectedMinutes) }}
+                  />
+                ) : null}
+              </span>
+              <span className={styles.utilValue}>{summary}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </figure>
+  );
+}
+
 function PeopleTable({ people, caption }: { people: UtilizationPerson[]; caption: string }) {
   return (
     <table className={styles.utilTable}>
@@ -519,12 +649,24 @@ export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
           (billable staff)
         </span>
       </p>
-      {data.staff?.length ? <PeopleTable people={data.staff} caption="Billable staff" /> : null}
+      {data.staff?.length ? <UtilizationChart people={data.staff} title="Billable staff" /> : null}
       {data.otherRoles?.length ? (
-        <PeopleTable
+        <UtilizationChart
           people={data.otherRoles}
-          caption="Other roles (not counted in the team billable %)"
+          title="Other roles (not counted in the team billable %)"
         />
+      ) : null}
+      {data.staff?.length || data.otherRoles?.length ? (
+        <details className={styles.utilDetails}>
+          <summary>Exact numbers</summary>
+          {data.staff?.length ? <PeopleTable people={data.staff} caption="Billable staff" /> : null}
+          {data.otherRoles?.length ? (
+            <PeopleTable
+              people={data.otherRoles}
+              caption="Other roles (not counted in the team billable %)"
+            />
+          ) : null}
+        </details>
       ) : null}
       <p className={styles.muted}>
         Billable ÷ logged hours, the same rule as <a href="/time-reporting">Time &amp; Payroll</a>.
