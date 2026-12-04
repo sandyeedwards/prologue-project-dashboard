@@ -47,7 +47,7 @@ export default async function ManagerPage() {
           </div>
           <div className="report-titlebar__actions">
             <span className="report-date-chip">
-              {lastSync ? `Last sync ${reportingTimestamp(lastSync)}` : "No successful sync yet"}
+              {lastSync ? `Data as of ${reportingTimestamp(lastSync)}` : "No successful sync yet"}
             </span>
             <Link className="button button--secondary" href="/help">
               ← Guide

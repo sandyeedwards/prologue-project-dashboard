@@ -579,7 +579,7 @@ async function main() {
     dashboardProfitabilityTabsPresent:
       dashboardSource.includes("DashboardProfitabilityTabs") &&
       profitabilityTabsSource.includes('role="tablist"') &&
-      profitabilityTabsSource.includes("Profitability by Operational Group") &&
+      profitabilityTabsSource.includes("Profitability by Work Group") &&
       profitabilityTabsSource.includes("Forecasted Profitability") &&
       profitabilityTabsSource.includes("Historical Revenue & Net Profit") &&
       profitabilityTabsSource.includes('role="tabpanel"'),
@@ -598,12 +598,12 @@ async function main() {
       historicalProfitSource.includes("Actual cost to date") &&
       historicalProfitSource.includes("Anticipated cost to date") &&
       historicalProfitSource.includes("Net profit to date") &&
-      historicalProfitSource.includes("Forecasted net profit") &&
+      historicalProfitSource.includes("Projected profit") &&
       !historicalProfitSource.includes("Completed-project revenue") &&
       !historicalProfitSource.includes("<select") &&
       historicalProfitSource.includes("historical-profit-chart__area--gross") &&
       historicalProfitSource.includes("historical-profit-chart__area--net") &&
-      historicalProfitSource.includes("All data") &&
+      historicalProfitSource.includes("All time") &&
       historicalProfitSource.includes("Custom") &&
       historicalProfitSource.includes("Reset range") &&
       historicalProfitSource.includes("handlePointerDown") &&
@@ -648,7 +648,7 @@ async function main() {
         "Start with the profitability of each project as a whole",
       ) &&
       compareOperationalProfitabilitySource.includes('label: "Entire Project"') &&
-      compareOperationalProfitabilitySource.includes('label: "By Operational Group"') &&
+      compareOperationalProfitabilitySource.includes('label: "By Work Group"') &&
       compareOperationalProfitabilitySource.includes("project.projectName") &&
       compareOperationalProfitabilitySource.includes("groupOrder") &&
       compareOperationalProfitabilitySource.includes("Actual cost to date") &&

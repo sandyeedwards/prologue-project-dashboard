@@ -23,7 +23,7 @@ import {
   profitabilityPlotComplete,
   resolveProfitabilityRow,
 } from "@/lib/reporting/forecast-position";
-import { dateLabel, hours, money } from "@/lib/reporting/format";
+import { dataAsOfLabel, hours, money } from "@/lib/reporting/format";
 import { MISSING, projectedProfitLabel, REPORT_LABELS } from "@/lib/reporting/labels";
 
 function numeric(value: string | null): number | null {
@@ -54,7 +54,7 @@ function actualCostCoverageDetail(
 
 // Shown on the Eastern business day, whatever the server's time zone.
 function displayDate(value: Date | null): string {
-  return value ? dateLabel(value) : "Not calculated";
+  return dataAsOfLabel(value);
 }
 
 export function ProjectComparisonReport({
@@ -295,8 +295,8 @@ export function CombinedPortfolioReport({
           label: "All selected groups",
           detail: `${summary.projectCount} project${summary.projectCount === 1 ? "" : "s"} · ${
             excludedGroupCount
-              ? `${completeRows.length} of ${profitabilityRows.length} operational groups · ${excludedGroupCount} excluded: fee or costs missing`
-              : `${profitabilityRows.length} operational group${profitabilityRows.length === 1 ? "" : "s"}`
+              ? `${completeRows.length} of ${profitabilityRows.length} work groups · ${excludedGroupCount} excluded: fee or costs missing`
+              : `${profitabilityRows.length} work group${profitabilityRows.length === 1 ? "" : "s"}`
           }`,
           revenue: totalRevenue,
           cost: totalForecastCost,
@@ -339,9 +339,9 @@ export function CombinedPortfolioReport({
     >
       {reconciliationGap !== null ? (
         <p className="selection-report__provisional" role="note">
-          <strong>◆ Provisional:</strong> source transaction costs differ from these project totals
-          by {money(Math.abs(reconciliationGap))}, so the Historical tab&apos;s actual cost will not
-          match Current Costs below until the calculations are refreshed.
+          <strong>◆ Totals don’t match yet:</strong> costs by month differ from these project totals
+          by {money(Math.abs(reconciliationGap))}, so the Historical tab&apos;s actual cost won’t
+          match Current Costs below until the next Teamwork sync.
         </p>
       ) : null}
       <section className="executive-kpis combined-metrics" aria-label="Combined financial summary">
@@ -377,7 +377,7 @@ export function CombinedPortfolioReport({
             label={REPORT_LABELS.fee}
             value={money(summary.totalClientFee)}
             detail={knownFor(summary.clientFeeKnownCount, summary.projectCount)}
-            help="Sum of known fixed-fee budgets for all selected projects. Missing fees are not treated as $0."
+            help="Sum of the known client fees for the selected projects. Missing fees are not treated as $0."
           />
           <MetricCard
             label={
@@ -410,9 +410,9 @@ export function CombinedPortfolioReport({
           totalRow={totalProfitabilityRow}
           historicalSeries={historicalSeries}
           historicalInitialRange={historicalInitialRange}
-          groupDescription="Compare allocated revenue, current costs, estimated remaining costs, and projected profit or loss across the selected projects' operational groups."
+          groupDescription="Compare each work group's share of the client fee, current costs, estimated remaining costs and projected profit or loss across the selected projects."
           totalDescription="View the combined profitability of all selected projects using the same revenue, cost-to-date, remaining-cost, and profit structure."
-          historicalDescription="Track gross revenue, source-dated actual cost, anticipated cost, net profit to date, and forecasted net profit over time across the selected projects. The calendar controls adjust only the visible historical range."
+          historicalDescription="Track revenue, actual cost (by the date it was incurred), expected cost, net profit to date and projected profit over time across the selected projects. The date controls change only the range shown."
         />
         <div className="executive-support-row">
           <ChartPanel
@@ -429,7 +429,7 @@ export function CombinedPortfolioReport({
             eyebrow="Effort exposure"
             title="Logged vs Estimated Hours by Group"
             description="Estimate length shows relative workload across groups. The solid bar is logged hours; the hatched orange end is time beyond the estimate."
-            help="Estimated hours come from the reporting estimate baseline for each operational group. Logged hours come from synced Teamwork time entries. The solid bar is logged time; the hatched orange end is logged time beyond the estimate."
+            help="Estimated hours come from the reporting estimate baseline for each work group. Logged hours come from synced Teamwork time entries. The solid bar is logged time; the hatched orange end is logged time beyond the estimate."
           >
             <HoursCompletionSummary rows={effortRows} />
           </ChartPanel>

@@ -12,7 +12,7 @@ import {
   type ProjectReportRow,
 } from "@/lib/reporting/dashboard-data";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
-import { dateLabel, hours, money } from "@/lib/reporting/format";
+import { dataAsOfLabel, dateLabel, hours, money } from "@/lib/reporting/format";
 import {
   compareProjectIdentity,
   formatHoursUsed,
@@ -48,7 +48,7 @@ function many(value: string | string[] | undefined): string[] {
 
 // Shown on the Eastern business day, whatever the server's time zone.
 function displayDate(value: Date | null): string {
-  return value ? dateLabel(value) : "Not calculated";
+  return dataAsOfLabel(value);
 }
 
 function numberValue(value: string | number | null): number | null {
@@ -112,7 +112,7 @@ function finishedProjectsTable(rows: ProjectReportRow[]) {
               {REPORT_LABELS.hoursUsed}
               <small className="th-note">logged of estimate</small>
             </th>
-            <th className="num">Data issues</th>
+            <th className="num">Reporting issues</th>
           </tr>
         </thead>
         <tbody>
@@ -412,8 +412,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                   <p className="eyebrow">Portfolio exceptions</p>
                   <h2>Projects to watch</h2>
                   <p>
-                    Flags include delivery risk, provisional forecasts, and data issues. A strong
-                    margin alone does not mean a project is healthy.
+                    Flags include delivery risk, provisional forecasts, and reporting issues. A
+                    strong margin alone does not mean a project is healthy.
                   </p>
                 </div>
                 <Link href="/projects?health=AMBER&health=RED">View flagged projects</Link>
@@ -444,7 +444,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                               ? "At risk"
                               : project.isProvisional
                                 ? "Forecast provisional"
-                                : `${project.dataQualityIssueCount} data issue${project.dataQualityIssueCount === 1 ? "" : "s"}`;
+                                : `${project.dataQualityIssueCount} reporting issue${project.dataQualityIssueCount === 1 ? "" : "s"}`;
                         return (
                           <tr key={project.id}>
                             <td>

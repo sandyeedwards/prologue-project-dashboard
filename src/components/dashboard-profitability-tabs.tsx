@@ -18,21 +18,21 @@ const forecastView: ProfitabilityViewDefinition = {
   id: "total",
   label: "Projected Profitability",
   description:
-    "View the combined financial position of every operational group in the filtered company view with the same revenue, cost-to-date, remaining-cost, and profit structure.",
+    "View the combined financial position of every work group in the filtered company view with the same revenue, cost-to-date, remaining-cost, and profit structure.",
 };
 
 const historicalView: ProfitabilityViewDefinition = {
   id: "history",
   label: "Historical Revenue & Net Profit",
   description:
-    "Track gross revenue, source-dated actual cost, anticipated cost, net profit to date, and forecasted net profit over time. Dashboard filters define the projects, and the calendar controls adjust the visible historical range.",
+    "Track revenue, actual cost (by the date it was incurred), expected cost, net profit to date and projected profit over time. The filters above choose the projects; the date controls change the range shown.",
 };
 
 const groupView: ProfitabilityViewDefinition = {
   id: "groups",
-  label: "Profitability by Operational Group",
+  label: "Profitability by Work Group",
   description:
-    "Compare allocated revenue, current costs, estimated remaining costs, and projected profit or loss across operational groups.",
+    "Compare each work group's share of the client fee, current costs, estimated remaining costs and projected profit or loss.",
 };
 
 export function DashboardProfitabilityTabs({
@@ -158,7 +158,8 @@ export function DashboardProfitabilityTabs({
               <PortfolioFinancialComposition rows={[totalRow]} variant="total" />
             ) : (
               <div className="chart-empty">
-                No complete combined financial position is available.
+                No project in this view has a client fee, current costs and a forecast cost, so a
+                total can’t be shown.
               </div>
             )
           ) : historicalSeries !== undefined ? (

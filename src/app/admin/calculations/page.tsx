@@ -34,7 +34,7 @@ const HEALTH: Record<string, { label: string; tone: string }> = {
   GREEN: { label: "Healthy", tone: "good" },
   AMBER: { label: "At risk", tone: "watch" },
   RED: { label: "Unhealthy", tone: "bad" },
-  GRAY: { label: "N/A", tone: "none" },
+  GRAY: { label: "Not rated", tone: "none" },
 };
 
 /** The headline: did the last calculation finish, and is it recent. */
@@ -145,7 +145,7 @@ export default async function CalculationsAdminPage() {
               <dd>{shown(taskCount.value)}</dd>
             </div>
             <div>
-              <dt>Data issues recorded</dt>
+              <dt>Reporting issues recorded</dt>
               <dd>
                 {calculated ? (
                   <Link href="/teamwork-issues" className="calculations-counts__issues">

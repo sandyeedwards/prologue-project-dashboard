@@ -3,7 +3,7 @@ import { FinancialReportFilters } from "@/components/financial-report-filters";
 import { HistoricalRevenueProfitChart } from "@/components/historical-revenue-profit-chart";
 import { requireUser } from "@/lib/auth/session";
 import { getFinancialPageData } from "@/lib/reporting/financial-page-data";
-import { dateLabel } from "@/lib/reporting/format";
+import { dataAsOfLabel } from "@/lib/reporting/format";
 
 export const dynamic = "force-dynamic";
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -26,7 +26,7 @@ export default async function RevenueTrendsPage({ searchParams }: { searchParams
           </div>
           <div className="report-titlebar__actions">
             <span className="report-date-chip">
-              Data as of {dateLabel(data.summary.latestCalculatedAt)}
+              Data as of {dataAsOfLabel(data.summary.latestCalculatedAt)}
             </span>
             <FinancialReportFilters action="/revenue-trends" {...data} />
           </div>

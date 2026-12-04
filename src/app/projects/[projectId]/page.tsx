@@ -5,6 +5,7 @@ import { ChartPanel, CostPerformanceChart, GroupedBarChart } from "@/components/
 import { PortfolioFinancialComposition } from "@/components/portfolio-financial-composition";
 import { CoverageBadge, MarginText, ProvisionalNotice } from "@/components/reporting-ui";
 import { requireUser } from "@/lib/auth/session";
+import { plainIssueTitle, severityLabel } from "@/lib/reporting/reporting-issues";
 import {
   getProjectById,
   getProjectTypeFacets,
@@ -14,7 +15,7 @@ import {
   getProjectTasks,
   getProjectUnplannedWork,
 } from "@/lib/reporting/dashboard-data";
-import { dateLabel, hours, money, percent } from "@/lib/reporting/format";
+import { dataAsOfLabel, dateLabel, hours, money, percent } from "@/lib/reporting/format";
 import { buildMobAreaBreakdown } from "@/lib/reporting/mob-area-breakdown";
 import { formatHoursUsed, hoursUsedPercent, REPORT_LABELS } from "@/lib/reporting/labels";
 import { projectWatchReasons } from "@/lib/reporting/project-watch-reasons";
@@ -48,7 +49,7 @@ function healthLabel(band: string): string {
       ? "At risk"
       : band === "RED"
         ? "Unhealthy"
-        : "Health not available";
+        : "Not rated";
 }
 
 export default async function ProjectDetailPage({ params, searchParams }: PageProps) {
@@ -232,7 +233,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
               {dateLabel(project.startDate)} – {dateLabel(project.endDate)}
             </span>
             <span className="report-date-chip">
-              Data as of {project.calculatedAt ? dateLabel(project.calculatedAt) : "Not calculated"}
+              Data as of {dataAsOfLabel(project.calculatedAt)}
             </span>
             {teamworkBase ? (
               <a
@@ -265,7 +266,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
             ) : null}
             {issues.length ? (
               <a href="#source-data-issues">
-                Review {issues.length} data issue{issues.length === 1 ? "" : "s"}
+                Review {issues.length} reporting issue{issues.length === 1 ? "" : "s"}
               </a>
             ) : null}
           </div>
@@ -297,7 +298,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
             </small>
           </div>
           <div className="company-pulse__stat">
-            <span>Planned cost</span>
+            <span>Target cost</span>
             <strong>{money(project.targetCost)}</strong>
             <small>
               Task-list budgets · {money(project.actualNonLaborCost)} in {expenses.length} expense
@@ -313,10 +314,10 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           <div className="company-forecast-strip__heading">
             <div>
               <p className="eyebrow">Financial outlook</p>
-              <h2>Profit Forecast</h2>
+              <h2>Projected profit</h2>
               <p>
                 Current costs and estimated remaining costs against the {money(project.clientFee)}{" "}
-                Teamwork fixed-fee budget.
+                client fee.
               </p>
             </div>
             <span>
@@ -418,7 +419,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
                   </label>
 
                   <button className="button button--primary" type="submit">
-                    View
+                    Show area
                   </button>
                 </form>
 
@@ -520,13 +521,12 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
                 Why the financial result is {project.isProvisional ? "provisional" : "complete"}
               </h2>
             </div>
-            <span className="section-meta">{project.calculationVersion}</span>
           </div>
           <p className="section-description">
             Current costs use historical labor and imported expenses. A project is provisional only
             when a source needed to price remaining or expected work is incomplete. Task-list
-            budgets define planned internal cost and group cost targets; projected profit remains
-            the fixed fee less forecast cost.
+            budgets set the target cost for each work group; projected profit is still the client
+            fee less forecast cost.
           </p>
           <div className="coverage-grid">
             <div>
@@ -599,7 +599,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           <div className="section-heading">
             <div>
               <p className="eyebrow">Operations and task branches</p>
-              <h2>Operational group performance</h2>
+              <h2>Work group performance</h2>
               <p className="section-description">
                 Open a group to review its calculated task branches. Search and filters apply inside
                 every group without changing whole-project financials.
@@ -632,10 +632,10 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
               <span>Assignment coverage</span>
               <select name="coverage" defaultValue={coverageFilter}>
                 <option value="ALL">All</option>
-                <option>COMPLETE</option>
-                <option>PARTIAL</option>
-                <option>MISSING</option>
-                <option>NOT_EXPECTED</option>
+                <option value="COMPLETE">Complete</option>
+                <option value="PARTIAL">Partial</option>
+                <option value="MISSING">Missing</option>
+                <option value="NOT_EXPECTED">Not needed</option>
               </select>
             </label>
             <button className="button button--primary" type="submit">
@@ -686,7 +686,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
                 <div className="operation-group__body">
                   <div className="operation-group__metric-strip">
                     <span>
-                      <small>Planned cost</small>
+                      <small>Target cost</small>
                       <strong>{money(group.targetCost)}</strong>
                     </span>
                     {(numeric(group.outsourcedExpenseCost) ?? 0) > 0 ? (
@@ -778,7 +778,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
             ))}
             {!operationalGroups.length ? (
               <div className="empty-panel">
-                No operational groups contain tasks matching the current filters.
+                No work groups contain tasks matching the current filters.
               </div>
             ) : null}
           </div>
@@ -902,14 +902,16 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
         <section id="source-data-issues" className="report-section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Data quality</p>
-              <h2>Open source-data issues</h2>
+              <p className="eyebrow">Reporting issues</p>
+              <h2>Open reporting issues</h2>
               <p className="section-description">
                 Expand an issue to see the imported records that caused it. Teamwork links open the
                 project area where the source data can be corrected.
               </p>
             </div>
-            <span className="section-meta">{issues.length} issues</span>
+            <span className="section-meta">
+              {issues.length} {issues.length === 1 ? "issue" : "issues"}
+            </span>
           </div>
           <div className="issue-list">
             {issues.map((issue) => (
@@ -918,8 +920,8 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
                 className={`issue-card issue-card--${issue.severity.toLowerCase()}`}
               >
                 <div>
-                  <strong>{issue.code.replaceAll("_", " ")}</strong>
-                  <span>{issue.severity}</span>
+                  <strong>{plainIssueTitle(issue.code)}</strong>
+                  <span>{severityLabel(issue.severity)}</span>
                 </div>
                 <p>{issue.message}</p>
                 {issue.taskName || issue.taskListName ? (
@@ -1005,7 +1007,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
               </article>
             ))}
             {!issues.length ? (
-              <div className="empty-panel">No open data-quality issues for this project.</div>
+              <div className="empty-panel">No open reporting issues for this project.</div>
             ) : null}
           </div>
         </section>

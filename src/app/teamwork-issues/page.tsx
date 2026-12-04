@@ -14,11 +14,13 @@ import { getHostingDataIssues } from "@/lib/hosting/data-issues-server";
 import { filterHostingDataIssues } from "@/lib/hosting/data-issues";
 import { HostingDataIssues } from "@/components/hosting-data-issues";
 import { projectDisplayName } from "@/lib/reporting/project-number";
+import { MISSING } from "@/lib/reporting/labels";
 import {
   conciseIssueAction,
   conciseIssueMessage,
   isAttentionIssue,
   issueLocation,
+  issueStatusLabel,
   plainIssueTitle,
 } from "@/lib/reporting/reporting-issues";
 import { issueGroupLimit, issueViewHref, showMoreIssuesHref } from "./issue-links";
@@ -285,7 +287,7 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
           <div className="section-heading">
             <div>
               <p className="eyebrow">Current issues</p>
-              <h2>Company reporting issue register</h2>
+              <h2>All open reporting issues</h2>
               <p className="section-description">
                 Open items require source correction or review. Once corrected, an item disappears
                 after its next source sync and reporting check. Reviewed unplanned-work items remain
@@ -421,7 +423,7 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
                     <option value="ALL">All issue types</option>
                     {issueCodes.map((value) => (
                       <option key={value} value={value}>
-                        {value.replaceAll("_", " ")}
+                        {plainIssueTitle(value)}
                       </option>
                     ))}
                   </select>
@@ -514,11 +516,7 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
                             </span>
                           ) : null}
                         </div>
-                        <span>
-                          {issue.code === "UNPLANNED_ACTUAL_WORK" && issue.status === "OPEN"
-                            ? "AWAITING REVIEW"
-                            : issue.status}
-                        </span>
+                        <span>{issueStatusLabel(issue)}</span>
                       </div>
 
                       <div className="issue-card__explanation">
@@ -627,12 +625,12 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
                                         {dateLabel(item.loggedDate)}
                                       </small>
                                     </td>
-                                    <td>{item.minutes === null ? "—" : hours(item.minutes)}</td>
+                                    <td>{item.minutes === null ? MISSING : hours(item.minutes)}</td>
                                     <td>{money(item.laborCost)}</td>
                                     <td>
                                       {item.teamworkUrl ? (
                                         <a href={item.teamworkUrl} target="_blank" rel="noreferrer">
-                                          Open
+                                          Open in Teamwork
                                         </a>
                                       ) : (
                                         "—"
@@ -701,12 +699,11 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
         <section className="report-section">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Import diagnostics</p>
-              <h2>Latest Teamwork sync diagnostics</h2>
+              <p className="eyebrow">Sync warnings</p>
+              <h2>Warnings from the latest Teamwork sync</h2>
               <p className="section-description">
-                These are sampled importer and reconciliation warnings from the latest sync run.
-                They are separate from the current project issue register above and are not a
-                complete issue count. The sync stores at most 10 examples per warning code.
+                Examples of warnings from the latest sync, up to 10 of each kind. This is not a full
+                count, and it is separate from the reporting issues above.
               </p>
             </div>
             <span className="section-meta">
@@ -758,7 +755,7 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
               </div>
             </>
           ) : (
-            <div className="empty-panel">No Teamwork synchronization has run yet.</div>
+            <div className="empty-panel">No Teamwork sync has run yet.</div>
           )}
         </section>
       </main>

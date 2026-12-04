@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
-import { formatHoursUsed, hoursUsedPercent } from "@/lib/reporting/labels";
+import { formatHoursUsed, hoursUsedPercent, MISSING } from "@/lib/reporting/labels";
 import { dateLabel, hours, money, percent, reportingTimestamp } from "@/lib/reporting/format";
 import {
   actionBoxSignals,
@@ -418,7 +418,9 @@ function TaskDetail({
                       <strong>Needs estimate</strong>
                     ) : !task.metricsAvailable ? (
                       <>
-                        {hours(task.ownEstimatedMinutes ?? 0)}
+                        {task.ownEstimatedMinutes === null || task.ownEstimatedMinutes === undefined
+                          ? MISSING
+                          : hours(task.ownEstimatedMinutes)}
                         <small>From Teamwork · not yet calculated</small>
                       </>
                     ) : task.isOutsourced ? (
@@ -439,7 +441,9 @@ function TaskDetail({
                   </td>
                   <td>
                     {!task.metricsAvailable
-                      ? hours(Math.max((task.ownEstimatedMinutes ?? 0) - task.ownLoggedMinutes, 0))
+                      ? task.ownEstimatedMinutes === null || task.ownEstimatedMinutes === undefined
+                        ? MISSING
+                        : hours(Math.max(task.ownEstimatedMinutes - task.ownLoggedMinutes, 0))
                       : holder
                         ? hours(task.isBranchComplete ? 0 : task.remainingMinutes)
                         : "—"}
@@ -599,7 +603,7 @@ function ProjectBody({
           </p>
         </section>
         <section className={styles.panel} aria-label="Financial outlook">
-          <h4>Profit forecast</h4>
+          <h4>Projected profit</h4>
           {outlook ? (
             <ForecastSummary figures={outlook} />
           ) : (
@@ -711,7 +715,7 @@ function ProjectBody({
         </div>
       </section>
       <p className={styles.freshness}>
-        Last source sync: {reportingTimestamp(project.lastSyncedAt)} · Forecast calculated:{" "}
+        Data as of {reportingTimestamp(project.lastSyncedAt)} · Forecast calculated:{" "}
         {reportingTimestamp(project.metrics?.calculatedAt)}
       </p>
     </div>
@@ -1092,7 +1096,9 @@ export function MeetingWorkspace({
           <div className="section-heading">
             <div>
               <p className="eyebrow">Financial outlook</p>
-              <h2>{embedded ? "Profit forecast for the filtered projects" : "Profit Forecast"}</h2>
+              <h2>
+                {embedded ? "Projected profit for the filtered projects" : "Projected profit"}
+              </h2>
               <p className="section-description">
                 Combined forecast for the active projects shown, from the shared project
                 calculation. Reflects the filters below.

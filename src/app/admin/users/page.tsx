@@ -24,7 +24,7 @@ export default async function UsersAdminPage() {
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Guide · Tools · Admin only</p>
-            <h1>Admin permissions</h1>
+            <h1>User access</h1>
             <p>Who can see what. Teamwork employees are added automatically as Viewers.</p>
             {/* Who has access today, at a glance. */}
             <p className="admin-users-page__summary">

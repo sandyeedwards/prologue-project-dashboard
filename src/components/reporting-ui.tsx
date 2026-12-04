@@ -61,8 +61,20 @@ export function MarginText({
  * Data coverage status. Pass `subject` where the badge sits beside progress figures, so
  * "COMPLETE" cannot be read as "the work is complete" (for example "Budget data complete").
  */
+const COVERAGE_LABEL: Record<string, string> = {
+  COMPLETE: "Complete",
+  PARTIAL: "Partial",
+  MISSING: "Missing",
+  NOT_EXPECTED: "Not needed",
+};
+
+/** Coverage in words: Complete, Partial, Missing, Not needed. */
+export function coverageLabel(value: string): string {
+  return COVERAGE_LABEL[value] ?? value.replaceAll("_", " ").toLowerCase();
+}
+
 export function CoverageBadge({ value, subject }: { value: Coverage; subject?: string }) {
-  const status = value.replaceAll("_", " ");
+  const status = coverageLabel(value);
   return (
     <span className={`coverage-badge coverage-badge--${value.toLowerCase()}`}>
       {subject ? `${subject} ${status.toLowerCase()}` : status}
@@ -118,15 +130,17 @@ export function MetricCard({
 export function ProvisionalNotice({ row }: { row: ProjectReportRow }) {
   if (!row.isProvisional) return null;
   const missing = [
-    row.laborCoverage !== "COMPLETE" ? `labor ${row.laborCoverage.toLowerCase()}` : null,
+    row.laborCoverage !== "COMPLETE"
+      ? `labor ${coverageLabel(row.laborCoverage).toLowerCase()}`
+      : null,
     row.assignmentCoverage !== "COMPLETE"
-      ? `assignments ${row.assignmentCoverage.toLowerCase()}`
+      ? `assignments ${coverageLabel(row.assignmentCoverage).toLowerCase()}`
       : null,
     row.taskListBudgetCoverage !== "COMPLETE" && row.taskListBudgetCoverage !== "NOT_EXPECTED"
-      ? `task-list budgets ${row.taskListBudgetCoverage.toLowerCase()}`
+      ? `task-list budgets ${coverageLabel(row.taskListBudgetCoverage).toLowerCase()}`
       : null,
     row.expenseCoverage !== "COMPLETE" && row.expenseCoverage !== "NOT_EXPECTED"
-      ? `expenses ${row.expenseCoverage.toLowerCase()}`
+      ? `expenses ${coverageLabel(row.expenseCoverage).toLowerCase()}`
       : null,
   ].filter(Boolean);
   return (
@@ -276,7 +290,7 @@ export function ProjectTable({
                     <Link
                       className="issue-count issue-count--warning issue-count--link"
                       href={`/teamwork-issues?project=${row.id}&scope=DATA_ISSUES`}
-                      aria-label={`View ${row.dataQualityIssueCount} data issues for ${row.name}`}
+                      aria-label={`View ${row.dataQualityIssueCount} reporting issues for ${row.name}`}
                     >
                       {row.dataQualityIssueCount}
                     </Link>

@@ -18,12 +18,12 @@ type RangeOption = {
 };
 
 const RANGE_OPTIONS: RangeOption[] = [
-  { id: "30D", label: "30 days", days: 30 },
-  { id: "3M", label: "3 months", months: 3 },
-  { id: "6M", label: "6 months", months: 6 },
-  { id: "1Y", label: "1 year", years: 1 },
-  { id: "LIFE", label: "All data" },
-  { id: "CUSTOM", label: "Custom" },
+  { id: "30D", label: "Last 30 days", days: 30 },
+  { id: "3M", label: "Last 3 months", months: 3 },
+  { id: "6M", label: "Last 6 months", months: 6 },
+  { id: "1Y", label: "Last 12 months", years: 1 },
+  { id: "LIFE", label: "All time" },
+  { id: "CUSTOM", label: "Custom dates" },
 ];
 
 const WIDTH = 980;
@@ -54,7 +54,7 @@ const END_LABELS = [
   },
   {
     key: "forecast-net",
-    name: "Forecast net profit",
+    name: "Projected profit",
     value: (point: HistoricalProfitPoint) => point.forecastNetProfitToDate,
   },
 ] as const;
@@ -737,12 +737,12 @@ export function HistoricalRevenueProfitChart({
         {/* Read before the totals, not after: shown beside the range buttons. */}
         {selectedSeries && Math.abs(selectedSeries.reconciliationDifference) > 0.05 ? (
           <p className="historical-profit-chart__integrity-warning" role="alert">
-            <strong>Provisional:</strong> source costs differ from the project totals by{" "}
-            {fullCurrency(selectedSeries.reconciliationDifference)}.{" "}
+            <strong>Totals don’t match yet:</strong> costs by month differ from the project totals
+            by {fullCurrency(selectedSeries.reconciliationDifference)}.{" "}
             {isAdmin ? (
-              <a href="/admin/calculations">Refresh and verify calculations</a>
+              <a href="/admin/teamwork">Sync Teamwork now</a>
             ) : (
-              "An admin needs to refresh the calculations."
+              "The next Teamwork sync should fix this; if it doesn’t, tell an Admin."
             )}
           </p>
         ) : null}
@@ -779,7 +779,7 @@ export function HistoricalRevenueProfitChart({
         </span>
         <span>
           <i className="historical-profit-chart__legend-line historical-profit-chart__legend-line--forecast-net" />
-          Forecasted net profit
+          Projected profit
         </span>
         <span className="historical-profit-chart__zoom-help">
           Drag, or click twice, to zoom · Esc cancels
@@ -793,7 +793,7 @@ export function HistoricalRevenueProfitChart({
             className="historical-profit-chart__svg"
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             role="img"
-            aria-label={`Filtered company gross revenue, actual cost to date, anticipated cost, net profit to date, and forecasted net profit from ${formatDate(visiblePoints[0].date)} through ${formatDate(visiblePoints[visiblePoints.length - 1].date)}`}
+            aria-label={`Filtered company gross revenue, actual cost to date, anticipated cost, net profit to date, and projected profit from ${formatDate(visiblePoints[0].date)} through ${formatDate(visiblePoints[visiblePoints.length - 1].date)}`}
           >
             {model.yTicks.map((value) => {
               const y = model.y(value);
@@ -1049,7 +1049,7 @@ export function HistoricalRevenueProfitChart({
           {/* Announces the inspected values; the legend and tooltip are visual only. */}
           <p className="visually-hidden" aria-live="polite" aria-atomic="true">
             {hoveredPoint
-              ? `${formatDate(hoveredPoint.date)}: gross revenue ${fullCurrency(hoveredPoint.grossRevenue)}, actual cost to date ${fullCurrency(hoveredPoint.actualCostToDate)}, anticipated cost to date ${fullCurrency(hoveredPoint.anticipatedCostToDate)}, net profit to date ${fullCurrency(hoveredPoint.netProfitToDate)}, forecasted net profit ${fullCurrency(hoveredPoint.forecastNetProfitToDate)}.`
+              ? `${formatDate(hoveredPoint.date)}: gross revenue ${fullCurrency(hoveredPoint.grossRevenue)}, actual cost to date ${fullCurrency(hoveredPoint.actualCostToDate)}, anticipated cost to date ${fullCurrency(hoveredPoint.anticipatedCostToDate)}, net profit to date ${fullCurrency(hoveredPoint.netProfitToDate)}, projected profit ${fullCurrency(hoveredPoint.forecastNetProfitToDate)}.`
               : ""}
           </p>
           {hoveredPoint && tooltipPosition ? (
@@ -1094,7 +1094,7 @@ export function HistoricalRevenueProfitChart({
                 <div className="historical-profit-chart__tooltip-total">
                   <dt>
                     <i className="historical-profit-chart__tooltip-key historical-profit-chart__tooltip-key--forecast-net" />
-                    Forecasted net profit
+                    Projected profit
                   </dt>
                   <dd>{fullCurrency(hoveredPoint.forecastNetProfitToDate)}</dd>
                 </div>
@@ -1152,12 +1152,11 @@ export function HistoricalRevenueProfitChart({
           each valid Teamwork time-entry date using the historical cost total, or logged hours
           multiplied by the historical cost rate when a total is unavailable. Invalid legacy dates
           such as 1970 are excluded and reassigned to the project start date until the next Teamwork
-          refresh repairs them. Expenses are recognized on their expense date; expenses without one
-          use their import date or project start and are identified in the tooltip. Net profit to
-          date equals gross revenue minus actual cost. Anticipated cost and forecasted net profit
-          use the latest project forecast for every project started by the selected date; they are
-          current projections arranged by project start date, not archived historical forecast
-          snapshots.
+          sync repairs them. Expenses are recognized on their expense date; expenses without one use
+          their import date or project start and are identified in the tooltip. Net profit to date
+          equals gross revenue minus actual cost. Anticipated cost and projected profit use the
+          latest project forecast for every project started by the selected date; they are current
+          projections arranged by project start date, not archived historical forecast snapshots.
         </p>
       </details>
     </div>

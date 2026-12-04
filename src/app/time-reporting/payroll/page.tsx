@@ -131,8 +131,9 @@ export default async function PayrollPage({
           </div>
           <div className="report-titlebar__actions">
             <span className={`report-date-chip${syncIncomplete ? " payroll-sync--stale" : ""}`}>
-              Last sync:{" "}
-              {report.lastSyncAt ? reportingTimestamp(report.lastSyncAt) : "Not synchronized"}
+              {report.lastSyncAt
+                ? `Data as of ${reportingTimestamp(report.lastSyncAt)}`
+                : "No successful sync yet"}
             </span>
           </div>
         </section>

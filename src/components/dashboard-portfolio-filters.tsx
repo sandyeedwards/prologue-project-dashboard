@@ -202,7 +202,7 @@ export function DashboardPortfolioFilters({
                 { value: "GREEN", label: "Healthy" },
                 { value: "AMBER", label: "At risk" },
                 { value: "RED", label: "Unhealthy" },
-                { value: "GRAY", label: "N/A" },
+                { value: "GRAY", label: "Not rated" },
               ]}
               allLabel="All health"
             />

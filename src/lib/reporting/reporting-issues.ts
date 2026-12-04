@@ -30,7 +30,31 @@ export function plainIssueTitle(code: string): string {
     UNALLOCATED_PROJECT_TIME: "Logged time needs a task",
     ACTUAL_LABOR_COST_INCOMPLETE: "Labor cost information is incomplete",
   };
-  return titles[code] ?? code.replaceAll("_", " ").toLowerCase();
+  return titles[code] ?? sentence(code);
+}
+
+/** "MISSING_CLIENT_FEE" -> "Missing client fee". */
+function sentence(code: string): string {
+  const words = code
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\bivion\b/g, "IVION")
+    .replace(/\bbenaco\b/g, "Benaco")
+    .replace(/\bhubspot\b/g, "HubSpot")
+    .replace(/\bteamwork\b/g, "Teamwork")
+    .replace(/\bpto\b/g, "PTO");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** Severity in words: Error, Warning, Info. */
+export function severityLabel(severity: string): string {
+  return sentence(severity);
+}
+
+/** Issue status in words; open unplanned time reads "Awaiting review". */
+export function issueStatusLabel(issue: Pick<IssueLike, "status" | "code">): string {
+  if (issue.code === "UNPLANNED_ACTUAL_WORK" && issue.status === "OPEN") return "Awaiting review";
+  return sentence(issue.status);
 }
 
 /** A few words for an issue type, for one-line summaries such as the MMM Issues column. */
