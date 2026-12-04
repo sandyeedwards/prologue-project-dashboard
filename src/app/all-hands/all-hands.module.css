@@ -1125,13 +1125,9 @@ a.tile:hover {
   }
 }
 
-/* ---------- Colour: one tone per agenda section ---------- */
-/* --tone is readable text on white (4.5:1 or more); --tone-soft is its light tint; --tone-ink sits
-   on a solid --tone fill. Dark mode lightens the tone and darkens the tint. */
-.workspace [data-tone="rose"] {
-  --tone: #c0265a;
-  --tone-soft: #fdeef3;
-}
+/* ---------- Colour: brand blue, green for Wins ---------- */
+/* Two tones: brand blue for the agenda, green for Wins. --tone is readable text on white
+   (4.5:1 or more); --tone-soft is its light tint; --tone-ink sits on a solid --tone fill. */
 .workspace [data-tone="green"] {
   --tone: #15803d;
   --tone-soft: #e8f6ec;
@@ -1140,36 +1136,8 @@ a.tile:hover {
   --tone: #1f5fbf;
   --tone-soft: #eaf1fb;
 }
-.workspace [data-tone="amber"] {
-  --tone: #b45309;
-  --tone-soft: #fef3e2;
-}
-.workspace [data-tone="violet"] {
-  --tone: #7c3aed;
-  --tone-soft: #f2ecfe;
-}
-.workspace [data-tone="teal"] {
-  --tone: #0f766e;
-  --tone-soft: #e6f5f3;
-}
-.workspace [data-tone="orange"] {
-  --tone: #c2410c;
-  --tone-soft: #fff0e8;
-}
-.workspace [data-tone="indigo"] {
-  --tone: #4338ca;
-  --tone-soft: #eceefe;
-}
-.workspace [data-tone="cyan"] {
-  --tone: #0e7490;
-  --tone-soft: #e5f6fa;
-}
 .workspace [data-tone] {
   --tone-ink: #ffffff;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="rose"] {
-  --tone: #ff8fb1;
-  --tone-soft: #3a1c26;
 }
 :global(:root[data-theme="dark"]) .workspace [data-tone="green"] {
   --tone: #6ee7a0;
@@ -1178,30 +1146,6 @@ a.tile:hover {
 :global(:root[data-theme="dark"]) .workspace [data-tone="blue"] {
   --tone: #8ab4f8;
   --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="amber"] {
-  --tone: #fbbf62;
-  --tone-soft: #3a2a12;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="violet"] {
-  --tone: #c4a5ff;
-  --tone-soft: #2a1f45;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="teal"] {
-  --tone: #5eead4;
-  --tone-soft: #12302d;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="orange"] {
-  --tone: #fdba74;
-  --tone-soft: #3a2215;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="indigo"] {
-  --tone: #a5b4fc;
-  --tone-soft: #1f2246;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="cyan"] {
-  --tone: #67e8f9;
-  --tone-soft: #11303a;
 }
 :global(:root[data-theme="dark"]) .workspace [data-tone] {
   --tone-ink: #10151c;
@@ -1275,10 +1219,10 @@ a.tile:hover {
   color: var(--ah-ink);
 }
 
-/* At a glance: each tile takes the colour of the section it opens. */
+/* At a glance: blue tiles; the Wins tile is green. */
 a.tile[href="#section-projects"] {
-  --tone: #0f766e;
-  --tone-soft: #e6f5f3;
+  --tone: #1f5fbf;
+  --tone-soft: #eaf1fb;
 }
 a.tile[href="#section-wins"] {
   --tone: #15803d;
@@ -1289,12 +1233,12 @@ a.tile[href="#section-calendar"] {
   --tone-soft: #eaf1fb;
 }
 a.tile[href="#section-pipeline"] {
-  --tone: #7c3aed;
-  --tone-soft: #f2ecfe;
+  --tone: #1f5fbf;
+  --tone-soft: #eaf1fb;
 }
 :global(:root[data-theme="dark"]) a.tile[href="#section-projects"] {
-  --tone: #5eead4;
-  --tone-soft: #12302d;
+  --tone: #8ab4f8;
+  --tone-soft: #172a44;
 }
 :global(:root[data-theme="dark"]) a.tile[href="#section-wins"] {
   --tone: #6ee7a0;
@@ -1305,8 +1249,8 @@ a.tile[href="#section-pipeline"] {
   --tone-soft: #172a44;
 }
 :global(:root[data-theme="dark"]) a.tile[href="#section-pipeline"] {
-  --tone: #c4a5ff;
-  --tone-soft: #2a1f45;
+  --tone: #8ab4f8;
+  --tone-soft: #172a44;
 }
 a.tile[href^="#section-"] {
   border-color: color-mix(in srgb, var(--tone) 30%, var(--ah-line));

@@ -254,10 +254,10 @@ function ActionItems({
   );
 }
 
-/** Each agenda section has its own colour, so the room can tell at a glance where the meeting is. */
-type Tone = "rose" | "green" | "blue" | "amber" | "violet" | "teal" | "orange" | "indigo" | "cyan";
+/** Sections share the brand blue; Wins is green because it is the celebration. */
+type Tone = "blue" | "green";
 
-const CONFETTI_TONES: Tone[] = ["rose", "green", "blue", "amber", "violet", "teal", "orange"];
+const CONFETTI_TONES: Tone[] = ["blue", "green"];
 
 type ConfettiPiece = {
   id: number;
@@ -508,7 +508,7 @@ export function AllHandsWorkspace({
   const sections: AgendaSection[] = [
     {
       id: "mission",
-      tone: "rose",
+      tone: "blue",
       title: "Mission Moment",
       short: "Mission",
       minutes: 5,
@@ -540,7 +540,7 @@ export function AllHandsWorkspace({
     },
     {
       id: "announcements",
-      tone: "amber",
+      tone: "blue",
       title: "Announcements & requests",
       short: "Announcements",
       minutes: 5,
@@ -549,7 +549,7 @@ export function AllHandsWorkspace({
     },
     {
       id: "pipeline",
-      tone: "violet",
+      tone: "blue",
       title: "Pipeline",
       short: "Pipeline",
       minutes: 15,
@@ -567,7 +567,7 @@ export function AllHandsWorkspace({
     },
     {
       id: "projects",
-      tone: "teal",
+      tone: "blue",
       title: "Project updates & utilization",
       short: "Projects",
       minutes: 15,
@@ -587,7 +587,7 @@ export function AllHandsWorkspace({
     },
     {
       id: "initiatives",
-      tone: "orange",
+      tone: "blue",
       title: "Special initiatives",
       short: "Initiatives",
       minutes: 5,
@@ -596,7 +596,7 @@ export function AllHandsWorkspace({
     },
     {
       id: "technology",
-      tone: "indigo",
+      tone: "blue",
       title: "Technology & equipment",
       short: "Tech",
       minutes: 3,
@@ -605,7 +605,7 @@ export function AllHandsWorkspace({
     },
     {
       id: "breakouts",
-      tone: "cyan",
+      tone: "blue",
       title: "Breakout sessions",
       short: "Breakouts",
       minutes: 2,
