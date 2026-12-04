@@ -474,8 +474,8 @@ export function CompareOperationalProfitabilityChart({
   const [mode, setMode] = useState<ComparisonMode>("project");
   const [sort, setSort] = useState<ComparisonSort>("attention");
   const tabs: Array<{ id: ComparisonMode; label: string }> = [
-    { id: "project", label: "Entire Project" },
-    { id: "groups", label: "By Work Group" },
+    { id: "project", label: "Entire project" },
+    { id: "groups", label: "By work group" },
   ];
   const activeIndex = tabs.findIndex((tab) => tab.id === mode);
 

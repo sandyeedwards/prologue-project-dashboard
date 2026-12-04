@@ -16,21 +16,21 @@ type ProfitabilityViewDefinition = {
 
 const forecastView: ProfitabilityViewDefinition = {
   id: "total",
-  label: "Projected Profitability",
+  label: "Projected profitability",
   description:
     "View the combined financial position of every work group in the filtered company view with the same revenue, cost-to-date, remaining-cost, and profit structure.",
 };
 
 const historicalView: ProfitabilityViewDefinition = {
   id: "history",
-  label: "Historical Revenue & Net Profit",
+  label: "Historical revenue and net profit",
   description:
     "Track revenue, actual cost (by the date it was incurred), expected cost, net profit to date and projected profit over time. The filters above choose the projects; the date controls change the range shown.",
 };
 
 const groupView: ProfitabilityViewDefinition = {
   id: "groups",
-  label: "Profitability by Work Group",
+  label: "Profitability by work group",
   description:
     "Compare each work group's share of the client fee, current costs, estimated remaining costs and projected profit or loss.",
 };

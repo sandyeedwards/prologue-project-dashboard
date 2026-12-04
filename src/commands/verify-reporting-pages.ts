@@ -522,11 +522,19 @@ async function main() {
     healthPercentageShownInsideBadge:
       reportingUiSource.includes("parsed.toFixed(2)") &&
       !reportingUiSource.includes(">{band}</span>"),
-    semanticHealthLabels:
-      chartSource.includes('label: "Healthy"') &&
-      chartSource.includes('label: "At risk"') &&
-      chartSource.includes('label: "Unhealthy"') &&
-      chartSource.includes('label: "N/A"'),
+    // Health filter labels live with the portfolio filters; GRAY reads "Not rated".
+    semanticHealthLabels: (() => {
+      const filters = readFileSync(
+        resolve(process.cwd(), "src/components/dashboard-portfolio-filters.tsx"),
+        "utf8",
+      );
+      return (
+        filters.includes('label: "Healthy"') &&
+        filters.includes('label: "At risk"') &&
+        filters.includes('label: "Unhealthy"') &&
+        filters.includes('label: "Not rated"')
+      );
+    })(),
     cleanedPrologueBrandPresent:
       existsSync(resolve(process.cwd(), "public/prologue-mark.png")) &&
       existsSync(resolve(process.cwd(), "src/app/icon.png")) &&
@@ -579,9 +587,9 @@ async function main() {
     dashboardProfitabilityTabsPresent:
       dashboardSource.includes("DashboardProfitabilityTabs") &&
       profitabilityTabsSource.includes('role="tablist"') &&
-      profitabilityTabsSource.includes("Profitability by Work Group") &&
-      profitabilityTabsSource.includes("Forecasted Profitability") &&
-      profitabilityTabsSource.includes("Historical Revenue & Net Profit") &&
+      profitabilityTabsSource.includes("Profitability by work group") &&
+      profitabilityTabsSource.includes("Projected profitability") &&
+      profitabilityTabsSource.includes("Historical revenue and net profit") &&
       profitabilityTabsSource.includes('role="tabpanel"'),
     combinedHistoricalRevenueProfitPresent:
       projectsSource.includes("getPortfolioHistoricalProfitSeries(reportProjects)") &&
@@ -643,12 +651,12 @@ async function main() {
       projectsSource.includes("comparedProjectGroups") &&
       projectsSource.includes("getComparedProjectOperationalGroups(reportProjects)") &&
       dashboardDataSource.includes("getOperationalGroupMetricRows") &&
-      projectSelectionReportsSource.includes("Project Profitability Comparison") &&
+      projectSelectionReportsSource.includes("Project profitability comparison") &&
       projectSelectionReportsSource.includes(
         "Start with the profitability of each project as a whole",
       ) &&
-      compareOperationalProfitabilitySource.includes('label: "Entire Project"') &&
-      compareOperationalProfitabilitySource.includes('label: "By Work Group"') &&
+      compareOperationalProfitabilitySource.includes('label: "Entire project"') &&
+      compareOperationalProfitabilitySource.includes('label: "By work group"') &&
       compareOperationalProfitabilitySource.includes("project.projectName") &&
       compareOperationalProfitabilitySource.includes("groupOrder") &&
       compareOperationalProfitabilitySource.includes("Actual cost to date") &&

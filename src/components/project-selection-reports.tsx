@@ -128,7 +128,7 @@ export function ProjectComparisonReport({
         <ChartPanel
           className="compare-profitability-panel compare-operational-profitability-panel"
           eyebrow="Financial comparison"
-          title="Project Profitability Comparison"
+          title="Project profitability comparison"
           description="Start with the profitability of each project as a whole, then switch to a row-by-row operational-group comparison."
         >
           <CompareOperationalProfitabilityChart projects={operationalProfitabilityProjects} />
@@ -418,7 +418,7 @@ export function CombinedPortfolioReport({
           <ChartPanel
             className="executive-report-grid__health executive-support-row__health"
             eyebrow="Combined margin"
-            title="Margin Summary"
+            title="Margin summary"
             description="Project counts use the same forecast-margin thresholds applied throughout reporting."
             help={`Forecast margin is calculated from project revenue and forecast cost. Strong margin is a confirmed 50% or higher, Provisional is a 50% or higher ceiling that is not yet confirmed, Watch margin is above 35% and below 50%, Low margin is 35% or lower, and ${MISSING} means no usable forecast margin is available.`}
           >

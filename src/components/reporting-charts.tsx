@@ -669,7 +669,7 @@ export function PortfolioAnalysisDisclosure({
       <div className="additional-data-views__heading">
         <div>
           <p className="eyebrow">Decision support</p>
-          <h3 id="additional-data-title">Company Insights & Attention</h3>
+          <h3 id="additional-data-title">Company insights and attention</h3>
         </div>
         <span>
           Open a focused view to investigate profit drivers, risk, and project-level performance.

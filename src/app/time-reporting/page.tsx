@@ -211,7 +211,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
           <div className="report-titlebar__copy">
             <p className="eyebrow">Team utilization &amp; time intelligence</p>
 
-            <h1>Time Reporting</h1>
+            <h1>Time &amp; Payroll</h1>
 
             <p>
               {canViewAllEmployees
@@ -241,12 +241,12 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
               </>
             ) : null}
             <span className="report-date-chip">
-              Data current through {dataCurrentLabel(report.dataCurrentAt)}
+              Data as of {dataCurrentLabel(report.dataCurrentAt)}
             </span>
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time Reporting sections">
+        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
           <Link
             href="/time-reporting"
             className="time-reporting-subnav__item time-reporting-subnav__item--active"
@@ -737,7 +737,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             <div>
               <p className="eyebrow">Employee breakdown</p>
 
-              <h2>Employee Time Details</h2>
+              <h2>Employee time details</h2>
 
               <p>
                 Every employee in the current filter view is listed below. Open an employee to
