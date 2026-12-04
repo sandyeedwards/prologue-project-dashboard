@@ -1210,7 +1210,12 @@ export function HostingReport({
                 <form className="hosting-benaco-bill-form" action={saveBenacoMonthlyBill}>
                   <label>
                     <span>Billing month</span>
-                    <input type="month" name="billingMonth" min="2024-01" required />
+                    <input
+                      type="month"
+                      name="billingMonth"
+                      min={HOSTING_REPORT_START.slice(0, 7)}
+                      required
+                    />
                   </label>
                   <label>
                     <span>Bill total</span>
