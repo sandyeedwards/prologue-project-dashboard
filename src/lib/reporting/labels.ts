@@ -11,7 +11,7 @@ import { marginTone } from "@/lib/reporting/margin-status";
  * labels inline so the same figure reads the same way on every page.
  */
 export const REPORT_LABELS = {
-  fee: "Fee",
+  fee: "Client fee",
   currentCosts: "Current Costs",
   estimatedRemainingCosts: "Estimated Remaining Costs",
   forecastCost: "Forecast Cost",

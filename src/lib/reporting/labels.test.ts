@@ -16,7 +16,7 @@ describe("reporting labels", () => {
     expect(REPORT_LABELS.currentCosts).toBe("Current Costs");
     expect(REPORT_LABELS.estimatedRemainingCosts).toBe("Estimated Remaining Costs");
     expect(REPORT_LABELS.forecastMargin).toBe("Forecast Margin");
-    expect(REPORT_LABELS.fee).toBe("Fee");
+    expect(REPORT_LABELS.fee).toBe("Client fee");
     expect(MISSING).toBe("Missing");
   });
 

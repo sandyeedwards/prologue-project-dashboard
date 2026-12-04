@@ -26,8 +26,13 @@ function percentText(value: number | null): string {
   return value === null ? "—" : `${value.toFixed(0)}%`;
 }
 
+/** A section that could not load, with the next step: shown on the shared meeting screen. */
 function Unavailable({ children }: { children: ReactNode }) {
-  return <p className={styles.unavailable}>{children}</p>;
+  return (
+    <p className={styles.unavailable}>
+      {children} Refresh the page; if it keeps happening, tell an Admin.
+    </p>
+  );
 }
 
 /** Open pipeline totals across pipelines, or null when HubSpot is unavailable. */

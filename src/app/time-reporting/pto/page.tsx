@@ -48,7 +48,7 @@ export default async function MyPtoPage() {
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">
-              Calendar year {report.ptoYear} · data current through {dataCurrent}
+              Calendar year {report.ptoYear} · data as of {dataCurrent}
             </p>
 
             <h1>My PTO</h1>
@@ -60,7 +60,7 @@ export default async function MyPtoPage() {
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time Reporting sections">
+        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
           <Link href="/time-reporting" className="time-reporting-subnav__item">
             <strong>Overview</strong>
             <span>Utilization &amp; employee time</span>

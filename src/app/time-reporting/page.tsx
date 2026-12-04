@@ -153,12 +153,12 @@ function groupBreakdown(rows: readonly TimeReportingBreakdownRow[]): BreakdownPr
 }
 
 const presets = [
-  { value: "week", label: "Current Week" },
-  { value: "month", label: "Current Month" },
-  { value: "previous-month", label: "Previous Month" },
-  { value: "3m", label: "3 Months" },
-  { value: "6m", label: "6 Months" },
-  { value: "1y", label: "1 Year" },
+  { value: "week", label: "This week" },
+  { value: "month", label: "This month" },
+  { value: "previous-month", label: "Last month" },
+  { value: "3m", label: "Last 3 months" },
+  { value: "6m", label: "Last 6 months" },
+  { value: "1y", label: "Last 12 months" },
 ] as const;
 
 export default async function TimeReportingPage({ searchParams }: { searchParams: SearchParams }) {
@@ -211,7 +211,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
           <div className="report-titlebar__copy">
             <p className="eyebrow">Team utilization &amp; time intelligence</p>
 
-            <h1>Time Reporting</h1>
+            <h1>Time &amp; Payroll</h1>
 
             <p>
               {canViewAllEmployees
@@ -241,12 +241,12 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
               </>
             ) : null}
             <span className="report-date-chip">
-              Data current through {dataCurrentLabel(report.dataCurrentAt)}
+              Data as of {dataCurrentLabel(report.dataCurrentAt)}
             </span>
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time Reporting sections">
+        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
           <Link
             href="/time-reporting"
             className="time-reporting-subnav__item time-reporting-subnav__item--active"
@@ -388,7 +388,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             detail={
               report.totals.totalMinutes > 0
                 ? `${billablePercent.toFixed(1)}% utilization`
-                : "Utilization — (no logged time)"
+                : "No logged time yet"
             }
             accent="blue"
             help="All time logged outside Internal Operations is classified as billable for this report. The Teamwork billable flag is intentionally ignored. Utilization is the billable share of logged time: billable hours divided by total logged hours for the current filters."
@@ -650,7 +650,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                               Logged vs Expected
                               <strong>
                                 {employee.loggedVsExpectedPercent === null
-                                  ? "N/A"
+                                  ? "No expected hours"
                                   : `${employee.loggedVsExpectedPercent.toFixed(1)}%`}
                               </strong>
                             </span>
@@ -699,7 +699,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
 
                       <span>
                         {employee.loggedVsExpectedPercent === null
-                          ? "N/A"
+                          ? "No expected hours"
                           : `${employee.loggedVsExpectedPercent.toFixed(1)}% logged`}
                       </span>
 
@@ -737,7 +737,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
             <div>
               <p className="eyebrow">Employee breakdown</p>
 
-              <h2>Employee Time Details</h2>
+              <h2>Employee time details</h2>
 
               <p>
                 Every employee in the current filter view is listed below. Open an employee to
@@ -809,7 +809,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
                                   >
                                     <td>{row.taskListName ?? "No task list"}</td>
 
-                                    <td>{row.taskName ?? "No cached task"}</td>
+                                    <td>{row.taskName ?? "No task"}</td>
 
                                     <td>
                                       <span

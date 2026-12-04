@@ -48,7 +48,7 @@ export function TeamworkSyncControl({
 
   async function runSync() {
     const confirmed = window.confirm(
-      `Start a Teamwork sync now? It refreshes Teamwork, the financial sources and every report, and takes several minutes.\n\nThe next automatic sync is ${nextSync}.`,
+      `Start a Teamwork sync now? It updates Teamwork, the financial sources and every report, and takes several minutes.\n\nThe next automatic sync is ${nextSync}.`,
     );
     if (!confirmed) return;
 

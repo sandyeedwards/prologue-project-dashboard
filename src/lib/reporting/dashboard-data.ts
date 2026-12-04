@@ -266,7 +266,7 @@ function teamworkIssueGuidance(code: string): {
     case "UNALLOCATED_PROJECT_TIME":
       return {
         recommendedAction:
-          "Move project-level time to the appropriate Teamwork task so it can be attributed to a task and operational group.",
+          "Move project-level time to the appropriate Teamwork task so it can be attributed to a task and work group.",
         resolutionPath: "TEAMWORK_REQUIRED",
       };
     case "ACTUAL_LABOR_COST_INCOMPLETE":

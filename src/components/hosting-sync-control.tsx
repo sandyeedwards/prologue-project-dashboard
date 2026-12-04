@@ -19,18 +19,18 @@ export function HostingSyncControl({ configured }: { configured: boolean }) {
   async function runSync() {
     setRunning(true);
     setFailed(false);
-    setMessage("Refreshing hosting records from HubSpot...");
+    setMessage("Syncing hosting deals from HubSpot…");
 
     try {
       const response = await fetch("/api/hosting/sync", { method: "POST" });
       const result = (await response.json()) as HostingSyncResult;
 
       if (!response.ok) {
-        throw new Error(result.error ?? `Hosting refresh failed with status ${response.status}.`);
+        throw new Error(result.error ?? `HubSpot sync failed with status ${response.status}.`);
       }
 
       setMessage(
-        `Refresh completed. ${(result.recordsRead ?? 0).toLocaleString()} records read, ${(result.recordsUpserted ?? 0).toLocaleString()} saved${result.warnings ? `, with ${result.warnings} warning(s)` : ""}.`,
+        `Sync finished. ${(result.recordsRead ?? 0).toLocaleString()} records read, ${(result.recordsUpserted ?? 0).toLocaleString()} saved${result.warnings ? `, with ${result.warnings} warning(s)` : ""}.`,
       );
       router.refresh();
     } catch (error) {
@@ -49,7 +49,7 @@ export function HostingSyncControl({ configured }: { configured: boolean }) {
         disabled={!configured || running}
         onClick={runSync}
       >
-        {running ? "Refreshing hosting data..." : "Refresh from HubSpot"}
+        {running ? "Syncing HubSpot…" : "Sync HubSpot now"}
       </button>
       {!configured ? <span>HubSpot access must be configured for this environment.</span> : null}
       {message ? (

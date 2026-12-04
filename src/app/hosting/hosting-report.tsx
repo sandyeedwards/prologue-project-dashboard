@@ -51,6 +51,7 @@ import {
   hostingClientEconomics,
   type HostingClientEconomics,
 } from "@/lib/hosting/client-economics";
+import { syncRunLabel } from "@/lib/reporting/sync-freshness";
 
 export type HostingSearchParams = Record<string, string | string[] | undefined>;
 export type HostingDashboardData = Awaited<ReturnType<typeof getHostingDashboardData>>;
@@ -65,9 +66,9 @@ const groupings: Array<{ value: HostingGrouping; label: string }> = [
 
 const ranges: Array<{ value: HostingRange; label: string }> = [
   { value: "all", label: `Since January ${HOSTING_REPORT_START_YEAR}` },
-  { value: "12m", label: "Rolling 12 months" },
+  { value: "12m", label: "Last 12 months" },
   { value: "ytd", label: "Year to date" },
-  { value: "prior-year", label: "Previous calendar year" },
+  { value: "prior-year", label: "Last calendar year" },
   { value: "custom", label: "Custom dates" },
 ];
 
@@ -173,12 +174,12 @@ function optionalCurrency(value: string | number | null, digits = 0): string {
 }
 
 function optionalNumber(value: string | number | null): string {
-  if (value === null || value === "") return "Not available";
+  if (value === null || value === "") return "Missing";
   return number(Number(value));
 }
 
 function dateLabel(value: Date | string | null): string {
-  if (!value) return "Not available";
+  if (!value) return "Not set";
   const parsed = value instanceof Date ? value : new Date(`${value}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime())) return String(value);
   return new Intl.DateTimeFormat("en-US", {
@@ -500,7 +501,7 @@ export function HostingReport({
   if (!latestSync) {
     dataNotes.push({
       title: "Hosting records have not been imported yet.",
-      detail: "Deal totals stay limited until the first HubSpot refresh completes.",
+      detail: "Deal totals stay limited until the first HubSpot sync finishes.",
     });
   } else if (latestSync.status === "FAILED") {
     dataNotes.push({
@@ -515,8 +516,8 @@ export function HostingReport({
   }
   if (latestSync && latestSync.status !== "FAILED" && hostingStale) {
     dataNotes.push({
-      title: "Hosting data is overdue for refresh.",
-      detail: "The last successful refresh was more than eight hours ago.",
+      title: "Hosting data is overdue for a sync.",
+      detail: "The last successful HubSpot sync was more than eight hours ago.",
     });
   }
   if (unclassifiedNavvisCost > 0) {
@@ -595,7 +596,7 @@ export function HostingReport({
               {dataStatusTone === "red"
                 ? "Latest refresh failed · "
                 : dataStatusTone === "amber"
-                  ? "Refresh overdue · "
+                  ? "Sync overdue · "
                   : null}
               HubSpot source{" "}
               <span className="hosting-flow-arrow" aria-hidden="true">
@@ -614,7 +615,7 @@ export function HostingReport({
                 className="button button--secondary button--small"
                 href="/teamwork-issues?view=HOSTING"
               >
-                Review hosting data issues
+                Review hosting reporting issues
               </Link>
             ) : null}
             <span className={`report-date-chip ${syncTone}`}>
@@ -733,7 +734,7 @@ export function HostingReport({
           <article className={styles.kpi}>
             <span className={styles.kpiLabel}>Revenue</span>
             <strong className={styles.kpiValue}>
-              {hasSourceData ? currency(selectedPeriodTotals.revenue) : "No data"}
+              {hasSourceData ? currency(selectedPeriodTotals.revenue) : "Missing"}
             </strong>
             <span className={styles.kpiSub}>Contracted fees, counted at paid start</span>
           </article>
@@ -748,7 +749,7 @@ export function HostingReport({
               ) : null}
             </span>
             <strong className={styles.kpiValue}>
-              {hasSourceData ? currency(selectedPeriodTotals.costs) : "No data"}
+              {hasSourceData ? currency(selectedPeriodTotals.costs) : "Missing"}
             </strong>
             <span className={styles.kpiSub}>
               {view === "ivion"
@@ -772,7 +773,7 @@ export function HostingReport({
             <strong
               className={`${styles.kpiValue}${hasSourceData && selectedPeriodTotals.netProfit < 0 ? ` ${styles.kpiValueLoss}` : ""}`}
             >
-              {hasSourceData ? currency(selectedPeriodTotals.netProfit) : "No data"}
+              {hasSourceData ? currency(selectedPeriodTotals.netProfit) : "Missing"}
             </strong>
             <span className={styles.kpiSub}>
               {paymentRetention === null
@@ -783,7 +784,7 @@ export function HostingReport({
           <article className={styles.kpi}>
             <span className={styles.kpiLabel}>Active hosting deals</span>
             <strong className={styles.kpiValue}>
-              {hasSourceData ? number(activeDeals.length) : "No data"}
+              {hasSourceData ? number(activeDeals.length) : "Missing"}
             </strong>
             <span className={styles.kpiSub}>
               {view === "ivion"
@@ -843,7 +844,7 @@ export function HostingReport({
             <strong
               className={`${styles.runningValue}${hasSourceData && overallTotals.netProfit < 0 ? ` ${styles.kpiValueLoss}` : ""}`}
             >
-              {hasSourceData ? currency(overallTotals.netProfit) : "No data"}
+              {hasSourceData ? currency(overallTotals.netProfit) : "Missing"}
             </strong>
             <HostingCumulativeChart rows={overallActualRows} view={view} compact />
           </section>
@@ -934,7 +935,7 @@ export function HostingReport({
               {currency(clientTotals.annualRevenue)} a year from clients ·{" "}
               {currency(clientTotals.annualCost)} to host ·{" "}
               <span className={clientTotals.annualMargin < 0 ? styles.loss : undefined}>
-                {currency(clientTotals.annualMargin)} margin
+                {currency(clientTotals.annualMargin)} contribution
               </span>
             </p>
           </div>
@@ -964,7 +965,7 @@ export function HostingReport({
                     <th>Active hosting</th>
                     <th>Revenue / year</th>
                     <th>Cost / year</th>
-                    <th>Margin / year</th>
+                    <th>Contribution / year</th>
                   </tr>
                 </thead>
                 <tbody>{clientEconomics.clients.slice(0, CLIENT_ROWS_SHOWN).map(clientRow)}</tbody>
@@ -1137,9 +1138,9 @@ export function HostingReport({
 
         <details className={styles.fold}>
           <summary>
-            <strong>Cost settings and data refreshes</strong>
+            <strong>Cost settings and syncs</strong>
             <small>
-              IVION instance costs, Benaco bills and billing basis, recent HubSpot refreshes
+              IVION instance costs, Benaco bills and billing basis, recent HubSpot syncs
             </small>
           </summary>
           <div className={styles.foldBody}>
@@ -1273,12 +1274,12 @@ export function HostingReport({
             </section>
 
             <section>
-              <h3>Recent hosting refreshes</h3>
+              <h3>Recent HubSpot syncs</h3>
               {data.syncRuns.length ? (
                 <ul className="hosting-sync-list">
                   {data.syncRuns.map((run) => (
                     <li key={run.id}>
-                      <strong>{run.status.replaceAll("_", " ")}</strong>
+                      <strong>{syncRunLabel(run.status)}</strong>
                       <span>
                         {dateTimeLabel(run.completed_at ?? run.started_at)} · {run.records_read}{" "}
                         read · {run.records_upserted} saved
@@ -1291,7 +1292,7 @@ export function HostingReport({
                   ))}
                 </ul>
               ) : (
-                <p className={styles.empty}>No hosting refresh has run.</p>
+                <p className={styles.empty}>No HubSpot sync has run yet.</p>
               )}
             </section>
           </div>
