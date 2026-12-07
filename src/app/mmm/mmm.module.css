@@ -944,40 +944,40 @@
 }
 
 /* ---------- An open project reads as one unit ----------
-   The whole card (header and details) gets a brand-blue frame and a light blue tint, with
-   space before the next project, so the eye stops at the end of it. Boxes inside stay white. */
+   Shared design rules: an open project is "selected", so its frame is Action Blue and its
+   header Blue Tint (the selected-row colour); the details sit on Surface Subtle, a quiet panel,
+   and the boxes inside stay white. No shadow; space before the next project ends it. */
 .project[data-open="true"] {
   margin: 0.4rem 0 1.1rem;
-  border: 2px solid color-mix(in srgb, #1f5fbf 45%, transparent);
-  background: #f3f7fd;
-  box-shadow: 0 6px 18px rgb(31 95 191 / 12%);
+  border: 1px solid #0064c6;
+  background: #f8f9fb;
+  box-shadow: none;
 }
 .project[data-open="true"] > .projectHeader {
-  background: #e8f0fb;
+  background: #e7f3fb;
+  box-shadow: none;
 }
 .project[data-open="true"] .projectBody {
   border-radius: 0 0 0.6rem 0.6rem;
-  background: #f3f7fd;
+  background: #f8f9fb;
 }
 .project[data-open="true"] .activityLine {
   background: var(--surface, #ffffff);
 }
 :global(:root[data-theme="dark"]) .project[data-open="true"] {
-  border-color: color-mix(in srgb, #8ab4f8 50%, transparent);
-  background: #141d2b;
-  box-shadow: 0 6px 18px rgb(0 0 0 / 35%);
+  border-color: #7cb8f2;
+  background: #1b222c;
 }
 :global(:root[data-theme="dark"]) .project[data-open="true"] > .projectHeader {
-  background: #172a44;
+  background: #16324a;
 }
 :global(:root[data-theme="dark"]) .project[data-open="true"] .projectBody {
-  background: #141d2b;
+  background: #1b222c;
 }
 @media print {
   .project[data-open="true"],
   .project[data-open="true"] > .projectHeader,
   .project[data-open="true"] .projectBody {
     background: none;
-    box-shadow: none;
   }
 }
