@@ -26,7 +26,7 @@ export default async function MyPtoPage() {
 
   // The ring shows what is left (the question an employee is asking); over allowance it is a
   // full warning ring. The track colour comes from CSS so dark mode can set it.
-  const ringColor = overAllowance ? "#c9413b" : "#2b78d0";
+  const ringColor = overAllowance ? "#c9413b" : "var(--ds-brand-blue)";
   const ringPercent = overAllowance ? 100 : 100 - cappedUsedPercent;
   const overMinutes = employee ? Math.abs(Math.min(employee.ptoRemainingMinutes, 0)) : 0;
   const dayNumber = (minutes: number) => ptoDaysLabel(minutes).replace(/d$/, "");

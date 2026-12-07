@@ -14,6 +14,8 @@
   --ds-surface-hover: #f3f5f8;
   --ds-border: #e3e6eb;
   --ds-border-strong: #cdd2da;
+  /* Outlines of inputs and dropdowns: 3:1 against Surface and Page. */
+  --ds-border-input: #7c8696;
   --ds-text: #18212f;
   --ds-text-secondary: #4a5568;
   --ds-text-muted: #5f6b7a;
@@ -22,9 +24,12 @@
   --ds-navy: #0b1f3a;
   --ds-nav-text: #e6ecf5;
   --ds-nav-subtle: #a9b6c9;
-  --ds-accent: #1f5fbf;
-  --ds-accent-hover: #174a96;
-  --ds-accent-soft: #eaf1fb;
+  /* Action Blue: things you can click or that are selected. */
+  --ds-accent: #0064c6;
+  --ds-accent-hover: #00529f;
+  --ds-accent-soft: #e7f3fb;
+  /* Brand Blue: focus, progress and the current-page marker. */
+  --ds-brand-blue: #018cd2;
 
   /* Data series: one colour per concept on every page */
   --ds-series-revenue: #2563c9;
@@ -74,9 +79,10 @@
   --ds-space-7: 48px;
   --ds-radius-sm: 6px;
   --ds-radius: 10px;
-  --ds-shadow: 0 1px 2px rgb(16 24 40 / 6%);
+  /* Cards sit flat on the page (shared rules); only floating menus and dialogs cast a shadow. */
+  --ds-shadow: none;
   --ds-shadow-raised: 0 4px 12px rgb(16 24 40 / 8%);
-  --ds-focus: 0 0 0 2px #fff, 0 0 0 4px var(--ds-accent);
+  --ds-focus: 0 0 0 2px #fff, 0 0 0 4px var(--ds-brand-blue);
 
   /* Older token names used across the existing stylesheets now point at the new values. */
   --page: var(--ds-page);
@@ -285,14 +291,17 @@ summary:focus-visible,
   box-shadow: var(--ds-shadow);
 }
 
-/* Page title cards: drop the heavy coloured left rule for a quiet brand accent. */
+/* Page title cards: a plain card, no coloured side rule (shared rules). */
 .report-titlebar,
 .report-titlebar--executive,
 .executive-dashboard .report-titlebar--executive {
   border: 1px solid var(--ds-border);
-  border-left: 3px solid var(--ds-accent);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
+}
+
+.report-titlebar::before {
+  content: none;
 }
 
 .executive-kpis .metric-card,
@@ -2445,4 +2454,20 @@ small {
   margin-top: 1rem;
   color: var(--ds-text-secondary);
   font-size: 0.8125rem;
+}
+
+/* ---------- Selected view switches ----------
+   Shared rules: a selected switch reads like a selected filter chip (Blue Tint, Action Blue text
+   and border), never a solid blue fill. Doubled classes beat the older page rules. */
+.issue-view-tabs a.is-active.is-active,
+.hosting-view-tabs__item--active.hosting-view-tabs__item--active,
+.time-reporting-subnav__item--active.time-reporting-subnav__item--active {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  box-shadow: none;
+}
+
+.time-reporting-subnav__item--active.time-reporting-subnav__item--active strong {
+  color: var(--ds-accent);
 }

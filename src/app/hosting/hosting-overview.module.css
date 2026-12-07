@@ -272,7 +272,7 @@
 
 .moreRows > summary {
   padding: 10px 0 4px;
-  color: var(--dm-text-1f5fbf, #1f5fbf);
+  color: var(--ds-accent);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;

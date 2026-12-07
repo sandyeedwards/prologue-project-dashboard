@@ -158,7 +158,7 @@ h2 {
 code {
   justify-self: start;
   padding: 12px 16px;
-  border: 1px solid var(--dm-border-cfd8fa, #cfd8fa);
+  border: 1px solid var(--ds-border);
   border-radius: 12px;
   color: var(--dm-text-v-accent, var(--accent));
   background: var(--accent-soft);
@@ -308,7 +308,7 @@ code {
 .notice {
   margin: 24px 0 0;
   padding: 14px 16px;
-  border: 1px solid var(--dm-border-cfd8fa, #cfd8fa);
+  border: 1px solid var(--ds-border);
   border-radius: 12px;
   background: var(--accent-soft);
 }
@@ -3155,21 +3155,19 @@ textarea {
   --text: var(--dm-text-12233d, #12233d);
   --muted: var(--dm-text-637083, #637083);
   --border: var(--dm-border-d9e0e9, #d9e0e9);
-  --accent: #1f5fbf;
+  --accent: var(--ds-accent);
   --accent-soft: var(--dm-bg-edf4ff, #edf4ff);
   --success: #18734b;
   --shadow: 0 14px 36px rgb(18 35 61 / 7%);
 }
 
 body {
-  background:
-    radial-gradient(circle at 92% -4%, rgb(31 95 191 / 7%), transparent 30rem),
-    linear-gradient(
-      180deg,
-      var(--dm-bg-fafbfd, #fafbfd) 0%,
-      var(--background) 46%,
-      var(--dm-bg-f2f4f7, #f2f4f7) 100%
-    );
+  background: linear-gradient(
+    180deg,
+    var(--dm-bg-fafbfd, #fafbfd) 0%,
+    var(--background) 46%,
+    var(--dm-bg-f2f4f7, #f2f4f7) 100%
+  );
 }
 
 .app-header {
@@ -3249,7 +3247,6 @@ body {
 
 .button--primary {
   background: linear-gradient(180deg, #2f6ccc, #1f57ae);
-  box-shadow: 0 8px 18px rgb(31 95 191 / 18%);
 }
 
 .button--primary:hover {
@@ -3489,20 +3486,18 @@ body {
   --text: var(--dm-text-10213d, #10213d);
   --muted: var(--dm-text-64748b, #64748b);
   --border: var(--dm-border-d8e1ee, #d8e1ee);
-  --accent: #1769e0;
+  --accent: var(--ds-accent);
   --accent-soft: var(--dm-bg-edf5ff, #edf5ff);
   --shadow: 0 16px 42px rgb(15 35 68 / 7%);
 }
 
 body {
-  background:
-    radial-gradient(circle at 95% 0%, rgb(23 105 224 / 8%), transparent 30rem),
-    linear-gradient(
-      180deg,
-      var(--dm-bg-fbfcfe, #fbfcfe) 0%,
-      var(--dm-bg-f5f7fb, #f5f7fb) 42%,
-      var(--dm-bg-f2f5f9, #f2f5f9) 100%
-    );
+  background: linear-gradient(
+    180deg,
+    var(--dm-bg-fbfcfe, #fbfcfe) 0%,
+    var(--dm-bg-f5f7fb, #f5f7fb) 42%,
+    var(--dm-bg-f2f5f9, #f2f5f9) 100%
+  );
   color: var(--text);
 }
 
@@ -3545,7 +3540,7 @@ body {
   border-color: transparent;
   color: #135ec9;
   background: #eef5ff;
-  box-shadow: inset 0 -3px 0 #1769e0;
+  box-shadow: inset 0 -3px 0 var(--ds-brand-blue);
 }
 
 .dashboard-workspace,
@@ -3811,8 +3806,8 @@ body {
 
 .metric-card__help[open] summary {
   color: #fff;
-  border-color: #1769e0;
-  background: #1769e0;
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
 }
 
 .metric-card__help-panel {
@@ -3950,8 +3945,8 @@ body {
 .analysis-disclosure > summary i {
   width: 10px;
   height: 10px;
-  border-right: 2px solid #1769e0;
-  border-bottom: 2px solid #1769e0;
+  border-right: 2px solid var(--ds-accent);
+  border-bottom: 2px solid var(--ds-accent);
   transform: rotate(45deg) translateY(-2px);
   transition: transform 160ms ease;
 }
@@ -4288,7 +4283,7 @@ body {
 }
 
 .app-header__brand-copy small {
-  color: #1769e0;
+  color: var(--ds-accent);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -4328,7 +4323,7 @@ body {
 .app-nav a.app-nav__link--active {
   color: #125fcf;
   background: transparent;
-  box-shadow: inset 0 -3px 0 #1769e0;
+  box-shadow: inset 0 -3px 0 var(--ds-brand-blue);
 }
 
 .executive-dashboard {
@@ -4411,8 +4406,8 @@ body {
 
 .compact-filter[open] .compact-filter__button {
   color: #fff;
-  border-color: #1769e0;
-  background: #1769e0;
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
 }
 
 .report-date-chip {
@@ -6865,11 +6860,11 @@ body {
   --muted: var(--dm-text-607089, #607089);
   --border: var(--dm-border-d7e0ec, #d7e0ec);
   --border-strong: var(--dm-border-c1cfdf, #c1cfdf);
-  --accent: #1769e0;
+  --accent: var(--ds-accent);
   --accent-strong: #0f4fae;
   --accent-soft: var(--dm-bg-eaf2ff, #eaf2ff);
   --navy: #0b1f3a;
-  --blue: #1769e0;
+  --blue: var(--ds-accent);
   --blue-soft: var(--dm-bg-dceafe, #dceafe);
   --amber: #e99418;
   --amber-soft: var(--dm-bg-fff3d5, #fff3d5);
@@ -7030,7 +7025,7 @@ body {
 
 .app-nav a.app-nav__link--active {
   color: #fff;
-  background: #1769e0;
+  background: var(--ds-accent);
   box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
 }
 
@@ -7238,7 +7233,6 @@ body {
 .button--primary {
   border-color: var(--accent);
   background: var(--accent);
-  box-shadow: 0 7px 18px rgb(23 105 224 / 18%);
 }
 
 .button--primary:hover {
@@ -8465,16 +8459,16 @@ body {
   height: 12px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 0 rgb(23 105 224 / 35%);
+  box-shadow: 0 0 0 0 rgb(1 140 210 / 35%);
   animation: app-state-pulse 1.45s infinite;
 }
 
 @keyframes app-state-pulse {
   70% {
-    box-shadow: 0 0 0 12px rgb(23 105 224 / 0%);
+    box-shadow: 0 0 0 12px rgb(1 140 210 / 0%);
   }
   100% {
-    box-shadow: 0 0 0 0 rgb(23 105 224 / 0%);
+    box-shadow: 0 0 0 0 rgb(1 140 210 / 0%);
   }
 }
 
@@ -8580,7 +8574,7 @@ body {
 
 .auth-card__brand-panel {
   color: #fff;
-  background: linear-gradient(150deg, rgb(11 31 58 / 98%), rgb(23 105 224 / 86%));
+  background: linear-gradient(150deg, rgb(11 31 58 / 98%), rgb(0 100 198 / 86%));
 }
 
 .auth-card__brand-panel .prologue-brand__copy strong,
@@ -8808,17 +8802,13 @@ body {
 }
 
 .metric-card--accent-blue.metric-card--primary {
-  border-color: #89b7ef;
-  background: linear-gradient(
-    180deg,
-    var(--dm-bg-f9fcff, #f9fcff) 0%,
-    var(--dm-bg-e9f3ff, #e9f3ff) 100%
-  );
-  box-shadow: 0 8px 22px rgb(30 111 214 / 10%);
+  border-color: var(--ds-border);
+  background: var(--ds-surface);
+  box-shadow: none;
 }
 
 .metric-card--accent-blue.metric-card--primary::before {
-  background: #1976e8;
+  background: transparent;
 }
 
 .metric-grid--executive .metric-card--secondary {

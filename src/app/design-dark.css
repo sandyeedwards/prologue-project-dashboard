@@ -14,6 +14,7 @@
     --ds-surface-hover: #212a35;
     --ds-border: #2b3440;
     --ds-border-strong: #3a4553;
+    --ds-border-input: #6b7787;
     --ds-text: #e6edf5;
     --ds-text-secondary: #c3ccd8;
     --ds-text-muted: #9ba8b9;
@@ -30,7 +31,7 @@
     --ds-series-hours: #9fb0c6;
     --pto-ring-track: #3a4553;
 
-    --ds-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    --ds-shadow: none;
     --ds-shadow-raised: 0 4px 14px rgb(0 0 0 / 45%);
     --ds-focus: 0 0 0 2px #0f141b, 0 0 0 4px #5b9bff;
   }
@@ -85,5 +86,17 @@
 @media print {
   .theme-toggle {
     display: none;
+  }
+}
+
+@media screen {
+  /* Action Blue text is too dark on the dark selected-switch tint: keep the words light. */
+  :root[data-theme="dark"] .issue-view-tabs a.is-active.is-active,
+  :root[data-theme="dark"] .hosting-view-tabs__item--active.hosting-view-tabs__item--active,
+  :root[data-theme="dark"] .time-reporting-subnav__item--active.time-reporting-subnav__item--active,
+  :root[data-theme="dark"]
+    .time-reporting-subnav__item--active.time-reporting-subnav__item--active
+    strong {
+    color: var(--ds-text);
   }
 }

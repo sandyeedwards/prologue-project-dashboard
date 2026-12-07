@@ -7,7 +7,7 @@
   gap: 1.1rem;
   --mmm-line: var(--dm-border-d5dde6, #d5dde6);
   --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
-  --mmm-ink: var(--dm-text-0b2d4d, #0b2d4d);
+  --mmm-ink: var(--ds-text);
   --mmm-sub: var(--dm-text-4d6178, #4d6178);
   --mmm-accent: #2f6fbf;
   --mmm-overdue: #b52e2a;
