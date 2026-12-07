@@ -84,7 +84,7 @@
   --ds-radius: 10px;
   /* Cards sit flat on the page (shared rules); only floating menus and dialogs cast a shadow. */
   --ds-shadow: none;
-  --ds-shadow-raised: 0 4px 12px rgb(16 24 40 / 8%);
+  --ds-shadow-raised: 0 4px 12px rgb(11 31 58 / 8%);
   --ds-focus: 0 0 0 2px #fff, 0 0 0 4px var(--ds-brand-blue);
 
   /* Older token names used across the existing stylesheets now point at the new values. */
@@ -2543,6 +2543,20 @@ small {
 
 :root .issue-card--warning.issue-card--warning {
   border-left-color: var(--ds-border-strong);
+}
+
+/* Metric cards are plain white cards: no amber, green, red or purple tint, border or top
+   stripe behind them (shared rules: Flat Page, Words First). */
+:root .metric-card.metric-card--primary,
+:root .metric-card[class*="metric-card--accent-"] {
+  border-color: var(--ds-border);
+  background: var(--ds-surface);
+  box-shadow: none;
+}
+
+:root .metric-card.metric-card--primary::before,
+:root .metric-card[class*="metric-card--accent-"]::before {
+  content: none;
 }
 
 /* Status dots sit beside their word, so they stay neutral (no green, amber or red). */
