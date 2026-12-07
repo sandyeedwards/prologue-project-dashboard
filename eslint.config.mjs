@@ -7,5 +7,14 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
   eslintConfigPrettier,
-  globalIgnores([".next/**", "coverage/**", "dist/**", "node_modules/**", "next-env.d.ts"]),
+  // .claude/ and .impeccable/ hold local agent tooling (not part of the app, not in git).
+  globalIgnores([
+    ".next/**",
+    "coverage/**",
+    "dist/**",
+    "node_modules/**",
+    "next-env.d.ts",
+    ".claude/**",
+    ".impeccable/**",
+  ]),
 ]);

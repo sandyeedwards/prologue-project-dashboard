@@ -432,12 +432,6 @@ small {
   white-space: nowrap;
 }
 
-:root .company-watchlist__signal {
-  color: var(--ds-text-secondary);
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border);
-}
-
 :root .company-watchlist__signal--red,
 :root .margin-badge--red {
   color: var(--ds-text-secondary);
@@ -499,11 +493,6 @@ small {
  * A healthy project on the watch list is there for a data or forecast reason, so its badge
  * stays neutral rather than reading as "good".
  */
-:root .company-watchlist__signal--green {
-  color: var(--ds-text-secondary);
-  background: var(--ds-surface-hover);
-  border-color: var(--ds-border);
-}
 
 /* Project names in tables: one style everywhere — ink, semibold, underline on hover. */
 :root .company-watchlist__table td > a,
