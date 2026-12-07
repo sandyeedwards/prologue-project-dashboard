@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
+import { LiveFilterForm } from "@/components/live-filter-form";
 import { UnplannedReviewForm } from "@/components/unplanned-review-form";
 import { requireRole } from "@/lib/auth/session";
 import {
@@ -367,9 +368,8 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
           ) : null}
 
           {!hostingView ? (
-            <form
+            <LiveFilterForm
               className="filter-panel teamwork-issues-filter-panel"
-              method="get"
               action="/teamwork-issues"
             >
               <div className="filter-panel__heading">
@@ -444,15 +444,12 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
                 {scope !== "ALL" ? <input type="hidden" name="scope" value={scope} /> : null}
 
                 <div className="teamwork-issues-filter-grid__actions">
-                  <button className="button button--primary" type="submit">
-                    Apply filters
-                  </button>
                   <Link className="button button--secondary" href="/teamwork-issues">
                     Clear
                   </Link>
                 </div>
               </div>
-            </form>
+            </LiveFilterForm>
           ) : null}
 
           <div className="issue-list">
