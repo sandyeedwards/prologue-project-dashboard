@@ -7,7 +7,9 @@ Working notes for this repository (Prologue Reporting Dashboard, Next.js).
 - Every UI change follows the shared design rules in `D:\Scripts\DESIGN.md` (all Prologue apps).
 - Status is stated in words with an icon, never with coloured tints, status pills or card shadows.
 - Action Blue `#0064C6` = something you can act on or is selected; Brand Blue `#018CD2` = focus and progress; red only for overdue items and errors. Missing values read "Not set".
-- `#1f5fbf` is retired: don't use it in new code (older tokens still use it until the palette migration).
+- `#1f5fbf` and the other old blues are retired; the palette migration (#98) removed them. Use the `--ds-*` tokens in `src/app/design-system.css`, never a hex value.
+- Charts use the `--ds-series-*` tokens (Action Blue, Navy, Ink Muted; lighter hatches for remaining or estimated parts). No green, amber or red for status: words with a shape in Ink Secondary.
+- The dev server rewrites `next-env.d.ts`: restore it with `git checkout -- next-env.d.ts` before committing.
 
 ## CSS modules
 
