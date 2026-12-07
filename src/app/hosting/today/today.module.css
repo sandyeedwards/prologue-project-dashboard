@@ -1,0 +1,86 @@
+/* Hosting today: one answer, three figures. Green when making money, red when losing. */
+.verdict {
+  --verdict: #15803d;
+  --verdict-soft: #e8f5ec;
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--verdict) 35%, var(--ds-border));
+  border-radius: 0.9rem;
+  background: var(--verdict-soft);
+}
+.verdict[data-making="false"] {
+  --verdict: #b42318;
+  --verdict-soft: #fdecea;
+}
+:global(:root[data-theme="dark"]) .verdict {
+  --verdict: #6ee7a0;
+  --verdict-soft: #15301f;
+}
+:global(:root[data-theme="dark"]) .verdict[data-making="false"] {
+  --verdict: #ff8a80;
+  --verdict-soft: #3a1a1a;
+}
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  margin: 0;
+  color: var(--verdict);
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.answer span {
+  color: var(--ds-text);
+  font-size: 0.55em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+.figures dt {
+  color: var(--ds-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.figures dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.missing {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: 0.875rem;
+}
+.gain {
+  color: var(--dm-text-v-ds-good, var(--ds-good));
+  font-weight: 700;
+}
+.loss {
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+  font-weight: 700;
+}
+.how {
+  margin-top: 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.85rem;
+}
+.how summary {
+  cursor: pointer;
+}
+.how ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  max-width: 80ch;
+}
