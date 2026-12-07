@@ -368,6 +368,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         {activeWork ? (
           <MeetingWorkspace
             embedded
+            compact
             projects={activeWork.projects}
             window={activeWork.window}
             teamworkBase={activeWork.teamworkBase}

@@ -770,6 +770,7 @@ export function MeetingWorkspace({
   isAdmin = false,
   userId = null,
   embedded = false,
+  compact = false,
 }: {
   projects: MeetingProject[];
   window: ReturnType<typeof meetingWindow>;
@@ -787,6 +788,11 @@ export function MeetingWorkspace({
    * repeat the Overview's forecast for the same projects).
    */
   embedded?: boolean;
+  /**
+   * Company Overview: only the filters and the project list. The page above already shows the
+   * summary, hours and forecast, so the title, This week strip and forecast are left out.
+   */
+  compact?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("ALL");
@@ -959,7 +965,7 @@ export function MeetingWorkspace({
       aria-label={embedded ? "Outstanding work on active projects" : undefined}
       className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report ${styles.workspace}`}
     >
-      {embedded ? (
+      {compact ? null : embedded ? (
         <section className={`report-titlebar ${styles.embeddedTitle}`}>
           <div className="report-titlebar__copy">
             <h2>Outstanding work</h2>
@@ -1006,11 +1012,13 @@ export function MeetingWorkspace({
           </section>
         </>
       )}
-      <p className={styles.freshness}>
-        Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Each project shows its
-        own sync and calculation times. Last week means {dateLabel(period.lastWeekStart)}–
-        {dateLabel(period.lastWeekEnd)}.
-      </p>
+      {compact ? null : (
+        <p className={styles.freshness}>
+          Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Each project shows
+          its own sync and calculation times. Last week means {dateLabel(period.lastWeekStart)}–
+          {dateLabel(period.lastWeekEnd)}.
+        </p>
+      )}
       {companyIssues === null || reportingIssues === null ? (
         <p className={styles.companyIssues}>
           Reporting issues could not be loaded, so they are not shown or counted here.
@@ -1028,67 +1036,69 @@ export function MeetingWorkspace({
           ) : null}
         </p>
       ) : null}
-      <section className="company-pulse company-pulse--executive" aria-label="Meeting summary">
-        <div className="company-pulse__summary">
-          <p className="eyebrow">This week</p>
-          <h2>{meetingPulse}</h2>
-          {needsDiscussion.length && focus !== "ATTENTION" ? (
-            <button
-              type="button"
-              className={styles.pulseLink}
-              onClick={() => setFocus("ATTENTION")}
-            >
-              Show {needsDiscussion.length} project{needsDiscussion.length === 1 ? "" : "s"} to
-              discuss
-            </button>
-          ) : null}
-        </div>
-        <div className="company-pulse__stat">
-          <span>Projects to discuss</span>
-          <strong>
-            {needsDiscussion.length} of {visible.length}
-          </strong>
-          <small>
-            {actionNeeded.length} need action · {projects.length} active in total
-          </small>
-        </div>
-        <div className="company-pulse__stat">
-          <span>Open tasks</span>
-          <strong>{openTasks}</strong>
-          <small>
-            {overdue} overdue · {dueThisWeek} due this week
-          </small>
-        </div>
-        <div className="company-pulse__stat">
-          <span>Hours used</span>
-          <strong>{formatHoursUsed(hoursUsedPercent(loggedMinutes, estimatedMinutes))}</strong>
-          <small>
-            {hours(loggedMinutes)} of {hours(estimatedMinutes)} internal estimate ·{" "}
-            {knownHours.length
-              ? `${hours(knownHours.reduce((total, p) => total + (p.forecastMinutes ?? 0), 0))} projected`
-              : "projection unavailable"}
-          </small>
-        </div>
-        <div className="company-pulse__stat">
-          <span>Forecast confidence</span>
-          <strong>
-            {confidence.fullyCosted} of {visible.length}
-          </strong>
-          <small>
-            {confidence.provisional || confidence.withoutForecast
-              ? [
-                  confidence.provisional ? `${confidence.provisional} provisional` : null,
-                  confidence.withoutForecast
-                    ? `${confidence.withoutForecast} without a forecast`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : "all fully costed"}
-          </small>
-        </div>
-      </section>
-      {!embedded || filtered ? (
+      {compact ? null : (
+        <section className="company-pulse company-pulse--executive" aria-label="Meeting summary">
+          <div className="company-pulse__summary">
+            <p className="eyebrow">This week</p>
+            <h2>{meetingPulse}</h2>
+            {needsDiscussion.length && focus !== "ATTENTION" ? (
+              <button
+                type="button"
+                className={styles.pulseLink}
+                onClick={() => setFocus("ATTENTION")}
+              >
+                Show {needsDiscussion.length} project{needsDiscussion.length === 1 ? "" : "s"} to
+                discuss
+              </button>
+            ) : null}
+          </div>
+          <div className="company-pulse__stat">
+            <span>Projects to discuss</span>
+            <strong>
+              {needsDiscussion.length} of {visible.length}
+            </strong>
+            <small>
+              {actionNeeded.length} need action · {projects.length} active in total
+            </small>
+          </div>
+          <div className="company-pulse__stat">
+            <span>Open tasks</span>
+            <strong>{openTasks}</strong>
+            <small>
+              {overdue} overdue · {dueThisWeek} due this week
+            </small>
+          </div>
+          <div className="company-pulse__stat">
+            <span>Hours used</span>
+            <strong>{formatHoursUsed(hoursUsedPercent(loggedMinutes, estimatedMinutes))}</strong>
+            <small>
+              {hours(loggedMinutes)} of {hours(estimatedMinutes)} internal estimate ·{" "}
+              {knownHours.length
+                ? `${hours(knownHours.reduce((total, p) => total + (p.forecastMinutes ?? 0), 0))} projected`
+                : "projection unavailable"}
+            </small>
+          </div>
+          <div className="company-pulse__stat">
+            <span>Forecast confidence</span>
+            <strong>
+              {confidence.fullyCosted} of {visible.length}
+            </strong>
+            <small>
+              {confidence.provisional || confidence.withoutForecast
+                ? [
+                    confidence.provisional ? `${confidence.provisional} provisional` : null,
+                    confidence.withoutForecast
+                      ? `${confidence.withoutForecast} without a forecast`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : "all fully costed"}
+            </small>
+          </div>
+        </section>
+      )}
+      {!compact && (!embedded || filtered) ? (
         <section className="report-section">
           <div className="section-heading">
             <div>
