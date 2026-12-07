@@ -24,6 +24,8 @@ Working notes for this repository (Prologue Reporting Dashboard, Next.js).
 
 - Bash tool: a heredoc containing an apostrophe or backtick fails with "unexpected EOF". Write the script or CSS to a scratch file and run or append it instead.
 - Dev server (Turbopack) often fails with "os error 1224" or "os error 5" after a branch switch or folder change: stop it, delete `.next/dev`, start it again.
+- CI runs `npm run check`, which starts with `prettier . --check` on every file, Markdown included. Run Prettier on any new or edited file before committing.
+- Locally, `prettier --check` flags hundreds of files only because the Windows working copy has CRLF line endings; CI on Linux doesn't see them. Use `npx prettier --check --end-of-line auto <files>` for the true result.
 
 ## Pull requests
 
