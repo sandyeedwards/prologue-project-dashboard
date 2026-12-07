@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useId } from "react";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
 import { formatHoursUsed, hoursUsedPercent, MISSING } from "@/lib/reporting/labels";
 import { dateLabel, hours, money, percent, reportingTimestamp } from "@/lib/reporting/format";
@@ -917,6 +917,7 @@ export function MeetingWorkspace({
     window.addEventListener("afterprint", done);
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
+  const howToId = useId();
   const Wrapper = embedded ? "section" : "main";
   return (
     <Wrapper
@@ -1326,8 +1327,51 @@ export function MeetingWorkspace({
           <p className="empty-panel">No active projects match these filters.</p>
         ) : null}
       </section>
-      <section className={`report-section ${styles.notes}`}>
-        <h2>How to read this report</h2>
+      {/* How to read this: an info button that opens the notes in a pop-up (native popover:
+          Esc or a click outside closes it). The notes still print with the report. */}
+      <div className={styles.howToRow}>
+        <button
+          type="button"
+          className={styles.infoButton}
+          popoverTarget={howToId}
+          aria-label="How to read this report"
+          title="How to read this report"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          How to read this
+        </button>
+      </div>
+      <section
+        id={howToId}
+        popover="auto"
+        className={`report-section ${styles.notes} ${styles.howToPopover}`}
+        aria-label="How to read this report"
+      >
+        <div className={styles.howToHeader}>
+          <h2>How to read this report</h2>
+          <button
+            type="button"
+            className={styles.howToClose}
+            popoverTarget={howToId}
+            popoverTargetAction="hide"
+          >
+            Close
+          </button>
+        </div>
         <p>
           Projects are grouped by what they need. Needs action: overdue tasks, a passed end date, a
           projected loss, or an open reporting issue. Review: estimates, dates, or forecast inputs

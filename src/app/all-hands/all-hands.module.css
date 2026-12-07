@@ -1825,3 +1825,9 @@ a.tile[href^="#section-"]:hover {
   outline: 2px solid var(--ah-brand);
   outline-offset: 2px;
 }
+
+/* The active-projects list ends at its "How to read this" link: no extra padding below it, so
+   Utilization follows straight on. */
+.outstanding > :global(.mmm-report) {
+  padding-bottom: 0;
+}
