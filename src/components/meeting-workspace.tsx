@@ -138,7 +138,7 @@ function workGroupStatus(stage: MeetingStage): string {
   return `${hours(stage.remainingMinutes)} remaining`;
 }
 
-// Hours for each work group on one shared scale: logged time (blue, red past the estimate),
+// Hours for each work group on one shared scale: logged time (blue, Navy past the estimate),
 // remaining estimate (hatched) and a marker at the estimate. Task progress sits beside it.
 function WorkGroupChart({ stages }: { stages: MeetingStage[] }) {
   if (!stages.length) return <p className={styles.muted}>No work groups for this project.</p>;

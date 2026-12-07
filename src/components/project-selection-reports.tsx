@@ -137,7 +137,7 @@ export function ProjectComparisonReport({
           className="compare-hours-panel"
           eyebrow="Effort comparison"
           title="Logged vs Estimated Hours by Project"
-          description="Estimate length shows relative workload across projects. The solid bar is logged hours; the hatched orange end is time beyond the estimate."
+          description="Estimate length shows relative workload across projects. The solid bar is logged hours; the hatched end is time beyond the estimate."
         >
           <HoursCompletionSummary rows={effortRows} />
         </ChartPanel>
@@ -428,8 +428,8 @@ export function CombinedPortfolioReport({
             className="executive-report-grid__effort executive-support-row__effort"
             eyebrow="Effort exposure"
             title="Logged vs Estimated Hours by Group"
-            description="Estimate length shows relative workload across groups. The solid bar is logged hours; the hatched orange end is time beyond the estimate."
-            help="Estimated hours come from the reporting estimate baseline for each work group. Logged hours come from synced Teamwork time entries. The solid bar is logged time; the hatched orange end is logged time beyond the estimate."
+            description="Estimate length shows relative workload across groups. The solid bar is logged hours; the hatched end is time beyond the estimate."
+            help="Estimated hours come from the reporting estimate baseline for each work group. Logged hours come from synced Teamwork time entries. The solid bar is logged time; the hatched end is logged time beyond the estimate."
           >
             <HoursCompletionSummary rows={effortRows} />
           </ChartPanel>

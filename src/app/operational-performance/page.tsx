@@ -53,7 +53,7 @@ export default async function OperationalPerformancePage({
         <ChartPanel
           eyebrow="Effort exposure"
           title="Logged vs Estimated Hours by Group"
-          description="Compare workload and overrun exposure across work groups. Solid bars are logged hours; the hatched orange end is time beyond the estimate."
+          description="Compare workload and overrun exposure across work groups. Solid bars are logged hours; the hatched end is time beyond the estimate."
           help="Estimated hours come from the reporting estimate baseline for each work group. Logged hours come from synchronized Teamwork time entries."
         >
           <HoursCompletionSummary rows={data.effortRows} />

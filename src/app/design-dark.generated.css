@@ -519,12 +519,12 @@
     --dm-text-v-ds-accent: #8db8ff;
     --dm-text-v-ds-accent-hover: #a9c8ff;
     --dm-text-v-ds-bad: #ff8f86;
-    --dm-text-v-ds-good: #6fd394;
+    --dm-text-v-ds-good: var(--ds-text-secondary);
     --dm-text-v-ds-series-cost: #e6edf5;
     --dm-text-v-ds-series-loss: #9ba8b9;
     --dm-text-v-ds-series-profit: #9ba8b9;
     --dm-text-v-ds-series-revenue: #8db8ff;
-    --dm-text-v-ds-warn: #f5b45f;
+    --dm-text-v-ds-warn: var(--ds-text-secondary);
     --dm-text-v-green: #6fd394;
     --dm-text-v-hosting-net: #5cc9b8;
     --dm-text-v-mmm-overdue: #ff8f86;

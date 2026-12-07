@@ -10,7 +10,7 @@
   --mmm-ink: var(--ds-text);
   --mmm-sub: var(--dm-text-4d6178, #4d6178);
   --mmm-accent: var(--ds-accent);
-  --mmm-overdue: #b52e2a;
+  --mmm-overdue: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
 .workspace > *,
 .projectBody > * {
@@ -794,9 +794,9 @@
   font-weight: 600;
 }
 
-/* Missing estimates are a warning: shape and colour, not colour alone. */
+/* Missing estimates are a warning: the diamond and the words, in Ink Secondary. */
 .projectSummary > div[data-label="Projected hours"] strong.needsEstimates {
-  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  color: var(--ds-text-secondary);
 }
 .needsEstimates::before {
   content: "\25C6" / "";
