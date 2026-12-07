@@ -562,7 +562,7 @@ function ProjectBody({
           {discuss.length ? (
             <ul className={styles.discussList}>
               {discuss.map((signal) => (
-                <li key={signal.label} data-tone={signal.tone}>
+                <li key={signal.label}>
                   {signal.key === "overdue" ? (
                     <>
                       <span className={styles.overdue}>{project.overdueTasks}</span> overdue task
@@ -635,16 +635,6 @@ function ProjectBody({
           {project.remainingMinutes === null ? "no tasks yet" : hours(project.remainingMinutes)} of
           estimate
         </span>
-        {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
-          <button
-            type="button"
-            className={styles.inlineAction}
-            onClick={() => onFilter("estimate")}
-          >
-            {project.missingEstimateTasks.length} task
-            {project.missingEstimateTasks.length === 1 ? "" : "s"} need an estimate
-          </button>
-        ) : null}
         {project.unallocatedMinutes > 0 ? (
           <span>{hours(project.unallocatedMinutes)} logged without a task</span>
         ) : null}

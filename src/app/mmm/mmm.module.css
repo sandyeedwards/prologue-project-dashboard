@@ -893,14 +893,6 @@
   border-radius: 999px;
   line-height: 1.35;
 }
-.discussList li[data-tone="red"] {
-  border-color: color-mix(in srgb, #b42318 40%, transparent);
-  background: color-mix(in srgb, #b42318 7%, transparent);
-}
-.discussList li[data-tone="amber"] {
-  border-color: color-mix(in srgb, #b45309 40%, transparent);
-  background: color-mix(in srgb, #b45309 7%, transparent);
-}
 .staleNote,
 .costNote {
   margin: 0.45rem 0 0;
