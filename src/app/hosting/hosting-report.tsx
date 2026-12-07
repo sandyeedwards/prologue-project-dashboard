@@ -52,6 +52,7 @@ import {
   type HostingClientEconomics,
 } from "@/lib/hosting/client-economics";
 import { syncRunLabel } from "@/lib/reporting/sync-freshness";
+import { HostingSubnav } from "./hosting-subnav";
 
 export type HostingSearchParams = Record<string, string | string[] | undefined>;
 export type HostingDashboardData = Awaited<ReturnType<typeof getHostingDashboardData>>;
@@ -625,6 +626,8 @@ export function HostingReport({
             </span>
           </div>
         </section>
+
+        <HostingSubnav current="history" />
 
         <section className="hosting-controls" aria-label="Hosting report controls">
           <nav className="hosting-view-tabs" aria-label="Hosting service view">
