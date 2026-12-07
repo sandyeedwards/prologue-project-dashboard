@@ -158,7 +158,7 @@
   grid-column: 1 / -1;
   height: 10px;
   border-radius: 5px;
-  background: var(--dm-bg-eef2f7, #eef2f7);
+  background: var(--ds-surface-hover);
   overflow: hidden;
 }
 

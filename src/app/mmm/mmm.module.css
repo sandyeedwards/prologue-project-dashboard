@@ -101,7 +101,7 @@
   height: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--dm-bg-e3e8ee, #e3e8ee);
+  background: var(--ds-border);
 }
 .costBar > span {
   display: block;
@@ -427,7 +427,7 @@
   max-width: 7rem;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--dm-bg-e3eaf2, #e3eaf2);
+  background: var(--ds-border);
 }
 .groupTasks > span {
   display: block;
@@ -439,7 +439,7 @@
   position: relative;
   height: 1.1rem;
   border-radius: 0.3rem;
-  background: var(--dm-bg-f0f4f8, #f0f4f8);
+  background: var(--ds-surface-hover);
 }
 .groupTrack > span {
   position: absolute;
@@ -826,7 +826,7 @@
 }
 .projectSummary progress::-webkit-progress-bar {
   border-radius: 999px;
-  background: var(--dm-bg-e6e9ee, #e6e9ee);
+  background: var(--ds-border);
 }
 .projectSummary progress::-webkit-progress-value {
   border-radius: 999px;
@@ -912,7 +912,7 @@
   margin: 0;
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
-  background: var(--dm-bg-f6f8fa, #f6f8fa);
+  background: var(--ds-surface-subtle);
   font-size: 0.82rem;
 }
 .activityLine b {
