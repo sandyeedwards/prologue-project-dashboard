@@ -1125,30 +1125,39 @@ a.tile:hover {
   }
 }
 
-/* ---------- Colour: blue until covered, then green ---------- */
-/* Brand blue for what is still to come, green once the meeting has covered it. --tone is
+/* ---------- Colour says what needs doing ---------- */
+/* Amber: still to fill in. Green: covered in the meeting. Neutral: everything else. --tone is
    readable text on white (4.5:1 or more); --tone-soft is its tint; --tone-ink sits on --tone. */
-.workspace [data-tone="green"] {
+.workspace [data-tone="neutral"] {
+  --tone: var(--ah-ink);
+  --tone-soft: var(--ds-surface-subtle, #f8f9fb);
+  --tone-ink: var(--surface);
+}
+.workspace [data-tone="todo"] {
+  --tone: #b45309;
+  --tone-soft: #fef3e2;
+  --tone-ink: #ffffff;
+}
+.workspace [data-tone="done"] {
   --tone: #15803d;
   --tone-soft: #e8f6ec;
+  --tone-ink: #ffffff;
 }
 .workspace [data-tone="blue"] {
   --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
 }
-.workspace [data-tone] {
-  --tone-ink: #ffffff;
+:global(:root[data-theme="dark"]) .workspace [data-tone="todo"] {
+  --tone: #fbbf62;
+  --tone-soft: #3a2a12;
+  --tone-ink: #10151c;
 }
-:global(:root[data-theme="dark"]) .workspace [data-tone="green"] {
+:global(:root[data-theme="dark"]) .workspace [data-tone="done"] {
   --tone: #6ee7a0;
   --tone-soft: #15301f;
+  --tone-ink: #10151c;
 }
 :global(:root[data-theme="dark"]) .workspace [data-tone="blue"] {
   --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone] {
-  --tone-ink: #10151c;
 }
 
 /* Section: tinted border and a header band in the section colour. */
@@ -1219,49 +1228,9 @@ a.tile:hover {
   color: var(--ah-ink);
 }
 
-/* At a glance: blue tiles. */
-a.tile[href="#section-projects"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-a.tile[href="#section-wins"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-a.tile[href="#section-calendar"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-a.tile[href="#section-pipeline"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-projects"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-wins"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-calendar"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-pipeline"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-a.tile[href^="#section-"] {
-  border-color: color-mix(in srgb, var(--tone) 30%, var(--ah-line));
-  background: var(--tone-soft);
-}
-a.tile[href^="#section-"] small,
-a.tile[href^="#section-"] strong {
-  color: var(--tone);
-}
+/* At a glance: plain tiles; colour is kept for what needs doing. */
 a.tile[href^="#section-"]:hover {
-  border-color: var(--tone);
+  border-color: var(--ah-ink);
 }
 
 /* Host: a bold badge, the first thing the room sees. */
@@ -1616,4 +1585,86 @@ a.tile[href^="#section-"]:hover {
 /* Its own print button is for a standalone report; All-Hands has its own Print. */
 .outstanding :global(.report-titlebar__actions) {
   display: none;
+}
+
+/* ---------- Guidance: what to do next ---------- */
+.nextStep {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, #b45309 40%, transparent);
+  border-radius: 0.7rem;
+  color: var(--ah-ink);
+  background: #fef3e2;
+  font-size: 0.95rem;
+}
+.nextStep a {
+  color: #b45309;
+  font-weight: 700;
+}
+.nextStep[data-ready="true"] {
+  border-color: color-mix(in srgb, #15803d 40%, transparent);
+  background: #e8f6ec;
+}
+:global(:root[data-theme="dark"]) .nextStep {
+  background: #3a2a12;
+}
+:global(:root[data-theme="dark"]) .nextStep a {
+  color: #fbbf62;
+}
+:global(:root[data-theme="dark"]) .nextStep[data-ready="true"] {
+  background: #15301f;
+}
+
+/* Section status beside the title: To fill in / Ready / Covered / Fills itself. */
+.blockStatus {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.block[data-tone="neutral"] .blockStatus {
+  color: var(--ah-muted);
+  background: transparent;
+}
+
+/* A section still to fill in: its empty fields ask to be typed in. */
+.block[data-tone="todo"] .list input[type="text"],
+.block[data-tone="todo"] .actionItems input[type="text"] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--tone) 60%, transparent);
+  background: color-mix(in srgb, var(--tone-soft) 55%, var(--surface));
+}
+
+/* Buttons: Present is the one obvious action; the rest step back. */
+.primaryButton {
+  border-color: #1f5fbf;
+  color: #ffffff;
+  background: #1f5fbf;
+}
+.primaryButton:hover {
+  background: #174a96;
+}
+:global(:root[data-theme="dark"]) .primaryButton {
+  border-color: #8ab4f8;
+  color: #10151c;
+  background: #8ab4f8;
+}
+.settingsLink {
+  border: 0;
+  background: none;
+  color: var(--ah-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.settingsLink:hover {
+  color: var(--ah-ink);
+}
+@media print {
+  .nextStep,
+  .blockStatus {
+    display: none !important;
+  }
 }

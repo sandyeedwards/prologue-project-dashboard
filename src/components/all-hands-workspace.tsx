@@ -254,10 +254,13 @@ function ActionItems({
   );
 }
 
-/** Blue until the meeting has covered a section, then green. */
-type Tone = "blue" | "green";
+/**
+ * Colour says what needs doing: amber for a section still to fill in, green once the meeting has
+ * covered it, neutral otherwise. Blue is kept for the confetti.
+ */
+type Tone = "neutral" | "todo" | "done" | "blue";
 
-const CONFETTI_TONES: Tone[] = ["blue", "green"];
+const CONFETTI_TONES: Tone[] = ["blue", "done"];
 
 type ConfettiPiece = {
   id: number;
@@ -617,7 +620,20 @@ export function AllHandsWorkspace({
   const totalMinutes = sections.reduce((sum, section) => sum + section.minutes, 0);
   const ready = sections.filter((section) => section.status !== "empty").length;
   /** Covered: passed while presenting, or the whole agenda once the meeting is marked held. */
-  const toneOf = (index: number): Tone => (meeting.held || index < reached ? "green" : "blue");
+  const toneOf = (index: number): Tone => {
+    if (meeting.held || index < reached) return "done";
+    if (!presenting && !locked && sections[index].status === "empty") return "todo";
+    return "neutral";
+  };
+  const statusLabel = (index: number): string => {
+    const section = sections[index];
+    if (meeting.held || index < reached) return "✓ Covered";
+    if (section.status === "empty") return "To fill in";
+    if (section.status === "filled") return "✓ Ready";
+    return "Fills itself";
+  };
+  const firstEmpty = sections.find((section) => section.status === "empty") ?? null;
+  const emptyCount = sections.filter((section) => section.status === "empty").length;
 
   const go = (index: number) => {
     const next = Math.min(Math.max(index, 0), sections.length - 1);
@@ -812,6 +828,23 @@ export function AllHandsWorkspace({
         </p>
       </header>
 
+      {presenting || meeting.held || locked ? null : (
+        <p className={styles.nextStep} data-ready={emptyCount === 0} role="status">
+          {firstEmpty ? (
+            <>
+              <strong>
+                {emptyCount} section{emptyCount === 1 ? "" : "s"} to fill in before the meeting.
+              </strong>{" "}
+              <a href={`#section-${firstEmpty.id}`}>Start with {firstEmpty.title} ↓</a>
+            </>
+          ) : (
+            <>
+              <strong>Everything is ready.</strong> Press <b>Present</b> to start the meeting.
+            </>
+          )}
+        </p>
+      )}
+
       <section className={styles.hero} aria-label="This week at a glance">
         <div className={styles.hostCard}>
           <small>Hosting this week</small>
@@ -855,7 +888,11 @@ export function AllHandsWorkspace({
                 <span className={styles.fullName}>{section.title}</span>
                 <span className={styles.shortName}>{section.short}</span>
                 <small data-status={section.status}>
-                  {section.status === "filled" ? "✓" : section.status === "empty" ? "empty" : ""}
+                  {section.status === "filled"
+                    ? "✓"
+                    : section.status === "empty"
+                      ? "to fill in"
+                      : ""}
                 </small>
               </a>
             </li>
@@ -890,6 +927,7 @@ export function AllHandsWorkspace({
             <header className={styles.blockHeader}>
               <span className={styles.number}>{index + 1}</span>
               <h2>{section.title}</h2>
+              <span className={styles.blockStatus}>{statusLabel(index)}</span>
               <small>{section.minutes} min</small>
             </header>
             {section.body}
