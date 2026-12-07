@@ -14,6 +14,8 @@
   --ds-surface-hover: #f3f5f8;
   --ds-border: #e3e6eb;
   --ds-border-strong: #cdd2da;
+  /* Outlines of inputs and dropdowns: 3:1 against Surface and Page. */
+  --ds-border-input: #7c8696;
   --ds-text: #18212f;
   --ds-text-secondary: #4a5568;
   --ds-text-muted: #5f6b7a;
@@ -22,31 +24,37 @@
   --ds-navy: #0b1f3a;
   --ds-nav-text: #e6ecf5;
   --ds-nav-subtle: #a9b6c9;
-  --ds-accent: #1f5fbf;
-  --ds-accent-hover: #174a96;
-  --ds-accent-soft: #eaf1fb;
+  /* Action Blue: things you can click or that are selected. */
+  --ds-accent: #0064c6;
+  --ds-accent-hover: #00529f;
+  --ds-accent-soft: #e7f3fb;
+  /* Brand Blue: focus, progress and the current-page marker. */
+  --ds-brand-blue: #018cd2;
 
-  /* Data series: one colour per concept on every page */
-  --ds-series-revenue: #2563c9;
-  --ds-series-cost: #c2410c;
-  --ds-series-remaining: #f5b971;
-  --ds-series-profit: #0f766e;
-  --ds-series-profit-soft: #8fcdc4;
-  --ds-series-loss: #b42318;
-  --ds-series-billable: #2563c9;
-  --ds-series-office: #93b4e6;
-  --ds-series-nonbillable: #9aa5b4;
+  /* Data series (shared rules, Charts Stay Quiet): Action Blue, Prologue Navy, Ink Muted, in
+     that order. Lighter steps and hatching mark the remaining or estimated part of a series.
+     A loss is a sparse hatch with a minus sign and its label, never red. */
+  --ds-series-revenue: #0064c6;
+  --ds-series-cost: #0b1f3a;
+  --ds-series-remaining: #8794a6;
+  --ds-series-profit: #5f6b7a;
+  --ds-series-profit-soft: #b4bcc7;
+  --ds-series-loss: #5f6b7a;
+  --ds-series-billable: #0064c6;
+  --ds-series-office: #0b1f3a;
+  --ds-series-nonbillable: #5f6b7a;
   /* Hours: neutral ink, so effort charts never borrow the fee blue or the loss red. */
   --ds-series-hours: #52627a;
   /* Non-billable time: neutrals, so time off and internal work never read as a problem. */
-  --ds-series-special: #6b7a8f;
-  --ds-series-out: #b3a28c;
+  --ds-series-special: #9aa5b4;
+  --ds-series-out: #c5ccd6;
 
-  /* Status (badges only, always with a word or icon) */
-  --ds-good: #15803d;
-  --ds-good-soft: #e8f5ec;
-  --ds-warn: #b45309;
-  --ds-warn-soft: #fef3e2;
+  /* Status (shared rules, Words First): status is a word with a shape or icon in Ink Secondary.
+     Overdue Red and the Error Tint are only for overdue items and errors. */
+  --ds-good: var(--ds-text-secondary);
+  --ds-good-soft: transparent;
+  --ds-warn: var(--ds-text-secondary);
+  --ds-warn-soft: transparent;
   --ds-bad: #b42318;
   --ds-bad-soft: #fdecea;
 
@@ -74,9 +82,10 @@
   --ds-space-7: 48px;
   --ds-radius-sm: 6px;
   --ds-radius: 10px;
-  --ds-shadow: 0 1px 2px rgb(16 24 40 / 6%);
+  /* Cards sit flat on the page (shared rules); only floating menus and dialogs cast a shadow. */
+  --ds-shadow: none;
   --ds-shadow-raised: 0 4px 12px rgb(16 24 40 / 8%);
-  --ds-focus: 0 0 0 2px #fff, 0 0 0 4px var(--ds-accent);
+  --ds-focus: 0 0 0 2px #fff, 0 0 0 4px var(--ds-brand-blue);
 
   /* Older token names used across the existing stylesheets now point at the new values. */
   --page: var(--ds-page);
@@ -285,14 +294,17 @@ summary:focus-visible,
   box-shadow: var(--ds-shadow);
 }
 
-/* Page title cards: drop the heavy coloured left rule for a quiet brand accent. */
+/* Page title cards: a plain card, no coloured side rule (shared rules). */
 .report-titlebar,
 .report-titlebar--executive,
 .executive-dashboard .report-titlebar--executive {
   border: 1px solid var(--ds-border);
-  border-left: 3px solid var(--ds-accent);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow);
+}
+
+.report-titlebar::before {
+  content: none;
 }
 
 .executive-kpis .metric-card,
@@ -428,23 +440,23 @@ small {
 
 :root .company-watchlist__signal--red,
 :root .margin-badge--red {
-  color: var(--dm-text-v-ds-bad, var(--ds-bad));
-  background: var(--ds-bad-soft);
-  border-color: var(--dm-border-f5c6c2, #f5c6c2);
+  color: var(--ds-text-secondary);
+  background: transparent;
+  border-color: transparent;
 }
 
 :root .company-watchlist__signal--amber,
 :root .margin-badge--yellow,
 :root .issue-count--warning {
-  color: var(--dm-text-v-ds-warn, var(--ds-warn));
-  background: var(--ds-warn-soft);
-  border-color: var(--dm-border-f6d9a8, #f6d9a8);
+  color: var(--ds-text-secondary);
+  background: transparent;
+  border-color: transparent;
 }
 
 :root .margin-badge--green {
-  color: var(--dm-text-v-ds-good, var(--ds-good));
-  background: var(--ds-good-soft);
-  border-color: var(--dm-border-bfe3cb, #bfe3cb);
+  color: var(--ds-text-secondary);
+  background: transparent;
+  border-color: transparent;
 }
 
 :root .margin-badge--neutral {
@@ -511,7 +523,7 @@ small {
 
 /*
  * One hue per concept, and dashes for anything forecast or anticipated:
- * revenue blue, cost orange (anticipated dashed), profit teal (forecast dashed).
+ * revenue Action Blue, cost Navy (anticipated dashed), profit Ink Muted (forecast dashed).
  */
 :root .historical-profit-chart__line {
   stroke-width: 2.5px;
@@ -580,11 +592,11 @@ small {
 
 /* Lighter fills so the lines stay legible. */
 :root .historical-profit-chart__area--gross {
-  fill: rgb(37 99 201 / 6%);
+  fill: rgb(0 100 198 / 6%);
 }
 
 :root .historical-profit-chart__area--net {
-  fill: rgb(15 118 110 / 6%);
+  fill: rgb(95 107 122 / 6%);
 }
 
 /* Legend swatches match the lines: solid or dashed. */
@@ -656,8 +668,8 @@ small {
 /* ---------- Charts: profit composition bars ---------- */
 
 /*
- * Current cost solid dark orange, remaining cost light orange with hatching, profit teal,
- * loss red with hatching. A thin white gap separates segments.
+ * Current cost solid Navy, remaining cost lighter with hatching, profit light Ink Muted,
+ * loss a sparse Ink Muted hatch. A thin white gap separates segments.
  */
 :root .portfolio-composition__track {
   height: 28px;
@@ -679,7 +691,7 @@ small {
   background: repeating-linear-gradient(
     -45deg,
     var(--ds-series-remaining) 0 5px,
-    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+    var(--ds-surface) 5px 8px
   );
 }
 
@@ -696,7 +708,11 @@ small {
 :root .portfolio-composition__tooltip .is-loss i,
 :root .compare-profitability-rows__loss,
 :root .compare-profitability-rows__legend-key--loss {
-  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 2px,
+    var(--ds-surface) 2px 6px
+  );
 }
 
 :root .portfolio-composition__tooltip .is-revenue {
@@ -732,17 +748,17 @@ small {
   font-weight: 600;
 }
 
-/* Profit figures use the profit colour (teal), not status green; losses stay red with a sign. */
+/* Profit and loss figures are ink; a loss carries its minus sign (shared rules: never red). */
 :root .portfolio-composition__outcome strong,
 :root .portfolio-composition__hero-metrics .is-profit strong,
 :root .project-table__money--profit strong {
-  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+  color: var(--ds-text);
 }
 
 :root .portfolio-composition__outcome.is-loss strong,
 :root .portfolio-composition__hero-metrics .is-loss strong,
 :root .project-table__money--loss strong {
-  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+  color: var(--ds-text);
 }
 
 /* The compressed-scale note sits with the legend, next to the bars it explains. */
@@ -754,7 +770,7 @@ small {
 
 /* ---------- Charts: Hosting ---------- */
 
-/* Revenue blue; costs in the cost family (IVION dark orange, Benaco light orange). */
+/* Revenue Action Blue; costs in the Navy family (IVION Navy, Benaco lighter). */
 :root .hosting-chart__bar--revenue {
   fill: var(--ds-series-revenue);
 }
@@ -779,7 +795,7 @@ small {
   background: var(--ds-series-remaining);
 }
 
-/* Contribution: teal above zero, red below, drawn over the bars with a white halo. */
+/* Contribution: an Ink Muted line drawn over the bars with a white halo. */
 :root .hosting-chart__net-line,
 :root .hosting-chart__cumulative-line--net {
   stroke: var(--ds-series-profit);
@@ -788,8 +804,7 @@ small {
 }
 
 /*
- * The line stays teal so it never blends into the orange cost bars; periods below zero are
- * marked by solid red points under the zero line.
+ * Periods below zero are marked by solid points under the zero line (hollow above it).
  */
 :root .hosting-chart__net-line--negative {
   stroke: var(--ds-series-profit);
@@ -933,10 +948,10 @@ small {
   font-size: var(--ds-text-caption);
 }
 :root .finished-projects-table__profit {
-  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+  color: var(--ds-text);
 }
 :root .finished-projects-table__loss {
-  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+  color: var(--ds-text);
 }
 @media print {
   .scope-switch {
@@ -998,8 +1013,8 @@ small {
   text-align: right;
 }
 
-/* Cost against target: the same cost colours as the Profit Forecast (dark orange current,
-   hatched light orange remaining, hatched red above target). */
+/* Cost against target: the same cost colours as the Profit Forecast (Navy current, hatched
+   lighter remaining, a sparse hatch above target). */
 :root .cost-performance__actual,
 :root .cost-performance-chart .chart-tone--navy {
   background: var(--ds-series-cost);
@@ -1009,12 +1024,16 @@ small {
   background: repeating-linear-gradient(
     -45deg,
     var(--ds-series-remaining) 0 5px,
-    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+    var(--ds-surface) 5px 8px
   );
 }
 :root .cost-performance__overrun,
 :root .cost-performance__overrun-key {
-  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 2px,
+    var(--ds-surface) 2px 6px
+  );
 }
 :root .cost-performance__remaining,
 :root .cost-performance__overrun {
@@ -1102,15 +1121,19 @@ small {
   background: var(--ds-series-profit-soft);
 }
 :root .diverging-profit__bar--loss {
-  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 2px,
+    var(--ds-surface) 2px 6px
+  );
 }
 :root .diverging-profit__value,
 :root .operational-breakdown__total--profit,
 :root .operational-breakdown__profit {
-  color: var(--ds-series-profit);
+  color: var(--ds-text);
 }
 
-/* Hours: flat neutral logged bar; time beyond the estimate is hatched in the cost colour. */
+/* Hours: flat neutral logged bar; time beyond the estimate is hatched in Navy. */
 :root .hours-completion__fill,
 :root .hours-completion__track--near .hours-completion__fill,
 :root .hours-completion__track--over .hours-completion__fill,
@@ -1122,7 +1145,7 @@ small {
   background: repeating-linear-gradient(
     -45deg,
     var(--ds-series-cost) 0 4px,
-    var(--dm-bg-f5b48f, #f5b48f) 4px 7px
+    var(--ds-surface) 4px 7px
   );
   box-shadow: none;
 }
@@ -1136,8 +1159,8 @@ small {
 
 /* ---------- Time & Payroll ---------- */
 
-/* Time categories use the system series: billable blue, office light blue, and neutrals for
-   the rest (replaces the layered v8-v11 overrides). A 1px surface gap separates segments. */
+/* Time categories: billable Action Blue, office Navy, and lighter neutrals for the rest.
+   A 1px surface gap separates segments. */
 :root .time-reporting-swatch--billable,
 :root .time-reporting-bar__segment--billable {
   background: var(--ds-series-billable);
@@ -1259,12 +1282,12 @@ small {
   stroke-width: 2;
 }
 
-/* Period table: the contribution colour sits on the figure itself, in the series colours. */
+/* Period table: contribution figures in ink; a loss carries its minus sign. */
 :root .hosting-financial-table strong.hosting-value--profit {
-  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+  color: var(--ds-text);
 }
 :root .hosting-financial-table strong.hosting-value--loss {
-  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+  color: var(--ds-text);
 }
 :root .hosting-financial-table strong.hosting-value--provisional {
   color: var(--ds-text-secondary);
@@ -1289,10 +1312,10 @@ small {
   min-width: 4px;
 }
 
-/* Profit figures in teal, the profit colour used everywhere else (bars keep the soft tint). */
+/* Profit figures in ink (bars keep the soft tint). */
 :root .compare-profitability-rows__outcome--profit strong,
 :root .compare-register__money.is-profit strong {
-  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+  color: var(--ds-text);
 }
 
 /* Money in the bar meta is never cut off: label above value, the value never truncated. */
@@ -1329,7 +1352,7 @@ small {
   border-left-color: var(--ds-bad, #b42318);
 }
 :root .issue-card--simple.issue-card--warning {
-  border-left-color: var(--ds-warn, #b54708);
+  border-left-color: var(--ds-border-strong);
 }
 :root .issue-card--simple.issue-card--info {
   border-left-color: var(--ds-border-strong);
@@ -1801,7 +1824,7 @@ small {
   }
 }
 :root .labor-cost {
-  color: var(--dm-text-v-ds-series-cost, var(--ds-series-cost));
+  color: var(--ds-text);
 }
 :root .labor-status {
   display: inline-flex;
@@ -1932,7 +1955,7 @@ small {
   color: var(--dm-text-v-ds-warn, var(--ds-warn));
 }
 :root .guide-shape--problem {
-  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+  color: var(--ds-text-secondary);
 }
 :root .guide-shape--missing {
   color: var(--ds-text-muted);
@@ -1953,19 +1976,23 @@ small {
   background: repeating-linear-gradient(
     -45deg,
     var(--ds-series-remaining) 0 5px,
-    var(--dm-bg-f9d3a1, #f9d3a1) 5px 8px
+    var(--ds-surface) 5px 8px
   );
 }
 :root .guide-swatch--profit {
   background: var(--ds-series-profit);
 }
 :root .guide-swatch--loss {
-  background: repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 5px, #d9534a 5px 8px);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 2px,
+    var(--ds-surface) 2px 6px
+  );
 }
 :root .guide-swatch--hours {
   background:
     linear-gradient(90deg, var(--ds-series-hours) 0 70%, transparent 70%),
-    repeating-linear-gradient(-45deg, var(--ds-series-cost) 0 4px, #f5b48f 4px 7px);
+    repeating-linear-gradient(-45deg, var(--ds-series-cost) 0 4px, var(--ds-surface) 4px 7px);
 }
 :root .guide-pages {
   display: grid;
@@ -2445,4 +2472,168 @@ small {
   margin-top: 1rem;
   color: var(--ds-text-secondary);
   font-size: 0.8125rem;
+}
+
+/* ---------- Selected view switches ----------
+   Shared rules: a selected switch reads like a selected filter chip (Blue Tint, Action Blue text
+   and border), never a solid blue fill. Doubled classes beat the older page rules. */
+.issue-view-tabs a.is-active.is-active,
+.hosting-view-tabs__item--active.hosting-view-tabs__item--active,
+.time-reporting-subnav__item--active.time-reporting-subnav__item--active {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
+  box-shadow: none;
+}
+
+.time-reporting-subnav__item--active.time-reporting-subnav__item--active strong {
+  color: var(--ds-accent);
+}
+
+/* ---------- Status follows the shared rules ----------
+   Words First: a status is a word with its shape, in Ink Secondary, never a tinted pill or a
+   coloured stripe. Overdue Red stays for overdue items and errors. */
+:root .margin-badge,
+:root .issue-count--warning,
+:root .hosting-basis,
+:root .hours-completion__badge--over,
+:root .health-badge,
+:root .coverage-badge,
+:root .project-health-label,
+:root .tag--warning {
+  padding-inline: 0;
+  border-color: transparent;
+  border-radius: 0;
+  color: var(--ds-text-secondary);
+  background: transparent;
+}
+
+:root .project-health-label--amber,
+:root .margin-text--yellow,
+:root .compare-profitability-rows__tooltip-margin--yellow,
+:root .payroll-sync--stale,
+:root .payroll-warning {
+  color: var(--ds-text-secondary);
+}
+
+:root .payroll-sync--stale,
+:root .payroll-warning {
+  border-color: var(--ds-border);
+}
+
+:root .payroll-export-empty {
+  border-color: var(--ds-border);
+  color: var(--ds-text-secondary);
+  background: var(--ds-surface-subtle);
+}
+
+/* Cards and issue rows carry no coloured top or side stripe for status. */
+:root .company-pulse__stat:nth-child(2) {
+  border-top-color: var(--ds-navy);
+}
+
+:root .company-pulse__stat:nth-child(2) strong {
+  color: var(--ds-text);
+}
+
+:root .executive-dashboard .executive-kpis .metric-card--accent-green {
+  --metric-accent: var(--ds-navy);
+  --metric-value: var(--ds-text);
+}
+
+:root .issue-card--warning.issue-card--warning {
+  border-left-color: var(--ds-border-strong);
+}
+
+/* Status dots sit beside their word, so they stay neutral (no green, amber or red). */
+:root .portfolio-status-dot {
+  background: var(--ds-text-muted);
+}
+
+/* A failed check is an error: the error box (Error Tint, Overdue Red). */
+:root .historical-profit-chart__integrity-warning {
+  border-color: var(--ds-bad);
+  color: var(--dm-text-v-ds-bad, var(--ds-bad));
+  background: var(--ds-bad-soft);
+}
+
+/* Margin bands and other status-coded chart tones: a grey ramp from strong (Navy) to low
+   (lightest), never green, amber or red. Every band is labelled with its words and count. */
+:root .chart-tone--blue {
+  color: var(--ds-accent);
+  background-color: var(--ds-accent);
+}
+:root .chart-tone--navy,
+:root .chart-tone--green {
+  color: var(--ds-series-cost);
+  background-color: var(--ds-series-cost);
+}
+:root .chart-tone--provisional {
+  color: var(--ds-text-secondary);
+  background-color: var(--ds-text-muted);
+}
+:root .chart-tone--amber {
+  color: var(--ds-text-secondary);
+  background-color: var(--ds-series-special);
+}
+:root .chart-tone--red {
+  color: var(--ds-text-secondary);
+  background-color: var(--ds-series-out);
+}
+:root .chart-tone--gray {
+  color: var(--ds-text-muted);
+  background-color: var(--ds-border);
+}
+:root .chart-stroke--green {
+  stroke: var(--ds-series-cost);
+}
+:root .chart-stroke--provisional {
+  stroke: var(--ds-text-muted);
+}
+:root .chart-stroke--amber {
+  stroke: var(--ds-series-special);
+}
+:root .chart-stroke--red {
+  stroke: var(--ds-series-out);
+}
+:root .chart-stroke--gray {
+  stroke: var(--ds-border);
+}
+
+/* Provisional profit: a light hatch and the word "Provisional", not amber. */
+:root .portfolio-composition__track.is-provisional .portfolio-composition__profit,
+:root .diverging-profit__bar--provisional {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-profit-soft) 0 5px,
+    var(--ds-surface) 5px 8px
+  );
+}
+:root .portfolio-composition__flag,
+:root .diverging-profit__value--provisional,
+:root .operational-breakdown__provisional,
+:root .operational-breakdown__total--provisional,
+:root .compare-profitability-rows__outcome--provisional strong,
+:root .operational-breakdown__total--profit,
+:root .operational-breakdown__total--loss {
+  color: var(--ds-text-secondary);
+}
+:root .operational-breakdown__total--profit,
+:root .operational-breakdown__total--loss {
+  color: var(--ds-text);
+}
+
+/* Cost against target: headroom is a quiet band; the status is a plain word. */
+:root .cost-performance__headroom,
+:root .cost-performance__headroom-key {
+  background: var(--ds-border);
+}
+:root .cost-performance__status,
+:root .cost-performance__status--favorable,
+:root .cost-performance__status--unfavorable,
+:root .cost-performance__status--neutral {
+  padding-inline: 0;
+  border-radius: 0;
+  color: var(--ds-text-secondary);
+  background: transparent;
 }

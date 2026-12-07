@@ -29,19 +29,11 @@
 }
 .item[aria-current="page"] {
   border-color: var(--ds-accent);
-  color: #ffffff;
-  background: var(--ds-accent);
-}
-.item[aria-current="page"] span {
-  color: rgb(255 255 255 / 85%);
+  color: var(--ds-accent);
+  background: var(--ds-accent-soft);
 }
 :global(:root[data-theme="dark"]) .item[aria-current="page"] {
-  color: #10151c;
-  background: #8ab4f8;
-  border-color: #8ab4f8;
-}
-:global(:root[data-theme="dark"]) .item[aria-current="page"] span {
-  color: rgb(16 21 28 / 80%);
+  color: var(--ds-text);
 }
 @media (max-width: 640px) {
   .subnav {

@@ -370,7 +370,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           <ChartPanel
             eyebrow="Cost performance"
             title="Cost against target by group"
-            description="Prologue's current costs and estimated remaining costs against each group's task-list budget. Outsourced modeling vendor bills are left out here because budgets cover Prologue cost only; they still count in the project's costs and profit. Green shows headroom below a complete budget; red shows cost above it. Groups without a complete budget show no comparison."
+            description="Prologue's current costs and estimated remaining costs against each group's task-list budget. Outsourced modeling vendor bills are left out here because budgets cover Prologue cost only; they still count in the project's costs and profit. The light band shows headroom below a complete budget; the sparse hatch shows cost above it. Groups without a complete budget show no comparison."
           >
             <CostPerformanceChart rows={groupCostPerformanceRows} />
           </ChartPanel>

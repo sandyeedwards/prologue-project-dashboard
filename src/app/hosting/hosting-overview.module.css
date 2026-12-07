@@ -42,10 +42,7 @@
 .tag {
   display: inline-block;
   margin-left: 6px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--dm-bg-fff4dd, #fff4dd);
-  color: var(--dm-text-8a5300, #8a5300);
+  color: var(--ds-text-secondary);
   font-size: 0.75rem;
   font-weight: 600;
   vertical-align: middle;
@@ -53,9 +50,9 @@
 
 .notes {
   margin-top: 14px;
-  border: 1px solid var(--dm-border-f1d39a, #f1d39a);
+  border: 1px solid var(--ds-border);
   border-radius: 12px;
-  background: var(--dm-bg-fffaf0, #fffaf0);
+  background: var(--ds-surface);
 }
 
 .notes > summary {
@@ -63,7 +60,7 @@
   align-items: center;
   gap: 10px;
   padding: 11px 16px;
-  color: var(--dm-text-7a4a00, #7a4a00);
+  color: var(--ds-text);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -171,29 +168,29 @@
   border-radius: 5px;
 }
 
-/* Same colours the quarterly chart uses (design-system.css): IVION costs dark orange, Benaco
-   costs light orange, estimates hatched. A cost source reads the same in the bars and the chart. */
+/* Same colours the quarterly chart uses (design-system.css): IVION costs Navy, Benaco costs
+   lighter, estimates hatched. A cost source reads the same in the bars and the chart. */
 .toneNavvis {
-  background: var(--ds-series-cost, #c2410c);
+  background: var(--ds-series-cost);
 }
 
 .toneIvionEstimate {
   background: repeating-linear-gradient(
     135deg,
-    var(--ds-series-cost, #c2410c) 0 3px,
-    #e9a07c 3px 6px
+    var(--ds-series-cost) 0 3px,
+    var(--ds-surface) 3px 6px
   );
 }
 
 .toneBenacoRecorded {
-  background: var(--ds-series-remaining, #f5b971);
+  background: var(--ds-series-remaining);
 }
 
 .toneBenacoEstimate {
   background: repeating-linear-gradient(
     135deg,
-    var(--ds-series-remaining, #f5b971) 0 3px,
-    var(--dm-bg-fbe3c4, #fbe3c4) 3px 6px
+    var(--ds-series-remaining) 0 3px,
+    var(--ds-surface) 3px 6px
   );
 }
 
@@ -258,9 +255,10 @@
 .callout {
   margin: 0 0 12px;
   padding: 10px 14px;
+  border: 1px solid var(--ds-border);
   border-radius: 8px;
-  background: var(--dm-bg-fff4dd, #fff4dd);
-  color: var(--dm-text-5c3d00, #5c3d00);
+  background: var(--ds-surface-subtle);
+  color: var(--ds-text);
   font-size: 0.86rem;
 }
 
@@ -272,7 +270,7 @@
 
 .moreRows > summary {
   padding: 10px 0 4px;
-  color: var(--dm-text-1f5fbf, #1f5fbf);
+  color: var(--ds-accent);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;

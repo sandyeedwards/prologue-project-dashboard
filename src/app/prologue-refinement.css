@@ -7,7 +7,7 @@
   --accent: #1f6fd6;
   --accent-strong: #175cb6;
   --accent-soft: var(--dm-bg-eaf3ff, #eaf3ff);
-  --blue: #2e72c7;
+  --blue: var(--ds-accent);
   --blue-soft: var(--dm-bg-e6f0fc, #e6f0fc);
   --amber: #c88719;
   --amber-soft: var(--dm-bg-fff4db, #fff4db);
@@ -1423,7 +1423,7 @@ textarea {
 
 .issue-technical-details > summary {
   width: max-content;
-  color: var(--dm-text-2566ad, #2566ad);
+  color: var(--ds-accent);
   font-weight: 700;
   cursor: pointer;
 }
@@ -1454,7 +1454,7 @@ textarea {
   gap: 8px 16px;
   margin: 16px 0;
   padding: 14px 16px;
-  border: 1px solid var(--dm-border-b9d1ec, #b9d1ec);
+  border: 1px solid var(--ds-border);
   border-radius: 8px;
   background: var(--dm-bg-f3f8fe, #f3f8fe);
   color: var(--dm-text-334d6d, #334d6d);
@@ -1763,7 +1763,7 @@ textarea {
 
 .hours-completion__project > strong {
   justify-self: end;
-  color: var(--dm-text-v-red, var(--red));
+  color: var(--ds-text);
 }
 
 @media (max-width: 900px) {
@@ -6014,9 +6014,7 @@ textarea {
   height: 230px;
   place-items: center;
   border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 1px rgb(43 120 208 / 7%),
-    0 12px 30px rgb(34 69 112 / 12%);
+  box-shadow: none;
 }
 
 .pto-usage-ring__inner {
@@ -6082,7 +6080,7 @@ textarea {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #2b78d0;
+  background: var(--ds-brand-blue);
 }
 
 .pto-progress__used--over {
@@ -6104,7 +6102,7 @@ textarea {
 
 .pto-visual-card__percent {
   margin-top: 11px;
-  color: var(--dm-text-2b78d0, #2b78d0);
+  color: var(--ds-text);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -6247,7 +6245,7 @@ textarea {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #2b78d0;
+  background: var(--ds-brand-blue);
 }
 
 .pto-admin-progress__used--over {
@@ -6424,7 +6422,7 @@ textarea {
 }
 
 .time-reporting-subnav__item--active {
-  border-color: #2676d4;
+  border-color: var(--ds-accent);
   background: var(--ds-accent);
 }
 
@@ -7116,7 +7114,7 @@ textarea {
   align-items: center;
   gap: 9px;
   padding: 0 12px;
-  border: 1px solid #afc6df;
+  border: 1px solid var(--ds-border-input);
   border-radius: 8px;
   background: var(--dm-bg-ffffff, #fff);
   box-shadow: 0 4px 12px rgb(18 50 84 / 7%);
@@ -7691,20 +7689,20 @@ textarea {
 }
 
 .company-pulse__stat:nth-child(3) {
-  border-top-color: #315f8b;
+  border-top-color: var(--ds-navy);
 }
 
 .company-pulse__stat:nth-child(4) {
-  border-top-color: #315f8b;
+  border-top-color: var(--ds-navy);
 }
 
 .company-pulse__stat:nth-child(5) {
-  border-top-color: #315f8b;
+  border-top-color: var(--ds-navy);
 }
 
 .company-pulse__stat strong {
   margin: 7px 0 5px;
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   font-size: clamp(1.65rem, 1.8vw, 2.1rem);
   letter-spacing: -0.01em;
 }
@@ -7759,13 +7757,13 @@ textarea {
 }
 
 .executive-dashboard .executive-kpis .metric-card--accent-blue {
-  --metric-accent: #315f8b;
+  --metric-accent: var(--ds-navy);
   --metric-value: var(--dm-text-153f66, #153f66);
 }
 
 .executive-dashboard .executive-kpis .metric-card--accent-navy {
   --metric-accent: #173d60;
-  --metric-value: var(--dm-text-0b2d4d, #0b2d4d);
+  --metric-value: var(--ds-text);
 }
 
 .executive-dashboard .executive-kpis .metric-card__indicator {
@@ -7823,13 +7821,13 @@ textarea {
 }
 
 .company-highlight-card strong {
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   font-size: clamp(1.2rem, 1.45vw, 1.5rem);
   letter-spacing: -0.01em;
 }
 
 .executive-dashboard .report-launch-grid > a {
-  border-top-color: #315f8b;
+  border-top-color: var(--ds-navy);
   box-shadow: 0 6px 18px rgb(16 43 78 / 6%);
 }
 
@@ -7898,18 +7896,18 @@ textarea {
 
 .executive-dashboard .company-pulse--executive .company-pulse__summary {
   padding: 20px 22px;
-  border-top: 3px solid #173f63;
+  border-top: 3px solid var(--ds-navy);
   border-left: 0;
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   background: var(--dm-bg-ffffff, #fff);
 }
 
 .executive-dashboard .company-pulse--executive .company-pulse__summary .eyebrow {
-  color: var(--dm-text-397099, #397099);
+  color: var(--ds-text-muted);
 }
 
 .executive-dashboard .company-pulse--executive .company-pulse__summary h2 {
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   font-size: 1rem;
 }
 
@@ -7919,7 +7917,7 @@ textarea {
   padding: 0;
   border: 0;
   border-radius: 0;
-  color: var(--dm-text-1b65a7, #1b65a7);
+  color: var(--ds-accent);
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -7960,18 +7958,18 @@ textarea {
 
 .executive-dashboard .company-highlights__intro {
   padding: 19px 20px;
-  border-top: 3px solid #173f63;
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  border-top: 3px solid var(--ds-navy);
+  color: var(--ds-text);
   background: var(--dm-bg-f6f9fc, #f6f9fc);
 }
 
 .executive-dashboard .company-highlights__intro .eyebrow {
-  color: var(--dm-text-397099, #397099);
+  color: var(--ds-text-muted);
 }
 
 .executive-dashboard .company-highlights__intro h2,
 .executive-dashboard .company-highlights__intro p:last-child {
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
 }
 
 .executive-dashboard .company-highlight-card {
@@ -7985,7 +7983,7 @@ textarea {
   height: 25px;
   border: 0;
   border-radius: 6px;
-  color: var(--dm-text-315f83, #315f83);
+  color: var(--ds-text-secondary);
   background: var(--dm-bg-edf3f7, #edf3f7);
 }
 
@@ -7997,7 +7995,7 @@ textarea {
 .executive-dashboard .report-launch-grid > a {
   min-height: 112px;
   border-color: var(--dm-border-cbd7e2, #cbd7e2);
-  border-top: 2px solid #315f83;
+  border-top: 2px solid var(--ds-navy);
   border-radius: 10px;
   box-shadow: 0 4px 14px rgb(15 42 72 / 5%);
 }
@@ -8092,7 +8090,7 @@ textarea {
   min-height: 126px;
   padding: 19px 20px;
   border: 1px solid var(--dm-border-cbd7e2, #cbd7e2);
-  border-top: 3px solid var(--metric-accent, #315f83);
+  border-top: 3px solid var(--metric-accent, var(--ds-navy));
   border-radius: 10px;
   background: var(--dm-bg-ffffff, #fff);
   box-shadow: 0 4px 13px rgb(15 42 72 / 5%);
@@ -8100,7 +8098,7 @@ textarea {
 
 .hosting-metrics .metric-card__value {
   margin-top: 12px;
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   font-size: clamp(1.75rem, 2.15vw, 2.35rem);
   letter-spacing: -0.01em;
 }
@@ -8269,7 +8267,7 @@ textarea {
 .hosting-methodology summary {
   width: max-content;
   padding-top: 11px;
-  color: var(--dm-text-315f83, #315f83);
+  color: var(--ds-accent);
   font-weight: 700;
   cursor: pointer;
 }
@@ -8422,7 +8420,7 @@ textarea {
 .historical-profit-chart__methodology summary {
   width: max-content;
   padding-top: 7px;
-  color: var(--dm-text-315f83, #315f83);
+  color: var(--ds-accent);
   font-weight: 700;
   cursor: pointer;
 }
@@ -8508,7 +8506,7 @@ textarea {
 
 .hosting-contribution__heading h2 {
   margin: 4px 0 0;
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   font-size: 1rem;
 }
 
@@ -8596,12 +8594,12 @@ textarea {
 .hosting-scale__card--deals {
   grid-column: 1 / -1;
   min-height: 104px;
-  border-top-color: #173f63;
+  border-top-color: var(--ds-navy);
 }
 
 .hosting-scale__card strong {
   margin: 7px 0 4px;
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
   font-size: clamp(1.55rem, 2vw, 2.15rem);
   letter-spacing: -0.01em;
   line-height: 1;
@@ -9126,11 +9124,11 @@ textarea {
 /* The green second stat is Company Overview's cost coverage; elsewhere keep it neutral. */
 .project-report .company-pulse__stat:nth-child(2),
 .mmm-report .company-pulse__stat:nth-child(2) {
-  border-top-color: #315f8b;
+  border-top-color: var(--ds-navy);
 }
 .project-report .company-pulse__stat:nth-child(2) strong,
 .mmm-report .company-pulse__stat:nth-child(2) strong {
-  color: var(--dm-text-0b2d4d, #0b2d4d);
+  color: var(--ds-text);
 }
 
 /* Hosting: a positive result that rests on estimates or provisional bills is not confirmed. */
