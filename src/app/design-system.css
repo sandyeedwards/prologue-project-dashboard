@@ -62,9 +62,10 @@
   --ds-font:
     "Segoe UI Variable Text", "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, Roboto,
     "Helvetica Neue", Arial, sans-serif;
+  /* Headings: Poppins (loaded in layout.tsx), falling back to Segoe UI, never a serif. */
   --ds-font-display:
-    "Segoe UI Variable Display", "Segoe UI", Aptos, -apple-system, BlinkMacSystemFont, Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+    var(--font-poppins, "Segoe UI Variable Display"), "Segoe UI Variable Display", "Segoe UI",
+    Aptos, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
   --ds-text-caption: 0.75rem; /* 12px */
   --ds-text-small: 0.8125rem; /* 13px */
   --ds-text-body: 0.875rem; /* 14px */
@@ -133,7 +134,15 @@ h3,
 h4 {
   color: var(--ds-text);
   font-family: var(--ds-font-display);
+  font-weight: 600;
   letter-spacing: -0.01em;
+  /* Only Poppins 600 is loaded: older rules asking for 700 or 800 get real 600, not faux bold. */
+  font-synthesis-weight: none;
+}
+
+/* Counts beside a heading ("4", "3 open") are figures: Segoe UI, never Poppins. */
+:where(h1, h2, h3, h4) > span {
+  font-family: var(--ds-font);
 }
 
 h2 {
@@ -151,7 +160,7 @@ h3 {
 :root .project-heading h1,
 :root .page-heading h1 {
   font-size: var(--ds-text-page-title);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
