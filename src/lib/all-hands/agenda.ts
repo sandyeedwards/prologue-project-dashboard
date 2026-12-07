@@ -127,6 +127,9 @@ export function parseNotes(value: unknown): AllHandsNotes {
 }
 
 /** True when a list has at least one item with text. */
+/** A section marked "Nothing this week" counts as done but never carries into next week. */
+export const NOTHING_THIS_WEEK = "Nothing this week";
+
 export function hasItems(items: readonly { text: string }[]): boolean {
   return items.some((item) => item.text.trim().length > 0);
 }
@@ -141,7 +144,7 @@ export function carryForward(previous: AllHandsNotes, previousWeek: string): All
   for (const section of LIST_SECTIONS) {
     if (!section.carry) continue;
     next[section.key] = previous[section.key]
-      .filter((item) => item.text.trim())
+      .filter((item) => item.text.trim() && item.text.trim() !== NOTHING_THIS_WEEK)
       .map((item) => ({ ...item, fromWeek: item.fromWeek ?? previousWeek }));
   }
   next.longRange = previous.longRange;

@@ -2,6 +2,8 @@ import { AllHandsWorkspace } from "@/components/all-hands-workspace";
 import { AppShell } from "@/components/app-shell";
 import { MeetingWorkspace } from "@/components/meeting-workspace";
 import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
+import { meetingProjectGroup } from "@/lib/reporting/mmm-report";
+import { projectDisplayName } from "@/lib/reporting/project-number";
 import { addWeeks, mondayOf, parseWeek, scheduledHost } from "@/lib/all-hands/agenda";
 import { getAgendaNotes } from "@/lib/all-hands/all-hands-data";
 import { emailSummary, keyNumbersLine, withoutPeople } from "@/lib/all-hands/meeting";
@@ -60,6 +62,34 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   } catch {
     /* Task links stay plain text until a Teamwork site URL is configured. */
   }
+
+  // Draft project updates for projects that need action: a starting point people edit.
+  const SIGNAL_WORDS: Record<string, string> = {
+    endPassed: "end date passed",
+    loss: "costs exceed the fee",
+    hoursOver: "hours over estimate",
+  };
+  const projectSuggestions = outstanding
+    ? outstanding.projects
+        .filter(
+          (project) =>
+            meetingProjectGroup(project, outstanding.reportingIssues?.[project.id]?.length ?? 0) ===
+            "action",
+        )
+        .slice(0, 6)
+        .map((project) => {
+          const facts = [
+            project.overdueTasks ? `${project.overdueTasks} overdue` : null,
+            ...project.signals
+              .map((signal) => (signal.key ? SIGNAL_WORDS[signal.key] : undefined))
+              .filter(Boolean),
+          ]
+            .filter(Boolean)
+            .slice(0, 2);
+          const name = projectDisplayName(project.name, project.projectNumber);
+          return facts.length ? `${name} – ${facts.join(", ")}` : name;
+        })
+    : [];
 
   const weekLabel = `Week of ${dateLabel(weekStart)}`;
   const host = notes.notes.hostOverride.trim() || scheduledHost(weekStart);
@@ -141,6 +171,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
             />
           }
           utilization={<Utilization data={numbers.utilization} />}
+          projectSuggestions={projectSuggestions}
           outstanding={
             outstanding ? (
               <MeetingWorkspace
