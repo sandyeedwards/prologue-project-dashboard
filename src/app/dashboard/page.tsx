@@ -1,4 +1,6 @@
 import { AppShell } from "@/components/app-shell";
+import { MeetingWorkspace } from "@/components/meeting-workspace";
+import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
 import Link from "next/link";
 import { DashboardPortfolioFilters } from "@/components/dashboard-portfolio-filters";
 import { PortfolioFinancialComposition } from "@/components/portfolio-financial-composition";
@@ -73,7 +75,7 @@ function scopeHref(
 }
 
 const SCOPE_INTRO: Record<ProjectScope, string> = {
-  active: "Active projects: profitability, delivery health and the forecast.",
+  active: "Active projects: profitability, delivery health, the forecast and what is left to do.",
   completed: "Completed projects: how each one finished, and the combined result.",
   all: "Every reporting project: active, completed, and those in neither group (such as on hold).",
 };
@@ -163,7 +165,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const session = await requireUser("/dashboard");
   const params = await searchParams;
   const scope = parseProjectScope(one(params.scope));
-  const allProjects = await getProjectRows();
+  const [allProjects, activeWork] = await Promise.all([
+    getProjectRows(),
+    // The active-project list loads task detail, so only when active projects are shown.
+    scope === "completed" ? Promise.resolve(null) : getMeetingWorkspaceData(),
+  ]);
   const scopedProjects = allProjects.filter((project) => projectInScope(project, scope));
   const filter: ProjectFilter = {
     clients: many(params.client),
@@ -356,6 +362,21 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </div>
           )}
         </section>
+
+        {/* The same list All-Hands shows under Project updates. Company-wide hosting issues stay
+            on Reporting Issues. */}
+        {activeWork ? (
+          <MeetingWorkspace
+            embedded
+            projects={activeWork.projects}
+            window={activeWork.window}
+            teamworkBase={activeWork.teamworkBase}
+            reportingIssues={activeWork.reportingIssues}
+            companyIssues={[]}
+            isAdmin={session.user.role === "ADMIN"}
+            userId={session.user.id}
+          />
+        ) : null}
 
         {scope !== "active" ? (
           <section id="finished-projects" className="report-section overview-summary">
