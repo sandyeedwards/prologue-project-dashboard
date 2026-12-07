@@ -5,7 +5,7 @@
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 1.1rem;
-  --mmm-line: var(--dm-border-d5dde6, #d5dde6);
+  --mmm-line: var(--ds-border);
   --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
   --mmm-ink: var(--ds-text);
   --mmm-sub: var(--dm-text-4d6178, #4d6178);
@@ -166,7 +166,7 @@
   z-index: 5;
   border-bottom: 1px solid var(--mmm-line);
   border-radius: 0.6rem 0.6rem 0 0;
-  box-shadow: 0 4px 10px rgb(15 50 87 / 6%);
+  box-shadow: none;
 }
 .projectSummary > div {
   min-width: 0;
@@ -1030,7 +1030,7 @@
   border-radius: 10px;
   color: var(--ds-text, #18212f);
   background: var(--ds-surface, #ffffff);
-  box-shadow: 0 18px 48px rgb(11 31 58 / 22%);
+  box-shadow: var(--ds-shadow-raised);
 }
 .howToPopover::backdrop {
   background: rgb(11 31 58 / 35%);

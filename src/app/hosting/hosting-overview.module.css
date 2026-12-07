@@ -11,7 +11,7 @@
   display: grid;
   gap: 4px;
   padding: 16px 18px;
-  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
+  border: 1px solid var(--ds-border);
   border-radius: 12px;
   background: var(--dm-bg-ffffff, #fff);
 }
@@ -23,7 +23,7 @@
 }
 
 .kpiValue {
-  color: var(--dm-text-10213d, #10213d);
+  color: var(--ds-text);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.15;
@@ -31,7 +31,7 @@
 }
 
 .kpiValueLoss {
-  color: var(--dm-text-b42318, #b42318);
+  color: var(--ds-text);
 }
 
 .kpiSub {
@@ -87,18 +87,18 @@
   gap: 10px;
   margin: 0;
   padding: 0 16px 14px 34px;
-  color: var(--dm-text-3d4a5c, #3d4a5c);
+  color: var(--ds-text-secondary);
   font-size: 0.86rem;
 }
 
 .notesList strong {
-  color: var(--dm-text-10213d, #10213d);
+  color: var(--ds-text);
 }
 
 .card {
   margin-top: 16px;
   padding: 18px 20px;
-  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
+  border: 1px solid var(--ds-border);
   border-radius: 12px;
   background: var(--dm-bg-ffffff, #fff);
 }
@@ -208,7 +208,7 @@
   justify-content: space-between;
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid var(--dm-border-e3e8ef, #e3e8ef);
+  border-top: 1px solid var(--ds-border);
   font-size: 0.86rem;
   font-weight: 700;
 }
@@ -229,7 +229,7 @@
 
 .renewals td {
   padding: 9px 10px 9px 0;
-  border-top: 1px solid var(--dm-border-eef2f7, #eef2f7);
+  border-top: 1px solid var(--ds-border);
 }
 
 .renewals td:last-child,
@@ -238,12 +238,12 @@
 }
 
 .soon {
-  color: var(--dm-text-b42318, #b42318);
+  color: var(--ds-text);
   font-weight: 600;
 }
 
 .loss {
-  color: var(--dm-text-b42318, #b42318);
+  color: var(--ds-text);
   font-weight: 600;
 }
 
@@ -310,7 +310,7 @@
 
 .fold {
   margin-top: 16px;
-  border: 1px solid var(--dm-border-d9e0e9, #d9e0e9);
+  border: 1px solid var(--ds-border);
   border-radius: 12px;
   background: var(--dm-bg-ffffff, #fff);
 }
@@ -365,7 +365,7 @@
 
 .foldBody > section > p,
 .foldBody > p {
-  color: var(--dm-text-3d4a5c, #3d4a5c);
+  color: var(--ds-text-secondary);
   font-size: 0.86rem;
 }
 
@@ -421,7 +421,7 @@
 .runningValue {
   display: block;
   margin: -4px 0 10px;
-  color: var(--dm-text-10213d, #10213d);
+  color: var(--ds-text);
   font-size: 1.6rem;
   font-weight: 700;
   line-height: 1.15;
@@ -434,5 +434,5 @@
 }
 
 .runningValue.kpiValueLoss {
-  color: var(--dm-text-b42318, #b42318);
+  color: var(--ds-text);
 }
