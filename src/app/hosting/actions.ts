@@ -7,12 +7,19 @@ import { z } from "zod";
 import { getDb } from "@/db/client";
 import { auditLog, hostingBenacoMonthlyBills } from "@/db/schema";
 import { requireRole } from "@/lib/auth/session";
+import { HOSTING_REPORT_START } from "@/lib/hosting/report-start";
+
+/** The first billing month hosting reports use (YYYY-MM). */
+const FIRST_BILLING_MONTH = HOSTING_REPORT_START.slice(0, 7);
 
 const monthlyBillSchema = z.object({
   billingMonth: z
     .string()
     .regex(/^\d{4}-\d{2}$/, "Choose a valid billing month.")
-    .refine((value) => value >= "2024-01", "Hosting reporting starts in January 2024."),
+    .refine(
+      (value) => value >= FIRST_BILLING_MONTH,
+      `Hosting reporting starts in January ${FIRST_BILLING_MONTH.slice(0, 4)}.`,
+    ),
   billedAmount: z.coerce.number().min(0).max(10_000_000),
   activePanos: z.coerce.number().positive().max(1_000_000_000),
   notes: z.string().trim().max(1_000).optional(),
