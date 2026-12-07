@@ -1763,7 +1763,7 @@ textarea {
 
 .hours-completion__project > strong {
   justify-self: end;
-  color: var(--dm-text-v-red, var(--red));
+  color: var(--ds-text);
 }
 
 @media (max-width: 900px) {

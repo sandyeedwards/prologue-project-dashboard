@@ -9,7 +9,7 @@
   --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
   --mmm-ink: var(--ds-text);
   --mmm-sub: var(--dm-text-4d6178, #4d6178);
-  --mmm-accent: #2f6fbf;
+  --mmm-accent: var(--ds-accent);
   --mmm-overdue: #b52e2a;
 }
 .workspace > *,
@@ -379,22 +379,22 @@
   vertical-align: -0.02rem;
 }
 .groupLegend [data-key="logged"]::before {
-  background: #2f6fbf;
+  background: var(--ds-accent);
 }
 .groupLegend [data-key="over"]::before {
-  background: #c23b35;
+  background: var(--ds-series-cost);
 }
 .groupLegend [data-key="remaining"]::before {
   background: repeating-linear-gradient(
     -45deg,
-    #9cc0ea 0 3px,
-    var(--dm-bg-e3eefb, #e3eefb) 3px 6px
+    var(--ds-series-remaining) 0 3px,
+    var(--ds-surface) 3px 6px
   );
 }
 .groupLegend [data-key="marker"]::before {
   width: 2px;
   height: 0.8rem;
-  background: #0b2d4d;
+  background: var(--ds-text);
   vertical-align: -0.15rem;
 }
 .groupRow {
@@ -432,7 +432,7 @@
 .groupTasks > span {
   display: block;
   height: 100%;
-  background: #5f7a96;
+  background: var(--ds-text-muted);
 }
 .groupTrack {
   grid-area: track;
@@ -449,16 +449,16 @@
 .groupLogged {
   left: 0;
   border-radius: 0.3rem 0 0 0.3rem;
-  background: #2f6fbf;
+  background: var(--ds-accent);
 }
 .groupOver {
-  background: #c23b35;
+  background: var(--ds-series-cost);
 }
 .groupRemaining {
   background: repeating-linear-gradient(
     -45deg,
-    #9cc0ea 0 4px,
-    var(--dm-bg-e3eefb, #e3eefb) 4px 8px
+    var(--ds-series-remaining) 0 4px,
+    var(--ds-surface) 4px 8px
   );
 }
 .groupMarker {
@@ -466,7 +466,7 @@
   bottom: -0.2rem !important;
   width: 2px;
   margin-left: -1px;
-  background: #0b2d4d;
+  background: var(--ds-text);
 }
 .groupStatus {
   grid-area: status;
@@ -779,10 +779,10 @@
   color: var(--dm-text-v-mmm-overdue, var(--mmm-overdue));
 }
 .projectSummary > div[data-label="Projected profit"] strong.profit {
-  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+  color: var(--ds-text);
 }
 .projectSummary > div[data-label="Projected profit"] strong.loss {
-  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+  color: var(--ds-text);
 }
 
 /* Supporting figures */

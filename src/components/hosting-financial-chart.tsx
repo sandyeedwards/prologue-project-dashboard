@@ -629,10 +629,10 @@ export function HostingCumulativeChart({
               y2={HEIGHT - MARGIN.bottom}
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#0f766e" stopOpacity="0.16" />
-              <stop offset={zeroOffset} stopColor="#0f766e" stopOpacity="0.06" />
-              <stop offset={zeroOffset} stopColor="#b42318" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#b42318" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#5f6b7a" stopOpacity="0.16" />
+              <stop offset={zeroOffset} stopColor="#5f6b7a" stopOpacity="0.06" />
+              <stop offset={zeroOffset} stopColor="#5f6b7a" stopOpacity="0.1" />
+              <stop offset="100%" stopColor="#5f6b7a" stopOpacity="0.22" />
             </linearGradient>
           </defs>
           <desc id="hosting-cumulative-chart-description">

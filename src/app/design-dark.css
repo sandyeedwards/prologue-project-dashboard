@@ -26,23 +26,23 @@
     --ds-good-soft: #15301f;
     --ds-warn-soft: #3a2a12;
     --ds-bad-soft: #3d1a18;
-    --ds-series-remaining: #e8a85c;
-    --ds-series-profit-soft: #5fa79c;
+    --ds-series-revenue: #8db8ff;
+    --ds-series-cost: #e6edf5;
+    --ds-series-remaining: #7d8899;
+    --ds-series-profit: #9ba8b9;
+    --ds-series-profit-soft: #4f5b6b;
+    --ds-series-loss: #9ba8b9;
+    --ds-series-billable: #8db8ff;
+    --ds-series-office: #e6edf5;
+    --ds-series-nonbillable: #9ba8b9;
+    --ds-series-special: #6b7787;
+    --ds-series-out: #4f5b6b;
     --ds-series-hours: #9fb0c6;
     --pto-ring-track: #3a4553;
 
     --ds-shadow: none;
     --ds-shadow-raised: 0 4px 14px rgb(0 0 0 / 45%);
     --ds-focus: 0 0 0 2px #0f141b, 0 0 0 4px #5b9bff;
-  }
-
-  /* Revenue Trends lines and their 12px end labels sit on the dark panel, so the series use the
-     lighter dark-theme hues (each passes 4.5:1 on #171d26). */
-  :root[data-theme="dark"] .historical-profit-chart {
-    --ds-series-revenue: #8db8ff;
-    --ds-series-cost: #f59a6c;
-    --ds-series-profit: #5cc9b8;
-    --ds-series-loss: #ff8f86;
   }
 
   /* The active nav tab stays a white tab on the navy header, so its subtitle keeps dark ink. */
