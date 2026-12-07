@@ -100,3 +100,14 @@
     color: var(--ds-text);
   }
 }
+
+@media screen {
+  /* Profit Forecast keeps its original colours in dark mode too (see design-system.css). */
+  :root[data-theme="dark"] .portfolio-composition {
+    --ds-series-remaining: #e8a85c;
+    --ds-series-profit-soft: #5fa79c;
+    --pf-profit-text: #5cc9b8;
+    --pf-loss-text: #ff8f86;
+    --pf-provisional-text: #f5b45f;
+  }
+}
