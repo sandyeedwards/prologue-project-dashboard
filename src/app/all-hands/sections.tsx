@@ -644,7 +644,11 @@ export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
         Utilization · week of {dateLabel(data.startDate)} – {dateLabel(data.endDate)}
       </h3>
       <p className={styles.utilTeam}>
-        <strong>{percentText(data.team.billablePercent)} billable</strong>
+        <strong>
+          {data.team.billablePercent === null
+            ? "Billable % not set: no hours logged"
+            : `${percentText(data.team.billablePercent)} billable`}
+        </strong>
         {data.targetPercent !== null ? <span> · target {data.targetPercent}%</span> : null}
         {teamChange !== null ? (
           <span>
