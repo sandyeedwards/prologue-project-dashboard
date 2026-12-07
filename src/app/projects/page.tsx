@@ -21,7 +21,7 @@ import {
   type ProjectFilter,
   type ProjectReportRow,
 } from "@/lib/reporting/dashboard-data";
-import { dateLabel } from "@/lib/reporting/format";
+import { dataAsOfLabel } from "@/lib/reporting/format";
 import {
   COMBINE_PROJECT_LIMIT,
   COMPARE_PROJECT_LIMIT,
@@ -168,7 +168,7 @@ export async function ProjectsWorkspace({
   const pageDescription = directoryOnly
     ? "Search and filter every reporting project, then open a project to see its full financial and delivery detail."
     : mode === "combine" && reportProjects.length
-      ? `Combined view of ${reportProjects.length} selected projects. Operational groups are rolled up across the selection.`
+      ? `Combined view of ${reportProjects.length} selected projects. Work groups are rolled up across the selection.`
       : mode === "compare" && reportProjects.length
         ? `Side-by-side view of ${reportProjects.length} selected projects. Compare mode is limited to ${COMPARE_PROJECT_LIMIT} projects.`
         : "Browse the company project portfolio and select projects for reporting.";
@@ -185,7 +185,7 @@ export async function ProjectsWorkspace({
           </div>
           <div className="report-titlebar__actions">
             <span className="report-date-chip">
-              Data as of {dateLabel(summarizeProjects(allProjects).latestCalculatedAt)}
+              Data as of {dataAsOfLabel(summarizeProjects(allProjects).latestCalculatedAt)}
             </span>
           </div>
         </section>

@@ -77,3 +77,15 @@ export function syncFreshness(
   const mustCover = dueAndFinished ? due : lastScheduledSync(previousDue);
   return lastSuccessAt.getTime() >= mustCover.getTime() - HOUR_MS / 4 ? "current" : "stale";
 }
+
+const SYNC_RUN_LABEL: Record<string, string> = {
+  SUCCEEDED: "Succeeded",
+  SUCCEEDED_WITH_WARNINGS: "Succeeded with warnings",
+  RUNNING: "Running",
+  FAILED: "Failed",
+};
+
+/** A sync run's status in words. */
+export function syncRunLabel(status: string): string {
+  return SYNC_RUN_LABEL[status] ?? status.replaceAll("_", " ").toLowerCase();
+}

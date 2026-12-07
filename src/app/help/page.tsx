@@ -171,21 +171,20 @@ export default async function HelpPage() {
               projects or people they leave out.
             </p>
             <p>
-              <strong>When a number looks wrong</strong>, open the project and its data-quality
-              details, follow the link to Teamwork (or HubSpot for hosting), and correct the source
-              there. Teamwork syncs automatically at 7 AM and 4 PM Eastern; the fix shows after the
-              next sync. The date at the top of each page says when its figures were last
-              calculated.
+              <strong>When a number looks wrong</strong>, open the project and its reporting issues,
+              follow the link to Teamwork (or HubSpot for hosting), and correct the source there.
+              Teamwork syncs automatically at 7 AM and 4 PM Eastern; the fix shows after the next
+              sync. The date at the top of each page says when its figures were last calculated.
             </p>
             {isAdmin ? (
               <p>
                 <strong>Admins:</strong> <Link href="/teamwork-issues">Reporting Issues</Link> lists
-                what needs fixing. To refresh sooner, run a sync from{" "}
+                what needs fixing. To update sooner, run a sync from{" "}
                 <Link href="/admin/teamwork">Teamwork connection</Link>, then check{" "}
                 <Link href="/admin/calculations">Calculations</Link>.
               </p>
             ) : (
-              <p>If you cannot fix the source yourself, ask an admin to look at it.</p>
+              <p>If you cannot fix the source yourself, ask an Admin to look at it.</p>
             )}
           </div>
         </section>
@@ -196,9 +195,10 @@ export default async function HelpPage() {
             <li>
               <Link href="/dashboard">Company Overview</Link>
               <span>
-                Company profit, project health and data confidence, plus the Monday Morning Meeting
-                review. Switch between Active, Completed and All projects at the top; every figure
-                follows the switch.
+                Company profit, project health and data confidence for active projects. The
+                outstanding work on each project is in All-Hands, under Project updates. Switch
+                between Active, Completed and All projects at the top; every figure follows the
+                switch.
               </span>
             </li>
             <li>
@@ -220,7 +220,7 @@ export default async function HelpPage() {
               <Link href="/operational-performance">Operational Performance</Link>
               <span>
                 The company total, then revenue, cost, remaining work and forecast profit for each
-                operational group, with logged against estimated hours.
+                work group, with logged against estimated hours.
               </span>
             </li>
             <li>
@@ -308,7 +308,7 @@ export default async function HelpPage() {
                 <span className="tool-card__icon">L</span>
                 <div>
                   <strong>Labor analysis</strong>
-                  <p>Employee-level logged hours and labor cost coverage.</p>
+                  <p>Hours and labor cost by employee, and who is missing a cost rate.</p>
                 </div>
               </Link>
               {isAdmin ? (
@@ -316,22 +316,25 @@ export default async function HelpPage() {
                   <Link className="tool-card" href="/admin/users">
                     <span className="tool-card__icon">U</span>
                     <div>
-                      <strong>Admin permissions</strong>
-                      <p>Grant or remove Admin access for Teamwork employees.</p>
+                      <strong>User access</strong>
+                      <p>Set each employee’s role: Viewer, Manager or Admin.</p>
                     </div>
                   </Link>
                   <Link className="tool-card" href="/admin/calculations">
                     <span className="tool-card__icon">C</span>
                     <div>
                       <strong>Calculations</strong>
-                      <p>Review calculation runs, coverage, health bands, and validation status.</p>
+                      <p>
+                        Check the figures were recalculated after the latest sync, with a spot
+                        check.
+                      </p>
                     </div>
                   </Link>
                   <Link className="tool-card" href="/admin/teamwork">
                     <span className="tool-card__icon">T</span>
                     <div>
                       <strong>Teamwork connection</strong>
-                      <p>Review the central reporting connection and synchronization status.</p>
+                      <p>Sync status and history, and when the next automatic sync runs.</p>
                     </div>
                   </Link>
                   <Link className="tool-card" href="/admin/all-hands">

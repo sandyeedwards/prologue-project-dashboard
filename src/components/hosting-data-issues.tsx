@@ -30,11 +30,11 @@ export function HostingDataIssues({
       <div className="section-heading">
         <div>
           <p className="eyebrow">HubSpot &amp; hosting data</p>
-          <h2 id="hosting-data-issues-title">Hosting data issues</h2>
+          <h2 id="hosting-data-issues-title">Hosting reporting issues</h2>
           <p className="section-description">
-            Checks use the latest imported records. Correct the source in HubSpot, then run the
-            hosting sync. Corrected items disappear when the imported data is rechecked. Bill
-            comparisons use the supplied August 2026 snapshot.
+            Checks use the latest HubSpot sync. Correct the deal in HubSpot, then sync HubSpot.
+            Corrected items disappear after that sync. Bill comparisons use the supplied August 2026
+            snapshot.
           </p>
         </div>
         <span className="section-meta">

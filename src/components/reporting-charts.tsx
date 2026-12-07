@@ -349,7 +349,7 @@ export function DivergingProfitChart({ rows }: { rows: ProfitabilityRow[] }) {
     <div
       className="diverging-profit"
       role="img"
-      aria-label="Projected Profit and loss by operational group"
+      aria-label="Projected Profit and loss by work group"
       style={chartStyle}
     >
       <div className="diverging-profit__axis" aria-hidden="true">
@@ -409,7 +409,7 @@ export function DivergingProfitChart({ rows }: { rows: ProfitabilityRow[] }) {
   );
 }
 
-/** Company totals across operational groups: fee, forecast cost, profit and margin. */
+/** Company totals across work groups: fee, forecast cost, profit and margin. */
 export function OperationalTotals({ rows }: { rows: ProfitabilityRow[] }) {
   // Totals cover only rows with a known fee, forecast cost and profit, so every total describes
   // the same groups; incomplete rows are counted and noted rather than added as zero.
@@ -547,7 +547,7 @@ function AnalysisTakeaway({ rows: allRows }: { rows: ProfitabilityRow[] }) {
             {compactCurrency(leaders.reduce((sum, row) => sum + (row.profit ?? 0), 0))} combined.
           </p>
         ) : (
-          <p>No operational group currently reports positive projected profit.</p>
+          <p>No work group currently reports positive projected profit.</p>
         )}
         {largestLoss ? (
           <p>
@@ -582,7 +582,7 @@ function ProjectPerformanceDetails({ projects }: { projects: ProjectReportRow[] 
             <th>Logged hours</th>
             <th>{REPORT_LABELS.hoursUsed}</th>
             <th>Task completion</th>
-            <th>Data Issues</th>
+            <th>Reporting issues</th>
           </tr>
         </thead>
         <tbody>
@@ -631,7 +631,7 @@ function ProjectPerformanceDetails({ projects }: { projects: ProjectReportRow[] 
                     <Link
                       className="issue-count issue-count--warning issue-count--link"
                       href={`/teamwork-issues?project=${project.id}&scope=DATA_ISSUES`}
-                      aria-label={`View ${project.dataQualityIssueCount} data issues for ${project.name}`}
+                      aria-label={`View ${project.dataQualityIssueCount} reporting issues for ${project.name}`}
                     >
                       {project.dataQualityIssueCount}
                     </Link>
@@ -669,7 +669,7 @@ export function PortfolioAnalysisDisclosure({
       <div className="additional-data-views__heading">
         <div>
           <p className="eyebrow">Decision support</p>
-          <h3 id="additional-data-title">Company Insights & Attention</h3>
+          <h3 id="additional-data-title">Company insights and attention</h3>
         </div>
         <span>
           Open a focused view to investigate profit drivers, risk, and project-level performance.
@@ -680,9 +680,7 @@ export function PortfolioAnalysisDisclosure({
         <summary>
           <span>
             <strong>Profit Drivers & Loss Exposure</strong>
-            <small>
-              See which operational groups are creating value and which require attention.
-            </small>
+            <small>See which work groups are creating value and which require attention.</small>
           </span>
           <i aria-hidden="true" />
         </summary>
@@ -697,7 +695,7 @@ export function PortfolioAnalysisDisclosure({
       <details className="analysis-disclosure analysis-disclosure--single">
         <summary>
           <span>
-            <strong>Operational Group Summary</strong>
+            <strong>Work Group Summary</strong>
             <small>
               Review fee, forecast cost, projected profit, forecast margin, and project count.
             </small>
@@ -717,7 +715,7 @@ export function PortfolioAnalysisDisclosure({
             <span>
               <strong>Project Attention Register</strong>
               <small>
-                Review project-level profitability, effort consumption, health, and data quality.
+                Review project-level profitability, hours used, health and reporting issues.
               </small>
             </span>
             <i aria-hidden="true" />
@@ -735,7 +733,7 @@ export function PortfolioAnalysisDisclosure({
 
 export function CostPerformanceChart({
   rows,
-  emptyMessage = "No operational group cost data is available.",
+  emptyMessage = "No work group cost data is available.",
 }: {
   rows: Array<{
     label: string;
@@ -757,7 +755,7 @@ export function CostPerformanceChart({
     <div
       className="cost-performance-chart"
       role="group"
-      aria-label="Operational group current costs, estimated remaining costs, forecast cost, and planned cost target"
+      aria-label="Work group current costs, estimated remaining costs, forecast cost, and target cost"
     >
       <div className="chart-legend" aria-hidden="true">
         <span>

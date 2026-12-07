@@ -58,7 +58,7 @@ export function TimeReportingProjectFilter({
             <input
               type="search"
               value={query}
-              placeholder="Search projects..."
+              placeholder="Search projects…"
               aria-label="Search projects"
               onChange={(event) => setQuery(event.target.value)}
             />

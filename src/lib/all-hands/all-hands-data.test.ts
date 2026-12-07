@@ -68,7 +68,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("All-Hands is separate from MMM", () => {
+describe("All-Hands shows Outstanding work, not the old MMM page", () => {
   const root = path.resolve(__dirname, "../../..");
   const files = [
     ...sourceFiles(path.join(root, "src/app/all-hands")),
@@ -76,12 +76,14 @@ describe("All-Hands is separate from MMM", () => {
     path.join(root, "src/components/all-hands-workspace.tsx"),
   ].filter((file) => !file.endsWith(".test.ts"));
 
-  it("does not import MMM code or link to the MMM page", () => {
+  it("embeds the Outstanding work list but never links to the old MMM page", () => {
     for (const file of files) {
       const source = readFileSync(file, "utf8");
-      expect(source, file).not.toMatch(/mmm-data|mmm-report|meeting-workspace|mmm\.module\.css/);
+      expect(source, file).not.toMatch(/mmm-data|mmm\.module\.css/);
       expect(source, file).not.toMatch(/getMeetingReport/);
       expect(source, file).not.toMatch(/["'`]\/mmm["'`?#]/);
     }
+    const page = readFileSync(path.join(root, "src/app/all-hands/page.tsx"), "utf8");
+    expect(page).toContain("<MeetingWorkspace");
   });
 });

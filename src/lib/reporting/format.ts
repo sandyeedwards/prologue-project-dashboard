@@ -76,3 +76,11 @@ export function reportingTimestamp(value: string | Date | null | undefined): str
     minute: "2-digit",
   }).format(parsed);
 }
+
+/** "Data as of" stamp: date and time (two syncs a day), or a plain note before any calculation. */
+export function dataAsOfLabel(value: string | Date | null | undefined): string {
+  if (!value) return "Not calculated yet";
+  const parsed = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "Not calculated yet";
+  return reportingTimestamp(parsed);
+}

@@ -12,7 +12,7 @@ import {
   type ProjectReportRow,
 } from "@/lib/reporting/dashboard-data";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
-import { dateLabel, hours, money } from "@/lib/reporting/format";
+import { dataAsOfLabel, dateLabel, hours, money } from "@/lib/reporting/format";
 import {
   compareProjectIdentity,
   formatHoursUsed,
@@ -20,10 +20,6 @@ import {
   MISSING,
   REPORT_LABELS,
 } from "@/lib/reporting/labels";
-import { getPortfolioStandouts } from "@/lib/reporting/portfolio-standouts";
-import { projectWatchReasons } from "@/lib/reporting/project-watch-reasons";
-import { MeetingWorkspace } from "@/components/meeting-workspace";
-import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
 import {
   isActiveProject,
   parseProjectScope,
@@ -48,7 +44,7 @@ function many(value: string | string[] | undefined): string[] {
 
 // Shown on the Eastern business day, whatever the server's time zone.
 function displayDate(value: Date | null): string {
-  return value ? dateLabel(value) : "Not calculated";
+  return dataAsOfLabel(value);
 }
 
 function numberValue(value: string | number | null): number | null {
@@ -77,8 +73,7 @@ function scopeHref(
 }
 
 const SCOPE_INTRO: Record<ProjectScope, string> = {
-  active:
-    "Active projects: profitability, delivery health and the Monday meeting review of what is left outstanding.",
+  active: "Active projects: profitability, delivery health and the forecast.",
   completed: "Completed projects: how each one finished, and the combined result.",
   all: "Every reporting project: active, completed, and those in neither group (such as on hold).",
 };
@@ -112,7 +107,7 @@ function finishedProjectsTable(rows: ProjectReportRow[]) {
               {REPORT_LABELS.hoursUsed}
               <small className="th-note">logged of estimate</small>
             </th>
-            <th className="num">Data issues</th>
+            <th className="num">Reporting issues</th>
           </tr>
         </thead>
         <tbody>
@@ -168,11 +163,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const session = await requireUser("/dashboard");
   const params = await searchParams;
   const scope = parseProjectScope(one(params.scope));
-  const [allProjects, meeting] = await Promise.all([
-    getProjectRows(),
-    // The Monday meeting list loads task detail, so only when active projects are shown.
-    scope === "completed" ? Promise.resolve(null) : getMeetingWorkspaceData(),
-  ]);
+  const allProjects = await getProjectRows();
   const scopedProjects = allProjects.filter((project) => projectInScope(project, scope));
   const filter: ProjectFilter = {
     clients: many(params.client),
@@ -200,8 +191,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const hoursProgress = hoursUsedPercent(summary.totalLoggedMinutes, summary.totalEstimatedMinutes);
   const attentionCount = summary.amberCount + summary.redCount;
   const finalResults = scope === "completed";
-  // Active projects without a calculation are in the meeting review but not in these figures.
-  const uncalculatedActive = meeting ? meeting.projects.filter((p) => !p.metrics).length : 0;
   const calculatedLabel = `${summary.projectCount} calculated project${summary.projectCount === 1 ? "" : "s"}`;
   const companyPulse = !summary.projectCount
     ? "No projects match this view. Adjust the filters to restore the company snapshot."
@@ -209,31 +198,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
       ? `${summary.redCount} project${summary.redCount === 1 ? " needs" : "s need"} immediate attention; review delivery risk before relying on the forecast.`
       : summary.amberCount
         ? `The portfolio is generally healthy, with ${summary.amberCount} project${summary.amberCount === 1 ? "" : "s"} to watch.`
-        : uncalculatedActive
-          ? "No calculated project is flagged at risk or unhealthy."
-          : finalResults
-            ? "No completed project finished at risk or unhealthy."
-            : "The current portfolio is healthy with no projects flagged at risk or unhealthy.";
-  const healthPriority = { RED: 0, AMBER: 1, GRAY: 2, GREEN: 3 } as const;
-  const projectsToWatch = projects
-    .filter(
-      (project) =>
-        project.healthBand === "RED" ||
-        project.healthBand === "AMBER" ||
-        project.isProvisional ||
-        project.dataQualityIssueCount > 0,
-    )
-    .sort((left, right) => {
-      const healthDifference = healthPriority[left.healthBand] - healthPriority[right.healthBand];
-      if (healthDifference) return healthDifference;
-      if (left.isProvisional !== right.isProvisional) return left.isProvisional ? -1 : 1;
-      return (
-        right.dataQualityIssueCount - left.dataQualityIssueCount ||
-        compareProjectIdentity(left, right)
-      );
-    })
-    .slice(0, 5);
-  const portfolioStandouts = getPortfolioStandouts(projects);
+        : finalResults
+          ? "No completed project finished at risk or unhealthy."
+          : "The current portfolio is healthy with no projects flagged at risk or unhealthy.";
   const companyProfitabilityRow = companyForecast
     ? {
         label: finalResults ? "Completed projects" : "Company forecast",
@@ -273,11 +240,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </nav>
           </div>
           <div className="report-titlebar__actions">
-            {meeting ? (
-              <a className="button button--primary" href="#meeting">
-                Meeting review ↓
-              </a>
-            ) : null}
             <Link
               className="button button--secondary"
               href="/all-hands"
@@ -296,7 +258,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               types={types}
               resetHref={scopeHref({}, scope)}
               hiddenFields={scope === "active" ? {} : { scope }}
-              triggerLabel={meeting ? "Summary filters" : "Filters"}
+              triggerLabel="Filters"
             />
           </div>
         </section>
@@ -310,12 +272,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             <p className="eyebrow">Company pulse</p>
             <h2>{companyPulse}</h2>
             {summary.projectCount ? (
-              <p className="company-pulse__basis">
-                Based on {calculatedLabel}
-                {uncalculatedActive
-                  ? `. ${uncalculatedActive} active project${uncalculatedActive === 1 ? " is" : "s are"} not calculated yet and appear only in the meeting review.`
-                  : "."}
-              </p>
+              <p className="company-pulse__basis">Based on {calculatedLabel}.</p>
             ) : null}
             <Link href={attentionCount ? "/projects?health=AMBER&health=RED" : "/projects"}>
               {attentionCount
@@ -382,7 +339,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                   : "How current cost and remaining work translate into the company's expected outcome."}
               </p>
             </div>
-            <span>Every figure follows the {meeting ? "summary filters" : "filters"}.</span>
+            <span>Every figure follows the filters.</span>
           </div>
           {companyProfitabilityRow ? (
             <PortfolioFinancialComposition
@@ -399,137 +356,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             </div>
           )}
         </section>
-
-        <section
-          id="projects-to-watch"
-          className="report-section company-watchlist overview-summary"
-        >
-          {/* Finished projects' data issues are already a column in the final-results table. */}
-          {finalResults ? null : (
-            <>
-              <div className="company-watchlist__heading">
-                <div>
-                  <p className="eyebrow">Portfolio exceptions</p>
-                  <h2>Projects to watch</h2>
-                  <p>
-                    Flags include delivery risk, provisional forecasts, and data issues. A strong
-                    margin alone does not mean a project is healthy.
-                  </p>
-                </div>
-                <Link href="/projects?health=AMBER&health=RED">View flagged projects</Link>
-              </div>
-              {projectsToWatch.length ? (
-                <div className="company-watchlist__table-wrap ds-scroll-table">
-                  <table className="company-watchlist__table">
-                    <thead>
-                      <tr>
-                        <th>Project</th>
-                        <th className="num">{REPORT_LABELS.projectedProfit}</th>
-                        <th className="num">{REPORT_LABELS.forecastMargin}</th>
-                        <th className="num">{REPORT_LABELS.plannedHoursUsed}</th>
-                        <th>Signal / why flagged</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {projectsToWatch.map((project) => {
-                        // Planned only, to match the watch reasons and health score beside it.
-                        const projectHours = hoursUsedPercent(
-                          project.plannedLoggedMinutes,
-                          project.canonicalEstimatedMinutes,
-                        );
-                        const signal =
-                          project.healthBand === "RED"
-                            ? "Unhealthy"
-                            : project.healthBand === "AMBER"
-                              ? "At risk"
-                              : project.isProvisional
-                                ? "Forecast provisional"
-                                : `${project.dataQualityIssueCount} data issue${project.dataQualityIssueCount === 1 ? "" : "s"}`;
-                        return (
-                          <tr key={project.id}>
-                            <td>
-                              <Link href={`/projects/${project.id}`}>{project.name}</Link>
-                              <small>
-                                {project.companyName ?? project.projectNumber ?? "Project"}
-                              </small>
-                            </td>
-                            <td className="num">{money(project.forecastProfit)}</td>
-                            <td className="num">
-                              {percent(numberValue(project.forecastMarginPercent))}
-                            </td>
-                            <td className="num">{formatHoursUsed(projectHours)}</td>
-                            <td>
-                              <span
-                                className={`company-watchlist__signal company-watchlist__signal--${project.healthBand.toLowerCase()}`}
-                              >
-                                {signal}
-                              </span>
-                              <ul className="company-watchlist__reasons">
-                                {projectWatchReasons(project).map((reason) => (
-                                  <li key={reason}>{reason}</li>
-                                ))}
-                              </ul>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="company-watchlist__empty">
-                  No projects in this view currently need attention.
-                </p>
-              )}
-            </>
-          )}
-          <details className="company-watchlist__methodology">
-            <summary>What makes a project unhealthy?</summary>
-            <p>
-              Health combines margin, task completion against schedule, planned hours used, overdue
-              tasks, and data completeness. Scores below 60 are unhealthy; 60–79 are at risk; 80 or
-              higher are healthy. A forecast loss, passing the project end date with less than 80%
-              of tasks complete, or severely incomplete data can force an unhealthy rating. Without
-              sufficient financial data, health is unavailable. Reasons above use the latest saved
-              calculation; task completion is based on task status.
-            </p>
-          </details>
-          {portfolioStandouts.length ? (
-            <div className="portfolio-standouts">
-              <div className="portfolio-standouts__heading">
-                <p className="eyebrow">Portfolio standouts</p>
-                <p>Noteworthy performance from the projects in this view.</p>
-              </div>
-              <div className="portfolio-standouts__grid">
-                {portfolioStandouts.map((standout) => (
-                  <Link
-                    className={`portfolio-standout portfolio-standout--${standout.key}`}
-                    href={`/projects/${standout.project.id}`}
-                    key={standout.key}
-                  >
-                    <span>{standout.label}</span>
-                    <strong>{standout.value}</strong>
-                    <small>{standout.project.name}</small>
-                    <em>{standout.detail}</em>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </section>
-
-        {meeting ? (
-          <MeetingWorkspace
-            embedded
-            projects={meeting.projects}
-            window={meeting.window}
-            teamworkBase={meeting.teamworkBase}
-            reportingIssues={meeting.reportingIssues}
-            companyIssues={meeting.companyIssues}
-            isAdmin={session.user.role === "ADMIN"}
-            userId={session.user.id}
-          />
-        ) : null}
 
         {scope !== "active" ? (
           <section id="finished-projects" className="report-section overview-summary">

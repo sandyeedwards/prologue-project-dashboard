@@ -131,13 +131,14 @@ export default async function PayrollPage({
           </div>
           <div className="report-titlebar__actions">
             <span className={`report-date-chip${syncIncomplete ? " payroll-sync--stale" : ""}`}>
-              Last sync:{" "}
-              {report.lastSyncAt ? reportingTimestamp(report.lastSyncAt) : "Not synchronized"}
+              {report.lastSyncAt
+                ? `Data as of ${reportingTimestamp(report.lastSyncAt)}`
+                : "No successful sync yet"}
             </span>
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time Reporting sections">
+        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
           <Link href="/time-reporting" className="time-reporting-subnav__item">
             <strong>Overview</strong>
             <span>Utilization &amp; employee time</span>

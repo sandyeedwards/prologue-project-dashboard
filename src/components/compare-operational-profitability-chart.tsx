@@ -198,7 +198,7 @@ function positionForGroup(
 
 function rowAriaLabel(row: DisplayPosition): string {
   if (row.isMissing) {
-    return `${row.project.projectName}. ${row.groupName}. No allocated work in this operational group.`;
+    return `${row.project.projectName}. ${row.groupName}. No allocated work in this work group.`;
   }
   const position = resolvePosition(row);
   return [
@@ -474,8 +474,8 @@ export function CompareOperationalProfitabilityChart({
   const [mode, setMode] = useState<ComparisonMode>("project");
   const [sort, setSort] = useState<ComparisonSort>("attention");
   const tabs: Array<{ id: ComparisonMode; label: string }> = [
-    { id: "project", label: "Entire Project" },
-    { id: "groups", label: "By Operational Group" },
+    { id: "project", label: "Entire project" },
+    { id: "groups", label: "By work group" },
   ];
   const activeIndex = tabs.findIndex((tab) => tab.id === mode);
 
@@ -577,7 +577,7 @@ export function CompareOperationalProfitabilityChart({
       <p className="compare-profitability-rows__description">
         {mode === "project"
           ? "Compare each selected project as a whole. Switch to the operational-group view for a more detailed breakdown."
-          : "Each operational group contains one horizontal row for every selected project, with the full project name retained."}
+          : "Each work group contains one horizontal row for every selected project, with the full project name retained."}
       </p>
 
       <div className="chart-legend compare-profitability-rows__legend" aria-hidden="true">

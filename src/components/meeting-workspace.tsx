@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
-import { formatHoursUsed, hoursUsedPercent } from "@/lib/reporting/labels";
+import { formatHoursUsed, hoursUsedPercent, MISSING } from "@/lib/reporting/labels";
 import { dateLabel, hours, money, percent, reportingTimestamp } from "@/lib/reporting/format";
 import {
   actionBoxSignals,
@@ -418,7 +418,9 @@ function TaskDetail({
                       <strong>Needs estimate</strong>
                     ) : !task.metricsAvailable ? (
                       <>
-                        {hours(task.ownEstimatedMinutes ?? 0)}
+                        {task.ownEstimatedMinutes === null || task.ownEstimatedMinutes === undefined
+                          ? MISSING
+                          : hours(task.ownEstimatedMinutes)}
                         <small>From Teamwork · not yet calculated</small>
                       </>
                     ) : task.isOutsourced ? (
@@ -439,7 +441,9 @@ function TaskDetail({
                   </td>
                   <td>
                     {!task.metricsAvailable
-                      ? hours(Math.max((task.ownEstimatedMinutes ?? 0) - task.ownLoggedMinutes, 0))
+                      ? task.ownEstimatedMinutes === null || task.ownEstimatedMinutes === undefined
+                        ? MISSING
+                        : hours(Math.max(task.ownEstimatedMinutes - task.ownLoggedMinutes, 0))
                       : holder
                         ? hours(task.isBranchComplete ? 0 : task.remainingMinutes)
                         : "—"}
@@ -599,7 +603,7 @@ function ProjectBody({
           </p>
         </section>
         <section className={styles.panel} aria-label="Financial outlook">
-          <h4>Profit forecast</h4>
+          <h4>Projected profit</h4>
           {outlook ? (
             <ForecastSummary figures={outlook} />
           ) : (
@@ -711,7 +715,7 @@ function ProjectBody({
         </div>
       </section>
       <p className={styles.freshness}>
-        Last source sync: {reportingTimestamp(project.lastSyncedAt)} · Forecast calculated:{" "}
+        Data as of {reportingTimestamp(project.lastSyncedAt)} · Forecast calculated:{" "}
         {reportingTimestamp(project.metrics?.calculatedAt)}
       </p>
     </div>
@@ -778,7 +782,7 @@ export function MeetingWorkspace({
   isAdmin?: boolean;
   userId?: string | null;
   /**
-   * Shown inside the Company Overview, below its summary: no page title of its own, and the
+   * Shown inside All-Hands (Project updates): no page title of its own, and the
    * Profit Forecast only appears when the meeting filters narrow the list (otherwise it would
    * repeat the Overview's forecast for the same projects).
    */
@@ -952,18 +956,16 @@ export function MeetingWorkspace({
   return (
     <Wrapper
       id={embedded ? "meeting" : undefined}
-      aria-label={embedded ? "Monday Morning Meeting: active projects" : undefined}
+      aria-label={embedded ? "Outstanding work on active projects" : undefined}
       className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report ${styles.workspace}`}
     >
       {embedded ? (
         <section className={`report-titlebar ${styles.embeddedTitle}`}>
           <div className="report-titlebar__copy">
-            <p className="eyebrow">Monday Morning Meeting</p>
-            <h2>Active project review</h2>
+            <h2>Outstanding work</h2>
             <p>
-              What needs attention, what is coming up, and where each project is projected to
-              finish. This review has its own filters below; the summary filters above do not apply
-              here.
+              What is left to do on each active project, what is coming up, and where each project
+              is projected to finish.
             </p>
             <small>
               Week of {dateLabel(period.weekStart)} · reviewed as of {dateLabel(period.today)}
@@ -971,7 +973,7 @@ export function MeetingWorkspace({
           </div>
           <div className="report-titlebar__actions">
             <button className="button button--secondary" onClick={printMeetingReport}>
-              Print meeting report
+              Print outstanding work
             </button>
           </div>
         </section>
@@ -980,12 +982,11 @@ export function MeetingWorkspace({
           <div className="breadcrumb">
             <Link href="/dashboard">Company Overview</Link>
             <span>/</span>
-            <span>MMM</span>
+            <span>Outstanding work</span>
           </div>
           <section className="report-titlebar report-titlebar--executive">
             <div className="report-titlebar__copy">
-              <p className="eyebrow">Active project review</p>
-              <h1>Monday Morning Meeting</h1>
+              <h1>Outstanding work</h1>
               <p>
                 What needs attention, what is coming up, and where each project is projected to
                 finish.
@@ -999,7 +1000,7 @@ export function MeetingWorkspace({
                 Company Overview
               </Link>
               <button className="button button--secondary" onClick={printMeetingReport}>
-                Print meeting report
+                Print outstanding work
               </button>
             </div>
           </section>
@@ -1092,7 +1093,9 @@ export function MeetingWorkspace({
           <div className="section-heading">
             <div>
               <p className="eyebrow">Financial outlook</p>
-              <h2>{embedded ? "Profit forecast for the filtered projects" : "Profit Forecast"}</h2>
+              <h2>
+                {embedded ? "Projected profit for the filtered projects" : "Projected profit"}
+              </h2>
               <p className="section-description">
                 Combined forecast for the active projects shown, from the shared project
                 calculation. Reflects the filters below.
@@ -1134,7 +1137,7 @@ export function MeetingWorkspace({
           </select>
         </label>
         <label>
-          Meeting focus
+          Show
           <select value={focus} onChange={(e) => setFocus(e.target.value)}>
             <option value="ALL">All active projects</option>
             <option value="ATTENTION">Needs discussion</option>
@@ -1145,7 +1148,7 @@ export function MeetingWorkspace({
         <label>
           Order
           <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="PRIORITY">Meeting priority</option>
+            <option value="PRIORITY">Needs action first</option>
             <option value="END">Project end date</option>
             <option value="NAME">Project name</option>
           </select>
@@ -1157,7 +1160,6 @@ export function MeetingWorkspace({
       <section className="report-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Meeting agenda</p>
             <h2>Active projects at a glance</h2>
             <p className="section-description">
               Open a project to review its work groups, tasks, and forecast. Task completion is a
@@ -1360,7 +1362,7 @@ export function MeetingWorkspace({
         ) : null}
       </section>
       <section className={`report-section ${styles.notes}`}>
-        <h2>How to read this meeting report</h2>
+        <h2>How to read this report</h2>
         <p>
           Projects are grouped by what they need. Needs action: overdue tasks, a passed end date, a
           projected loss, or an open reporting issue. Review: estimates, dates, or forecast inputs

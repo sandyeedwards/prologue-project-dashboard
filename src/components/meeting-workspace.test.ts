@@ -10,11 +10,9 @@ const css = read("app/mmm/mmm.module.css");
 const page = read("app/mmm/page.tsx");
 
 describe("MMM page source", () => {
-  it("does not link to or mention All-Hands", () => {
-    for (const source of [workspace, page]) {
-      expect(source).not.toContain("/all-hands");
-      expect(source).not.toMatch(/all-hands/i);
-    }
+  it("sends old /mmm links to All-Hands, where Outstanding work now lives", () => {
+    expect(page).toContain('redirect("/all-hands#section-projects")');
+    expect(workspace).not.toContain("/all-hands");
   });
 
   it("has no coloured status classes on rows, cells or badges", () => {
@@ -73,13 +71,13 @@ describe("MMM page source", () => {
 
 describe("primary navigation", () => {
   const navigation = read("components/primary-navigation.tsx");
-  it("lists All-Hands, and MMM under Company Overview (the MMM tab moved there)", () => {
+  it("lists Company Overview for active projects and All-Hands as the Monday meeting", () => {
     expect(navigation).toContain(
-      '{ href: "/dashboard", label: "Company Overview", shortLabel: "Projects & MMM" }',
+      '{ href: "/dashboard", label: "Company Overview", shortLabel: "Active projects" }',
     );
     expect(navigation).not.toContain('href: "/mmm"');
     expect(navigation).toContain(
-      '{ href: "/all-hands", label: "All-Hands", shortLabel: "Monday agenda" }',
+      '{ href: "/all-hands", label: "All-Hands", shortLabel: "Monday meeting" }',
     );
   });
 });

@@ -37,7 +37,7 @@ function toDate(value: Date | string | null | undefined): Date | null {
 
 /** The headline: is the reporting data current, and if not, why. */
 function statusLine(freshness: SyncFreshness, lastImport: Date | null, now: Date) {
-  const age = lastImport ? `Last import ${timeAgo(lastImport, now)}` : "No import yet";
+  const age = lastImport ? `Last sync ${timeAgo(lastImport, now)}` : "No sync yet";
   switch (freshness) {
     case "current":
       return { tone: "good", label: "Current", detail: `${age}.` };
@@ -56,7 +56,7 @@ function statusLine(freshness: SyncFreshness, lastImport: Date | null, now: Date
         detail: `${age}. Reports show data up to that import.`,
       };
     case "never":
-      return { tone: "watch", label: "No data yet", detail: "Run the first import." };
+      return { tone: "watch", label: "No data yet", detail: "Run the first sync." };
   }
 }
 
@@ -85,7 +85,7 @@ export default async function TeamworkAdminPage({
   const lastImport = toDate(connection?.lastSyncAt);
   const status = connection
     ? statusLine(syncFreshness(lastImport, runs[0]?.status ?? null, now), lastImport, now)
-    : { tone: "bad", label: "Not connected", detail: "Reports cannot refresh from Teamwork." };
+    : { tone: "bad", label: "Not connected", detail: "Reports can’t sync from Teamwork." };
   const nextSync = reportingTimestamp(nextScheduledSync(now));
 
   return (
@@ -115,7 +115,8 @@ export default async function TeamworkAdminPage({
 
           {params.connected ? (
             <p className="notice">
-              Teamwork is connected. Run the first import from PowerShell before using the reports.
+              Teamwork is connected. Ask the developer to run the first sync before using the
+              reports.
             </p>
           ) : null}
           {params.error ? (
@@ -135,7 +136,7 @@ export default async function TeamworkAdminPage({
                 <dd>{connection.apiEndpoint}</dd>
               </div>
               <div>
-                <dt>Last successful import</dt>
+                <dt>Last successful sync</dt>
                 <dd>{reportingTimestamp(lastImport)}</dd>
               </div>
               <div>
@@ -144,11 +145,19 @@ export default async function TeamworkAdminPage({
               </div>
             </dl>
           ) : (
-            <p>
-              A developer adds the Teamwork OAuth values to the environment, then opens{" "}
-              <code>/api/teamwork/oauth/start?key=YOUR_SETUP_KEY</code> while signed in to Teamwork
-              as a Prologue administrator.
-            </p>
+            <>
+              <p>
+                Reports can’t sync until Teamwork is connected. Ask the developer to connect it.
+              </p>
+              <details className="all-hands-settings__tech">
+                <summary>Technical setup</summary>
+                <p>
+                  Add the Teamwork OAuth values to the environment, then open{" "}
+                  <code>/api/teamwork/oauth/start?key=YOUR_SETUP_KEY</code> while signed in to
+                  Teamwork as a Prologue administrator.
+                </p>
+              </details>
+            </>
           )}
 
           <TeamworkSyncControl disabled={!connection} nextSync={nextSync} />

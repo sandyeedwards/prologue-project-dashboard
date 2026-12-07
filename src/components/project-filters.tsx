@@ -125,7 +125,7 @@ export function ProjectFilterBar({
               <option value="GREEN">Healthy</option>
               <option value="AMBER">At risk</option>
               <option value="RED">Unhealthy</option>
-              <option value="GRAY">N/A</option>
+              <option value="GRAY">Not rated</option>
             </select>
           </label>
 
