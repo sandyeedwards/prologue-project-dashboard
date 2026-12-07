@@ -6,6 +6,7 @@ import {
   emptyNotes,
   hasItems,
   mondayOf,
+  NOTHING_THIS_WEEK,
   parseNotes,
   parseWeek,
   scheduledHost,
@@ -97,6 +98,13 @@ describe("all-hands notes", () => {
     expect(next.actionItems).toEqual([
       { id: "a", text: "Virginia Housing HQ follow-up", done: false, fromWeek: "2026-11-23" },
     ]);
+  });
+  it("does not carry a section marked Nothing this week", () => {
+    const next = carryForward(
+      { ...emptyNotes(), breakouts: [{ id: "n", text: NOTHING_THIS_WEEK }] },
+      "2026-11-23",
+    );
+    expect(next.breakouts).toEqual([]);
   });
 });
 
