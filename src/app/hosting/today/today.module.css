@@ -84,3 +84,15 @@
   padding-left: 1.1rem;
   max-width: 80ch;
 }
+/* Service names are row labels, not column headers: normal text, on the first line of the row.
+   Tripled class outranks the shared ":root .data-table th" header style. */
+.service.service.service {
+  border-bottom-color: var(--ds-border);
+  color: var(--ds-text);
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: top;
+}

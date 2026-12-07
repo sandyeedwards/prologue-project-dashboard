@@ -93,13 +93,13 @@ export default async function HostingTodayPage() {
               <thead>
                 <tr>
                   <th scope="col">Service</th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" className="num">
                     Revenue / yr
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" className="num">
                     Cost / yr
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" className="num">
                     Contribution / yr
                   </th>
                 </tr>
@@ -107,19 +107,21 @@ export default async function HostingTodayPage() {
               <tbody>
                 {rows.map(({ key, platform, revenueNote, costNote }) => (
                   <tr key={key}>
-                    <th scope="row">{key}</th>
-                    <td className="numeric">
+                    <th scope="row" className={styles.service}>
+                      {key}
+                    </th>
+                    <td className="num">
                       {money(platform.revenue)}
                       <small className="table-subvalue">{revenueNote}</small>
                     </td>
-                    <td className="numeric">
+                    <td className="num">
                       {money(platform.cost)}
                       <small className="table-subvalue">{costNote}</small>
                     </td>
-                    <td
-                      className={`numeric ${platform.contribution < 0 ? styles.loss : styles.gain}`}
-                    >
-                      {signed(platform.contribution)}
+                    <td className="num">
+                      <strong className={platform.contribution < 0 ? styles.loss : styles.gain}>
+                        {signed(platform.contribution)}
+                      </strong>
                     </td>
                   </tr>
                 ))}
