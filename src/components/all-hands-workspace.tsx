@@ -16,6 +16,7 @@ import { markMeetingHeld, unlockMeeting } from "@/app/all-hands/meeting-actions"
 import {
   hasItems,
   LIST_SECTIONS,
+  NOTHING_THIS_WEEK,
   type ActionItem,
   type AllHandsNotes,
   type ListItem,
@@ -28,6 +29,9 @@ type SaveState =
   | { kind: "dirty" }
   | { kind: "saving" }
   | { kind: "error"; message: string; conflict: boolean };
+
+/** Items longer than this are hard to read on the meeting screen. */
+const LONG_ITEM = 140;
 
 /** Notes save themselves this long after the last keystroke. */
 const AUTOSAVE_MS = 1500;
@@ -55,7 +59,7 @@ function useFocusNew() {
 function CarriedTag({ onKeep, onDone }: { onKeep: () => void; onDone: () => void }) {
   return (
     <span className={styles.carried}>
-      <em>from last week</em>
+      <em>From last week</em>
       <button type="button" onClick={onKeep}>
         Keep
       </button>
@@ -149,12 +153,69 @@ function ListInput({
                 ×
               </button>
             ) : null}
+            {item.text.length > LONG_ITEM ? (
+              <small className={styles.lengthHint}>
+                Long for the screen: try to keep it under {LONG_ITEM} characters.
+              </small>
+            ) : null}
           </li>
         ))}
       </ul>
-      <button type="button" className={styles.addButton} onClick={() => add(rows.length - 1)}>
-        + Add {rows.length ? "another" : "an item"}
-      </button>
+      <div className={styles.listActions}>
+        <button type="button" className={styles.addButton} onClick={() => add(rows.length - 1)}>
+          + Add {items.length ? "another" : "an item"}
+        </button>
+        {hasItems(items) ? null : (
+          <button
+            type="button"
+            className={styles.nothingButton}
+            onClick={() => onChange([{ id: newId(), text: NOTHING_THIS_WEEK }])}
+          >
+            Nothing this week
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Drafts from Teamwork for projects that need action. Add puts the line in the list to edit;
+ * Dismiss hides it for now. Lines already in the list are not offered again.
+ */
+function Suggestions({
+  suggestions,
+  existing,
+  onAdd,
+}: {
+  suggestions: string[];
+  existing: ListItem[];
+  onAdd: (text: string) => void;
+}) {
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  const taken = new Set(existing.map((item) => item.text.trim()));
+  const offered = suggestions.filter((text) => !taken.has(text) && !dismissed.includes(text));
+  if (!offered.length) return null;
+  return (
+    <div className={styles.suggestions}>
+      <p>Suggested from Teamwork (projects that need action):</p>
+      <ul>
+        {offered.map((text) => (
+          <li key={text}>
+            <span>{text}</span>
+            <button type="button" onClick={() => onAdd(text)}>
+              + Add
+            </button>
+            <button
+              type="button"
+              data-dismiss
+              onClick={() => setDismissed((list) => [...list, text])}
+            >
+              Dismiss
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -254,16 +315,62 @@ function ActionItems({
   );
 }
 
-/** Blue until the meeting has covered a section, then green. */
-type Tone = "blue" | "green";
+/**
+ * What a section needs, stated in words (shared design rules): to fill in, fills itself, ready,
+ * or covered in the meeting.
+ */
+type SectionState = "todo" | "auto" | "ready" | "covered";
 
-const CONFETTI_TONES: Tone[] = ["blue", "green"];
+type Piece = "action" | "brand" | "navy";
+const CONFETTI_PIECES: Piece[] = ["action", "brand", "navy"];
+
+/** Lucide icons (pencil, refresh-cw, check) at 16px, drawn in the text colour. */
+function StateIcon({ state }: { state: SectionState }) {
+  const paths =
+    state === "todo"
+      ? [
+          "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+          "m15 5 4 4",
+        ]
+      : state === "auto"
+        ? [
+            "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+            "M21 3v5h-5",
+            "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+            "M8 16H3v5",
+          ]
+        : ["M20 6 9 17l-5-5"];
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths.map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
+}
+
+const STATE_LABEL: Record<SectionState, string> = {
+  todo: "To fill in",
+  auto: "Fills itself",
+  ready: "Ready",
+  covered: "Covered",
+};
 
 type ConfettiPiece = {
   id: number;
   left: number;
   delay: number;
-  tone: Tone;
+  piece: Piece;
   drift: number;
   spin: number;
 };
@@ -281,7 +388,7 @@ function Confetti({ burst }: { burst: number }) {
       id: burst * 1000 + i,
       left: Math.random() * 100,
       delay: Math.random() * 0.35,
-      tone: CONFETTI_TONES[i % CONFETTI_TONES.length],
+      piece: CONFETTI_PIECES[i % CONFETTI_PIECES.length],
       drift: (Math.random() - 0.5) * 30,
       spin: 360 + Math.random() * 540,
     }));
@@ -298,7 +405,7 @@ function Confetti({ burst }: { burst: number }) {
       {pieces.map((piece) => (
         <i
           key={piece.id}
-          data-tone={piece.tone}
+          data-piece={piece.piece}
           style={
             {
               left: `${piece.left}%`,
@@ -320,6 +427,8 @@ type AgendaSection = {
   minutes: number;
   /** "filled" / "empty" for typed sections; "auto" for sections that fill themselves. */
   status: "filled" | "empty" | "auto";
+  /** What to write, shown under the title of a section people fill in. */
+  hint?: string;
   body: ReactNode;
 };
 
@@ -346,6 +455,7 @@ export function AllHandsWorkspace({
   pipeline,
   utilization,
   outstanding = null,
+  projectSuggestions = [],
   archiveHref,
   historyHref,
   meeting,
@@ -389,6 +499,8 @@ export function AllHandsWorkspace({
   utilization: ReactNode;
   /** Outstanding work on active projects; null for past weeks. */
   outstanding?: ReactNode;
+  /** One-line drafts for projects that need action, from Teamwork. */
+  projectSuggestions?: string[];
 }) {
   const [notes, setNotes] = useState(initialNotes);
   const [version, setVersion] = useState(initialVersion);
@@ -526,6 +638,7 @@ export function AllHandsWorkspace({
       short: "Mission",
       minutes: 5,
       status: filled("missionMoment"),
+      hint: "One short story: the client, what happened, and a quote if you have one.",
       body: list("missionMoment", "Mission Moment", "e.g. A thank-you from a client"),
     },
     {
@@ -555,11 +668,13 @@ export function AllHandsWorkspace({
       short: "Announcements",
       minutes: 5,
       status: filled("announcements"),
+      hint: "Office news, closures and requests. One per line.",
       body: list("announcements", "Announcements & requests", "e.g. Office closed Friday"),
     },
     {
       id: "pipeline",
       title: "Pipeline",
+      hint: "Deals to follow up this week, with who will do it.",
       short: "Pipeline",
       minutes: 15,
       status: "auto",
@@ -577,12 +692,25 @@ export function AllHandsWorkspace({
     {
       id: "projects",
       title: "Project updates & utilization",
+      hint: "One line per project: what changed and what happens next.",
       short: "Projects",
       minutes: 15,
       status: filled("projectUpdates"),
       body: (
         <>
           <h3>Project updates</h3>
+          {locked ? null : (
+            <Suggestions
+              suggestions={projectSuggestions}
+              existing={notes.projectUpdates}
+              onAdd={(text) =>
+                change("projectUpdates", [
+                  ...notes.projectUpdates.filter((item) => item.text.trim()),
+                  { id: newId(), text },
+                ])
+              }
+            />
+          )}
           {list("projectUpdates", "Project updates", "e.g. Ritz Carlton – scan moved to Dec 8")}
           {outstanding ? <div className={styles.outstanding}>{outstanding}</div> : null}
           {utilization}
@@ -595,6 +723,7 @@ export function AllHandsWorkspace({
       short: "Initiatives",
       minutes: 5,
       status: filled("specialInitiatives"),
+      hint: "Internal projects and their next step.",
       body: list("specialInitiatives", "Special initiatives", "e.g. Client portal beta"),
     },
     {
@@ -603,6 +732,7 @@ export function AllHandsWorkspace({
       short: "Tech",
       minutes: 3,
       status: filled("technology"),
+      hint: "New tools, releases or equipment the team should know about.",
       body: list("technology", "Technology & equipment", "e.g. New IVION release"),
     },
     {
@@ -611,13 +741,21 @@ export function AllHandsWorkspace({
       short: "Breakouts",
       minutes: 2,
       status: filled("breakouts"),
+      hint: "Topics for the 11:00 breakout. One per line.",
       body: list("breakouts", "Breakout sessions", "e.g. Archiving data"),
     },
   ];
   const totalMinutes = sections.reduce((sum, section) => sum + section.minutes, 0);
   const ready = sections.filter((section) => section.status !== "empty").length;
   /** Covered: passed while presenting, or the whole agenda once the meeting is marked held. */
-  const toneOf = (index: number): Tone => (meeting.held || index < reached ? "green" : "blue");
+  const stateOf = (index: number): SectionState => {
+    if (meeting.held || index < reached) return "covered";
+    const status = sections[index].status;
+    if (status === "empty" && !locked) return "todo";
+    return status === "auto" ? "auto" : "ready";
+  };
+  const firstEmpty = sections.find((section) => section.status === "empty") ?? null;
+  const emptyCount = sections.filter((section) => section.status === "empty").length;
 
   const go = (index: number) => {
     const next = Math.min(Math.max(index, 0), sections.length - 1);
@@ -812,6 +950,23 @@ export function AllHandsWorkspace({
         </p>
       </header>
 
+      {presenting || meeting.held || locked ? null : (
+        <p className={styles.nextStep} data-ready={emptyCount === 0} role="status">
+          {firstEmpty ? (
+            <>
+              <strong>
+                {emptyCount} section{emptyCount === 1 ? "" : "s"} to fill in before the meeting.
+              </strong>{" "}
+              <a href={`#section-${firstEmpty.id}`}>Fill in {firstEmpty.title} ↓</a>
+            </>
+          ) : (
+            <>
+              <strong>Everything is ready.</strong> Press <b>Present</b> to start the meeting.
+            </>
+          )}
+        </p>
+      )}
+
       <section className={styles.hero} aria-label="This week at a glance">
         <div className={styles.hostCard}>
           <small>Hosting this week</small>
@@ -840,7 +995,7 @@ export function AllHandsWorkspace({
           {sections.map((section, index) => (
             <li key={section.id}>
               <a
-                data-tone={toneOf(index)}
+                data-state={stateOf(index)}
                 data-status={section.status}
                 href={`#section-${section.id}`}
                 aria-current={presenting && index === current ? "step" : undefined}
@@ -855,7 +1010,11 @@ export function AllHandsWorkspace({
                 <span className={styles.fullName}>{section.title}</span>
                 <span className={styles.shortName}>{section.short}</span>
                 <small data-status={section.status}>
-                  {section.status === "filled" ? "✓" : section.status === "empty" ? "empty" : ""}
+                  {section.status === "filled"
+                    ? "✓"
+                    : section.status === "empty"
+                      ? "to fill in"
+                      : ""}
                 </small>
               </a>
             </li>
@@ -883,15 +1042,20 @@ export function AllHandsWorkspace({
             key={section.id}
             id={`section-${section.id}`}
             className={styles.block}
-            data-tone={toneOf(index)}
+            data-state={stateOf(index)}
             data-active={!presenting || index === current}
             data-empty={section.status === "empty"}
           >
             <header className={styles.blockHeader}>
               <span className={styles.number}>{index + 1}</span>
               <h2>{section.title}</h2>
+              <span className={styles.blockStatus}>
+                <StateIcon state={stateOf(index)} />
+                {STATE_LABEL[stateOf(index)]}
+              </span>
               <small>{section.minutes} min</small>
             </header>
+            {section.hint && !locked ? <p className={styles.sectionHint}>{section.hint}</p> : null}
             {section.body}
           </section>
         ))}

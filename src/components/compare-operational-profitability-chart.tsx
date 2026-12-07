@@ -659,8 +659,8 @@ export function CompareOperationalProfitabilityChart({
 
       <p className="compare-profitability-rows__note">
         Every row uses the same dollar scale, so longer bars are larger projects; the tick marks
-        each fee. Dark orange is current costs, hatched light orange is estimated remaining costs,
-        teal is projected profit, and hatched red past the tick is a projected loss.
+        each fee. Navy is current costs, the lighter hatch is estimated remaining costs, light grey
+        is projected profit, and the sparse hatch past the tick is a projected loss.
       </p>
     </div>
   );

@@ -7,10 +7,10 @@
   gap: 1.1rem;
   --mmm-line: var(--dm-border-d5dde6, #d5dde6);
   --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
-  --mmm-ink: var(--dm-text-0b2d4d, #0b2d4d);
+  --mmm-ink: var(--ds-text);
   --mmm-sub: var(--dm-text-4d6178, #4d6178);
-  --mmm-accent: #2f6fbf;
-  --mmm-overdue: #b52e2a;
+  --mmm-accent: var(--ds-accent);
+  --mmm-overdue: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
 .workspace > *,
 .projectBody > * {
@@ -379,22 +379,22 @@
   vertical-align: -0.02rem;
 }
 .groupLegend [data-key="logged"]::before {
-  background: #2f6fbf;
+  background: var(--ds-accent);
 }
 .groupLegend [data-key="over"]::before {
-  background: #c23b35;
+  background: var(--ds-series-cost);
 }
 .groupLegend [data-key="remaining"]::before {
   background: repeating-linear-gradient(
     -45deg,
-    #9cc0ea 0 3px,
-    var(--dm-bg-e3eefb, #e3eefb) 3px 6px
+    var(--ds-series-remaining) 0 3px,
+    var(--ds-surface) 3px 6px
   );
 }
 .groupLegend [data-key="marker"]::before {
   width: 2px;
   height: 0.8rem;
-  background: #0b2d4d;
+  background: var(--ds-text);
   vertical-align: -0.15rem;
 }
 .groupRow {
@@ -432,7 +432,7 @@
 .groupTasks > span {
   display: block;
   height: 100%;
-  background: #5f7a96;
+  background: var(--ds-text-muted);
 }
 .groupTrack {
   grid-area: track;
@@ -449,16 +449,16 @@
 .groupLogged {
   left: 0;
   border-radius: 0.3rem 0 0 0.3rem;
-  background: #2f6fbf;
+  background: var(--ds-accent);
 }
 .groupOver {
-  background: #c23b35;
+  background: var(--ds-series-cost);
 }
 .groupRemaining {
   background: repeating-linear-gradient(
     -45deg,
-    #9cc0ea 0 4px,
-    var(--dm-bg-e3eefb, #e3eefb) 4px 8px
+    var(--ds-series-remaining) 0 4px,
+    var(--ds-surface) 4px 8px
   );
 }
 .groupMarker {
@@ -466,7 +466,7 @@
   bottom: -0.2rem !important;
   width: 2px;
   margin-left: -1px;
-  background: #0b2d4d;
+  background: var(--ds-text);
 }
 .groupStatus {
   grid-area: status;
@@ -779,10 +779,10 @@
   color: var(--dm-text-v-mmm-overdue, var(--mmm-overdue));
 }
 .projectSummary > div[data-label="Projected profit"] strong.profit {
-  color: var(--dm-text-v-ds-series-profit, var(--ds-series-profit));
+  color: var(--ds-text);
 }
 .projectSummary > div[data-label="Projected profit"] strong.loss {
-  color: var(--dm-text-v-ds-series-loss, var(--ds-series-loss));
+  color: var(--ds-text);
 }
 
 /* Supporting figures */
@@ -794,9 +794,9 @@
   font-weight: 600;
 }
 
-/* Missing estimates are a warning: shape and colour, not colour alone. */
+/* Missing estimates are a warning: the diamond and the words, in Ink Secondary. */
 .projectSummary > div[data-label="Projected hours"] strong.needsEstimates {
-  color: var(--dm-text-v-ds-warn, var(--ds-warn));
+  color: var(--ds-text-secondary);
 }
 .needsEstimates::before {
   content: "\25C6" / "";
@@ -857,5 +857,226 @@
   :global(body[data-printing="meeting"] .overview-summary),
   :global(body[data-printing="meeting"] .report-footer) {
     display: none !important;
+  }
+}
+
+/* ---------- Compact project body: no figures the row above already shows ---------- */
+.projectBody {
+  gap: 0.75rem;
+  padding: 0.75rem 1.2rem 1rem 2.75rem;
+}
+.bodyCompact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(16rem, 1fr);
+  gap: 0.75rem 2rem;
+  align-items: start;
+  font-size: 0.85rem;
+}
+.bodyCompact h4 {
+  margin-bottom: 0.35rem;
+  color: var(--mmm-muted, #5b6675);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.discussList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.discussList li {
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--mmm-line);
+  border-radius: 999px;
+  line-height: 1.35;
+}
+.staleNote,
+.costNote {
+  margin: 0.45rem 0 0;
+  color: var(--mmm-muted, #5b6675);
+  font-size: 0.78rem;
+}
+.costLine {
+  margin: 0 0 0.4rem;
+}
+.costLine strong {
+  font-size: 1.05rem;
+}
+.activityLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--dm-bg-f6f8fa, #f6f8fa);
+  font-size: 0.82rem;
+}
+.activityLine b {
+  margin-right: 0.25rem;
+}
+.issueLines {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.issueLines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  font-size: 0.85rem;
+}
+.issueLines a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 820px) {
+  .bodyCompact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- An open project reads as one unit ----------
+   Shared design rules: an open project is "selected", so its frame is Action Blue and its
+   header Blue Tint (the selected-row colour); the details sit on Surface Subtle, a quiet panel,
+   and the boxes inside stay white. No shadow; space before the next project ends it. */
+.project[data-open="true"] {
+  margin: 0.4rem 0 1.1rem;
+  border: 1px solid #0064c6;
+  background: #f8f9fb;
+  box-shadow: none;
+}
+.project[data-open="true"] > .projectHeader {
+  background: #e7f3fb;
+  box-shadow: none;
+}
+.project[data-open="true"] .projectBody {
+  border-radius: 0 0 0.6rem 0.6rem;
+  background: #f8f9fb;
+}
+.project[data-open="true"] .activityLine {
+  background: var(--surface, #ffffff);
+}
+:global(:root[data-theme="dark"]) .project[data-open="true"] {
+  border-color: #7cb8f2;
+  background: #1b222c;
+}
+:global(:root[data-theme="dark"]) .project[data-open="true"] > .projectHeader {
+  background: #16324a;
+}
+:global(:root[data-theme="dark"]) .project[data-open="true"] .projectBody {
+  background: #1b222c;
+}
+@media print {
+  .project[data-open="true"],
+  .project[data-open="true"] > .projectHeader,
+  .project[data-open="true"] .projectBody {
+    background: none;
+  }
+}
+
+/* ---------- How to read this: an info button and a pop-up ----------
+   Shared dialog style: Surface, 10px radius, a float shadow, at most 560px wide. */
+.howToRow {
+  display: flex;
+  justify-content: flex-end;
+  /* Sits just under the list it explains. */
+  margin-top: -0.75rem;
+}
+.infoButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 6px;
+  color: #0064c6;
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.infoButton:hover {
+  text-decoration: underline;
+}
+.infoButton:focus-visible,
+.howToClose:focus-visible {
+  outline: 2px solid #018cd2;
+  outline-offset: 2px;
+}
+:global(:root[data-theme="dark"]) .infoButton {
+  color: #7cb8f2;
+}
+/* Doubled class: outranks the shared .report-section margins so the pop-up centres. */
+.howToPopover.howToPopover {
+  position: fixed;
+  inset: 0;
+  width: min(560px, calc(100vw - 2rem));
+  height: fit-content;
+  max-height: min(80vh, 40rem);
+  margin: auto;
+  padding: 1.5rem;
+  overflow: auto;
+  border: 1px solid var(--ds-border, #e3e6eb);
+  border-radius: 10px;
+  color: var(--ds-text, #18212f);
+  background: var(--ds-surface, #ffffff);
+  box-shadow: 0 18px 48px rgb(11 31 58 / 22%);
+}
+.howToPopover::backdrop {
+  background: rgb(11 31 58 / 35%);
+}
+.howToPopover p {
+  max-width: none;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.howToHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.howToHeader h2 {
+  margin: 0;
+}
+.howToClose {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ds-border-strong, #cdd2da);
+  border-radius: 6px;
+  color: var(--ds-text, #18212f);
+  background: var(--ds-surface, #ffffff);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media print {
+  .howToRow,
+  .howToClose {
+    display: none !important;
+  }
+  .howToPopover.howToPopover {
+    display: block !important;
+    position: static;
+    height: auto;
+    width: auto;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
   }
 }

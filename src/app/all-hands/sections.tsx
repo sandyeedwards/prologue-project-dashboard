@@ -23,7 +23,7 @@ export const compactMoney = (value: number) =>
   }).format(value);
 
 function percentText(value: number | null): string {
-  return value === null ? "—" : `${value.toFixed(0)}%`;
+  return value === null ? "Not set" : `${value.toFixed(0)}%`;
 }
 
 /** A section that could not load, with the next step: shown on the shared meeting screen. */
@@ -93,7 +93,7 @@ export function Glance({
     <div className={styles.glance}>
       <Tile
         label="Hours logged last week"
-        value={utilization ? hours(utilization.totalMinutes) : "—"}
+        value={utilization ? hours(utilization.totalMinutes) : "Not set"}
         href="#section-projects"
         note={
           trend === null
@@ -103,7 +103,7 @@ export function Glance({
       />
       <Tile
         label="Billable"
-        value={utilization ? percentText(utilization.team.billablePercent) : "—"}
+        value={utilization ? percentText(utilization.team.billablePercent) : "Not set"}
         href="#section-projects"
         note={
           utilization && utilization.targetPercent !== null
@@ -113,12 +113,12 @@ export function Glance({
       />
       <Tile
         label="Tasks finished last week"
-        value={highlights ? String(highlights.tasksCompleted) : "—"}
+        value={highlights ? String(highlights.tasksCompleted) : "Not set"}
         href="#section-wins"
       />
       <Tile
         label="Due this week"
-        value={highlights ? String(highlights.dueThisWeekCount) : "—"}
+        value={highlights ? String(highlights.dueThisWeekCount) : "Not set"}
         href="#section-calendar"
         note={
           highlights ? (
@@ -130,7 +130,7 @@ export function Glance({
       />
       <Tile
         label="Open pipeline"
-        value={open ? compactMoney(open.amount) : "—"}
+        value={open ? compactMoney(open.amount) : "Not set"}
         href="#section-pipeline"
         note={open ? `${open.deals} open deals` : undefined}
       />
@@ -461,7 +461,17 @@ export function Pipeline({
     return (
       <div className={styles.pipelines}>
         <div className={styles.sectionTools}>{goTo}</div>
-        <Unavailable>Pipeline unavailable: {state.message}</Unavailable>
+        {/* A friendly fallback for the meeting screen; the reason stays one click away. */}
+        <p className={styles.fallback}>
+          The pipeline numbers can&apos;t load right now, so this part won&apos;t fill itself.{" "}
+          {boardUrl
+            ? "Walk through the pipeline in HubSpot instead."
+            : "Walk through it in HubSpot instead."}
+        </p>
+        <details className={styles.fallbackDetail}>
+          <summary>Why</summary>
+          <p>{state.message}</p>
+        </details>
       </div>
     );
   const { pipelines, excluded } = state.overview;
@@ -532,7 +542,7 @@ export function Pipeline({
 export function changeText(
   person: Pick<UtilizationPerson, "billablePercent" | "priorBillablePercent">,
 ): string {
-  if (person.billablePercent === null || person.priorBillablePercent === null) return "—";
+  if (person.billablePercent === null || person.priorBillablePercent === null) return "Not set";
   const points = person.billablePercent - person.priorBillablePercent;
   if (Math.abs(points) < 0.5) return "no change";
   return `${points > 0 ? "+" : "−"}${Math.abs(points).toFixed(0)} pts`;
@@ -634,7 +644,11 @@ export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
         Utilization · week of {dateLabel(data.startDate)} – {dateLabel(data.endDate)}
       </h3>
       <p className={styles.utilTeam}>
-        <strong>{percentText(data.team.billablePercent)} billable</strong>
+        <strong>
+          {data.team.billablePercent === null
+            ? "Billable % not set: no hours logged"
+            : `${percentText(data.team.billablePercent)} billable`}
+        </strong>
         {data.targetPercent !== null ? <span> · target {data.targetPercent}%</span> : null}
         {teamChange !== null ? (
           <span>

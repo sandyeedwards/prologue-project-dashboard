@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useId } from "react";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
 import { formatHoursUsed, hoursUsedPercent, MISSING } from "@/lib/reporting/labels";
 import { dateLabel, hours, money, percent, reportingTimestamp } from "@/lib/reporting/format";
@@ -138,7 +138,7 @@ function workGroupStatus(stage: MeetingStage): string {
   return `${hours(stage.remainingMinutes)} remaining`;
 }
 
-// Hours for each work group on one shared scale: logged time (blue, red past the estimate),
+// Hours for each work group on one shared scale: logged time (blue, Navy past the estimate),
 // remaining estimate (hatched) and a marker at the estimate. Task progress sits beside it.
 function WorkGroupChart({ stages }: { stages: MeetingStage[] }) {
   if (!stages.length) return <p className={styles.muted}>No work groups for this project.</p>;
@@ -473,6 +473,9 @@ function Arrow({ open }: { open: boolean }) {
   );
 }
 
+/** Signals that only mean the figures predate recent Teamwork changes. */
+const STALE_SIGNAL_KEYS: readonly string[] = ["taskListChanged", "newTasks", "syncNewer"];
+
 const GROUP_BOX_TITLES: Record<MeetingGroupKey, string> = {
   action: "Action needed",
   review: "Review",
@@ -498,35 +501,16 @@ function ReportingIssuesSection({
           </Link>
         ) : null}
       </div>
-      <ul className={styles.issueList}>
+      <ul className={styles.issueLines}>
         {issues.map((issue) => (
           <li key={issue.id}>
-            <div className={styles.issueTitle}>
+            <span>
               <strong>{issue.title}</strong>
-              {issue.context ? <span>{issue.context}</span> : null}
-            </div>
-            <dl className={styles.issueDetails}>
-              <div>
-                <dt>Issue</dt>
-                <dd>{issue.message}</dd>
-              </div>
-              <div>
-                <dt>Action</dt>
-                <dd>{issue.action}</dd>
-              </div>
-              <div>
-                <dt>Location</dt>
-                <dd>{issue.location}</dd>
-              </div>
-            </dl>
+              {issue.context ? <small> · {issue.context}</small> : null} — {issue.action}
+            </span>
             {issue.teamworkUrl ? (
-              <a
-                className="button button--secondary button--small"
-                href={issue.teamworkUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Fix in Teamwork
+              <a href={issue.teamworkUrl} target="_blank" rel="noreferrer">
+                Fix in Teamwork ↗
               </a>
             ) : null}
           </li>
@@ -560,16 +544,24 @@ function ProjectBody({
   onFilter: (filter: TaskFilter) => void;
 }) {
   const outlook = projectForecast(project);
-  const openTasks = project.tasks.length - project.completedTasks;
   const boxSignals = actionBoxSignals(project, issues === null ? null : issues.length);
+  // Signals that only say the figures are older than Teamwork collapse into one short note.
+  const stale = boxSignals.filter((signal) => signal.key && STALE_SIGNAL_KEYS.includes(signal.key));
+  const discuss = boxSignals.filter(
+    (signal) => !signal.key || !STALE_SIGNAL_KEYS.includes(signal.key),
+  );
+  const costShare =
+    outlook && outlook.actualCost !== null && outlook.cost !== null && outlook.cost > 0
+      ? Math.max(0, Math.min(outlook.actualCost / outlook.cost, 1))
+      : null;
   return (
     <div className={styles.projectBody} id={`meeting-${project.id}`}>
-      <div className={styles.bodyGrid}>
-        <section className={styles.panel} aria-label="Discussion points">
+      <div className={styles.bodyCompact}>
+        <section aria-label="Discussion points">
           <h4>{GROUP_BOX_TITLES[group]}</h4>
-          {boxSignals.length ? (
-            <ul className={styles.signalList}>
-              {boxSignals.map((signal) => (
+          {discuss.length ? (
+            <ul className={styles.discussList}>
+              {discuss.map((signal) => (
                 <li key={signal.label}>
                   {signal.key === "overdue" ? (
                     <>
@@ -584,99 +576,72 @@ function ProjectBody({
             </ul>
           ) : (
             <p className={styles.muted}>
-              {group === "onTrack"
-                ? "No current delivery or reporting flags."
-                : issues?.length
-                  ? "See the reporting issues below."
-                  : "Estimate and due-date gaps are listed in the task review filters."}
+              {group === "onTrack" ? "Nothing flagged." : "See the task review below."}
             </p>
           )}
-          <p className={styles.activity}>
-            <strong>Last week:</strong> {hours(project.lastWeekMinutes)} logged ·{" "}
-            {project.completedLastWeek} tasks completed
-            <br />
-            <strong>This week:</strong> {project.dueThisWeek} open tasks due ·{" "}
-            <span className={project.overdueTasks ? styles.overdue : undefined}>
-              {project.overdueTasks}
-            </span>{" "}
-            overdue
-          </p>
+          {stale.length ? (
+            <p className={styles.staleNote}>
+              Teamwork has changed since these figures were calculated; they update at the next
+              calculation.
+            </p>
+          ) : null}
         </section>
-        <section className={styles.panel} aria-label="Financial outlook">
-          <h4>Projected profit</h4>
+        <section aria-label="Cost so far">
+          <h4>Cost so far</h4>
           {outlook ? (
-            <ForecastSummary figures={outlook} />
+            <>
+              <p className={styles.costLine}>
+                <strong>{money(outlook.actualCost)}</strong> of {money(outlook.cost)} projected ·{" "}
+                {money(outlook.remainingCost)} still to spend
+              </p>
+              {costShare !== null ? (
+                <div
+                  className={styles.costBar}
+                  role="img"
+                  aria-label={`Cost so far ${money(outlook.actualCost)} of ${money(outlook.cost)} projected total cost`}
+                >
+                  <span style={{ width: `${costShare * 100}%` }} />
+                </div>
+              ) : null}
+              <p className={styles.costNote}>
+                Client fee {money(outlook.revenue)}
+                {outlook.provisional ? " · provisional: missing inputs may raise costs" : ""}
+              </p>
+            </>
           ) : (
             <p className={styles.muted}>
               {project.metrics
-                ? "No client fee is recorded, so profit cannot be forecast."
-                : "This project has not been calculated yet."}
+                ? "No client fee recorded, so profit can't be forecast."
+                : "Not calculated yet."}
             </p>
           )}
-          {project.metrics?.isProvisional && !outlook ? (
-            <p className={styles.muted}>Provisional: missing inputs may increase costs.</p>
-          ) : null}
         </section>
       </div>
 
+      <p className={styles.activityLine}>
+        <span>
+          <b>Last week</b> {hours(project.lastWeekMinutes)} logged · {project.completedLastWeek}{" "}
+          done
+        </span>
+        <span>
+          <b>This week</b> {project.dueThisWeek} due ·{" "}
+          <span className={project.overdueTasks ? styles.overdue : undefined}>
+            {project.overdueTasks}
+          </span>{" "}
+          overdue
+        </span>
+        <span>
+          <b>Left</b>{" "}
+          {project.remainingMinutes === null ? "no tasks yet" : hours(project.remainingMinutes)} of
+          estimate
+        </span>
+        {project.unallocatedMinutes > 0 ? (
+          <span>{hours(project.unallocatedMinutes)} logged without a task</span>
+        ) : null}
+      </p>
+
       {issues?.length ? (
         <ReportingIssuesSection project={project} issues={issues} isAdmin={isAdmin} />
-      ) : null}
-
-      <div className={styles.stats}>
-        <div>
-          <span>Tasks complete</span>
-          <strong>
-            {project.completedTasks} / {project.tasks.length}
-          </strong>
-          <small>
-            {openTasks} open ·{" "}
-            {project.progressPercent === null
-              ? "no tasks"
-              : `${percent(project.progressPercent, 0)} complete`}
-          </small>
-        </div>
-        <div>
-          <span>Logged of internal estimate</span>
-          <strong>{hours(project.metrics?.loggedMinutes)}</strong>
-          <small>of {hours(project.metrics?.canonicalEstimatedMinutes)} estimated</small>
-        </div>
-        <div>
-          <span>Estimated remaining</span>
-          <strong>
-            {project.remainingMinutes === null ? "No tasks yet" : hours(project.remainingMinutes)}
-          </strong>
-          <small>Unused estimates on open internal work</small>
-        </div>
-        <div>
-          <span>Projected final hours</span>
-          {project.forecastMinutes === null && project.missingEstimateTasks.length ? (
-            <>
-              <strong>Needs estimates</strong>
-              <small>
-                <button
-                  type="button"
-                  className={styles.inlineAction}
-                  onClick={() => onFilter("estimate")}
-                >
-                  {project.missingEstimateTasks.length} Estimate Hours task
-                  {project.missingEstimateTasks.length === 1 ? "" : "s"} without hours
-                </button>
-              </small>
-            </>
-          ) : (
-            <>
-              <strong>{hours(project.forecastMinutes)}</strong>
-              <small>{signedHoursVariance(project.varianceMinutes)}</small>
-            </>
-          )}
-        </div>
-      </div>
-      {project.unallocatedMinutes > 0 ? (
-        <p className={styles.freshness}>
-          {hours(project.unallocatedMinutes)} of logged time has no task and is included in the
-          project total.
-        </p>
       ) : null}
 
       <section aria-label="Work-group progress">
@@ -770,6 +735,7 @@ export function MeetingWorkspace({
   isAdmin = false,
   userId = null,
   embedded = false,
+  compact = false,
 }: {
   projects: MeetingProject[];
   window: ReturnType<typeof meetingWindow>;
@@ -787,6 +753,11 @@ export function MeetingWorkspace({
    * repeat the Overview's forecast for the same projects).
    */
   embedded?: boolean;
+  /**
+   * Company Overview: only the filters and the project list. The page above already shows the
+   * summary, hours and forecast, so the title, This week strip and forecast are left out.
+   */
+  compact?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [owner, setOwner] = useState("ALL");
@@ -952,6 +923,7 @@ export function MeetingWorkspace({
     window.addEventListener("afterprint", done);
     requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
   };
+  const howToId = useId();
   const Wrapper = embedded ? "section" : "main";
   return (
     <Wrapper
@@ -959,7 +931,7 @@ export function MeetingWorkspace({
       aria-label={embedded ? "Outstanding work on active projects" : undefined}
       className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report ${styles.workspace}`}
     >
-      {embedded ? (
+      {compact ? null : embedded ? (
         <section className={`report-titlebar ${styles.embeddedTitle}`}>
           <div className="report-titlebar__copy">
             <h2>Outstanding work</h2>
@@ -1006,11 +978,13 @@ export function MeetingWorkspace({
           </section>
         </>
       )}
-      <p className={styles.freshness}>
-        Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Each project shows its
-        own sync and calculation times. Last week means {dateLabel(period.lastWeekStart)}–
-        {dateLabel(period.lastWeekEnd)}.
-      </p>
+      {compact ? null : (
+        <p className={styles.freshness}>
+          Oldest project calculation: {reportingTimestamp(oldestCalculation)}. Each project shows
+          its own sync and calculation times. Last week means {dateLabel(period.lastWeekStart)}–
+          {dateLabel(period.lastWeekEnd)}.
+        </p>
+      )}
       {companyIssues === null || reportingIssues === null ? (
         <p className={styles.companyIssues}>
           Reporting issues could not be loaded, so they are not shown or counted here.
@@ -1028,67 +1002,69 @@ export function MeetingWorkspace({
           ) : null}
         </p>
       ) : null}
-      <section className="company-pulse company-pulse--executive" aria-label="Meeting summary">
-        <div className="company-pulse__summary">
-          <p className="eyebrow">This week</p>
-          <h2>{meetingPulse}</h2>
-          {needsDiscussion.length && focus !== "ATTENTION" ? (
-            <button
-              type="button"
-              className={styles.pulseLink}
-              onClick={() => setFocus("ATTENTION")}
-            >
-              Show {needsDiscussion.length} project{needsDiscussion.length === 1 ? "" : "s"} to
-              discuss
-            </button>
-          ) : null}
-        </div>
-        <div className="company-pulse__stat">
-          <span>Projects to discuss</span>
-          <strong>
-            {needsDiscussion.length} of {visible.length}
-          </strong>
-          <small>
-            {actionNeeded.length} need action · {projects.length} active in total
-          </small>
-        </div>
-        <div className="company-pulse__stat">
-          <span>Open tasks</span>
-          <strong>{openTasks}</strong>
-          <small>
-            {overdue} overdue · {dueThisWeek} due this week
-          </small>
-        </div>
-        <div className="company-pulse__stat">
-          <span>Hours used</span>
-          <strong>{formatHoursUsed(hoursUsedPercent(loggedMinutes, estimatedMinutes))}</strong>
-          <small>
-            {hours(loggedMinutes)} of {hours(estimatedMinutes)} internal estimate ·{" "}
-            {knownHours.length
-              ? `${hours(knownHours.reduce((total, p) => total + (p.forecastMinutes ?? 0), 0))} projected`
-              : "projection unavailable"}
-          </small>
-        </div>
-        <div className="company-pulse__stat">
-          <span>Forecast confidence</span>
-          <strong>
-            {confidence.fullyCosted} of {visible.length}
-          </strong>
-          <small>
-            {confidence.provisional || confidence.withoutForecast
-              ? [
-                  confidence.provisional ? `${confidence.provisional} provisional` : null,
-                  confidence.withoutForecast
-                    ? `${confidence.withoutForecast} without a forecast`
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : "all fully costed"}
-          </small>
-        </div>
-      </section>
-      {!embedded || filtered ? (
+      {compact ? null : (
+        <section className="company-pulse company-pulse--executive" aria-label="Meeting summary">
+          <div className="company-pulse__summary">
+            <p className="eyebrow">This week</p>
+            <h2>{meetingPulse}</h2>
+            {needsDiscussion.length && focus !== "ATTENTION" ? (
+              <button
+                type="button"
+                className={styles.pulseLink}
+                onClick={() => setFocus("ATTENTION")}
+              >
+                Show {needsDiscussion.length} project{needsDiscussion.length === 1 ? "" : "s"} to
+                discuss
+              </button>
+            ) : null}
+          </div>
+          <div className="company-pulse__stat">
+            <span>Projects to discuss</span>
+            <strong>
+              {needsDiscussion.length} of {visible.length}
+            </strong>
+            <small>
+              {actionNeeded.length} need action · {projects.length} active in total
+            </small>
+          </div>
+          <div className="company-pulse__stat">
+            <span>Open tasks</span>
+            <strong>{openTasks}</strong>
+            <small>
+              {overdue} overdue · {dueThisWeek} due this week
+            </small>
+          </div>
+          <div className="company-pulse__stat">
+            <span>Hours used</span>
+            <strong>{formatHoursUsed(hoursUsedPercent(loggedMinutes, estimatedMinutes))}</strong>
+            <small>
+              {hours(loggedMinutes)} of {hours(estimatedMinutes)} internal estimate ·{" "}
+              {knownHours.length
+                ? `${hours(knownHours.reduce((total, p) => total + (p.forecastMinutes ?? 0), 0))} projected`
+                : "projection unavailable"}
+            </small>
+          </div>
+          <div className="company-pulse__stat">
+            <span>Forecast confidence</span>
+            <strong>
+              {confidence.fullyCosted} of {visible.length}
+            </strong>
+            <small>
+              {confidence.provisional || confidence.withoutForecast
+                ? [
+                    confidence.provisional ? `${confidence.provisional} provisional` : null,
+                    confidence.withoutForecast
+                      ? `${confidence.withoutForecast} without a forecast`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
+                : "all fully costed"}
+            </small>
+          </div>
+        </section>
+      )}
+      {!compact && (!embedded || filtered) ? (
         <section className="report-section">
           <div className="section-heading">
             <div>
@@ -1361,8 +1337,51 @@ export function MeetingWorkspace({
           <p className="empty-panel">No active projects match these filters.</p>
         ) : null}
       </section>
-      <section className={`report-section ${styles.notes}`}>
-        <h2>How to read this report</h2>
+      {/* How to read this: an info button that opens the notes in a pop-up (native popover:
+          Esc or a click outside closes it). The notes still print with the report. */}
+      <div className={styles.howToRow}>
+        <button
+          type="button"
+          className={styles.infoButton}
+          popoverTarget={howToId}
+          aria-label="How to read this report"
+          title="How to read this report"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 16v-4" />
+            <path d="M12 8h.01" />
+          </svg>
+          How to read this
+        </button>
+      </div>
+      <section
+        id={howToId}
+        popover="auto"
+        className={`report-section ${styles.notes} ${styles.howToPopover}`}
+        aria-label="How to read this report"
+      >
+        <div className={styles.howToHeader}>
+          <h2>How to read this report</h2>
+          <button
+            type="button"
+            className={styles.howToClose}
+            popoverTarget={howToId}
+            popoverTargetAction="hide"
+          >
+            Close
+          </button>
+        </div>
         <p>
           Projects are grouped by what they need. Needs action: overdue tasks, a passed end date, a
           projected loss, or an open reporting issue. Review: estimates, dates, or forecast inputs

@@ -1125,61 +1125,218 @@ a.tile:hover {
   }
 }
 
-/* ---------- Colour: blue until covered, then green ---------- */
-/* Brand blue for what is still to come, green once the meeting has covered it. --tone is
-   readable text on white (4.5:1 or more); --tone-soft is its tint; --tone-ink sits on --tone. */
-.workspace [data-tone="green"] {
-  --tone: #15803d;
-  --tone-soft: #e8f6ec;
+/* ---------- Shared design rules (D:\Scripts\DESIGN.md) ----------
+   Status is stated in words with an icon: To fill in, Fills itself, Ready, Covered. Action Blue
+   means "you can act here"; Brand Blue is for progress and focus; red only for what is overdue.
+   No status tints, colored pills or shadows on cards. */
+.workspace {
+  --ah-action: #0064c6;
+  --ah-action-hover: #00529f;
+  --ah-brand: #018cd2;
+  --ah-tint: #e7f3fb;
+  --ah-subtle: #f8f9fb;
+  --ah-border-strong: #cdd2da;
+  --ah-secondary: #4a5568;
+  --ah-placeholder: #5f6b7a;
+  --ah-accent: var(--ah-action);
 }
-.workspace [data-tone="blue"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-.workspace [data-tone] {
-  --tone-ink: #ffffff;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="green"] {
-  --tone: #6ee7a0;
-  --tone-soft: #15301f;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone="blue"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) .workspace [data-tone] {
-  --tone-ink: #10151c;
+:global(:root[data-theme="dark"]) .workspace {
+  --ah-action: #7cb8f2;
+  --ah-action-hover: #a3cdf6;
+  --ah-brand: #4fb3e8;
+  --ah-tint: #16324a;
+  --ah-subtle: #1b222c;
+  --ah-border-strong: #3a4553;
+  --ah-secondary: #b8c2cf;
+  --ah-placeholder: #9aa6b4;
 }
 
-/* Section: tinted border and a header band in the section colour. */
-.block[data-tone] {
-  border-color: color-mix(in srgb, var(--tone) 30%, var(--ah-line));
+/* Sections: white cards with a 1px border. The header says what the section needs. */
+.block {
   overflow: hidden;
 }
-.block[data-tone] .blockHeader {
+.blockHeader {
+  flex-wrap: wrap;
   margin: -0.95rem -1.1rem 0;
   padding: 0.7rem 1.1rem;
-  background: var(--tone-soft);
+  border-bottom: 1px solid var(--ah-line);
 }
-.block[data-tone] .blockHeader h2 {
-  color: var(--tone);
-}
-.block[data-tone] .number {
-  border-color: var(--tone);
-  color: var(--tone-ink);
-  background: var(--tone);
-}
-.block[data-tone] .blockHeader small {
-  color: var(--tone);
-  font-weight: 600;
-}
-.workspace[data-presenting="true"] .block[data-tone] .blockHeader {
+.workspace[data-presenting="true"] .blockHeader {
   margin: -1.4rem -1.7rem 0;
   padding: 1rem 1.7rem;
-  border-bottom: 0;
+}
+/* Fills itself: a flat grey header and no input styling, so it reads as read-only. */
+.block[data-state="auto"] .blockHeader {
+  background: var(--ah-subtle);
+}
+.number {
+  border-color: var(--ah-border-strong);
+  color: var(--ah-ink);
+  background: var(--surface);
+}
+.block[data-state="todo"] .number {
+  border-color: var(--ah-action);
+  color: #ffffff;
+  background: var(--ah-action);
+}
+:global(:root[data-theme="dark"]) .block[data-state="todo"] .number {
+  color: #10151c;
+}
+.blockStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--ah-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.blockStatus svg {
+  flex: none;
+}
+.block[data-state="todo"] .blockStatus {
+  color: var(--ah-action);
+}
+.block[data-state="auto"] .blockStatus {
+  color: var(--ah-placeholder);
+  font-weight: 500;
+}
+.sectionHint {
+  margin: -0.2rem 0 0;
+  color: var(--ah-placeholder);
+  font-size: 0.85rem;
 }
 
-/* Agenda bar: coloured badges; a ready section fills with its tint. */
+/* Fields you type in: solid outline, 36px tall, Brand Blue focus ring with a white gap. */
+.list input[type="text"],
+.actionItems input[type="text"],
+.hostOverride input {
+  min-height: 2.25rem;
+  border: 1px solid var(--ah-border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.list input::placeholder,
+.actionItems input::placeholder,
+.hostOverride input::placeholder,
+.quickAdd input::placeholder {
+  color: var(--ah-placeholder);
+  font-style: normal;
+}
+.list input:focus-visible,
+.actionItems input[type="text"]:focus-visible,
+.hostOverride input:focus-visible,
+.list input:focus,
+.actionItems input[type="text"]:focus,
+.hostOverride input:focus {
+  outline: 2px solid var(--ah-brand);
+  outline-offset: 2px;
+}
+.lengthHint {
+  grid-column: 2 / -1;
+  margin: -0.15rem 0 0.2rem;
+  color: var(--ah-placeholder);
+  font-size: 0.78rem;
+}
+
+/* Carried items: a quiet label, then Keep and Done as ordinary secondary buttons. */
+.carried {
+  gap: 0.4rem;
+}
+.carried em {
+  color: var(--ah-placeholder);
+  font-size: 0.78rem;
+  font-style: normal;
+}
+.carried button {
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--ah-border-strong);
+  border-radius: 6px;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.carried button:hover {
+  background: var(--ah-subtle);
+}
+
+/* Add and Nothing this week: link-style actions with a full-size click target. */
+.listActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.addButton,
+.nothingButton {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.2rem;
+  border: 0;
+  border-radius: 6px;
+  color: var(--ah-action);
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nothingButton {
+  color: var(--ah-secondary);
+  font-weight: 500;
+}
+.addButton:hover,
+.nothingButton:hover {
+  text-decoration: underline;
+}
+
+/* Suggested project updates from Teamwork: add with one click, then edit. */
+.suggestions {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.2rem 0 0.4rem;
+}
+.suggestions p {
+  margin: 0;
+  color: var(--ah-secondary);
+  font-size: 0.82rem;
+}
+.suggestions ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.suggestions li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.85rem;
+}
+.suggestions li span {
+  color: var(--ah-ink);
+}
+.suggestions button {
+  min-height: 2rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--ah-border-strong);
+  border-radius: 6px;
+  color: var(--ah-action);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.suggestions button[data-dismiss] {
+  border-color: transparent;
+  color: var(--ah-placeholder);
+  font-weight: 500;
+}
+
+/* Agenda bar: plain chips that say their status; the current one is selected (Blue Tint). */
 .agendaBar {
   display: flex;
   flex-wrap: wrap;
@@ -1189,29 +1346,39 @@ a.tile:hover {
 .agendaBar ol {
   flex: 1 1 auto;
 }
-.agendaBar a[data-tone] b {
-  color: var(--tone-ink);
-  background: var(--tone);
+.agendaBar a b {
+  color: var(--ah-ink);
+  background: var(--ah-subtle);
+  border: 1px solid var(--ah-border-strong);
 }
-.agendaBar a[data-tone]:not([data-status="empty"]) {
-  border-color: color-mix(in srgb, var(--tone) 45%, transparent);
-  background: var(--tone-soft);
+.agendaBar a[data-state="todo"] b {
+  border-color: var(--ah-action);
+  color: #ffffff;
+  background: var(--ah-action);
 }
-.agendaBar a[data-tone]:hover,
-.agendaBar a[data-tone][aria-current="step"] {
-  border-color: var(--tone);
+:global(:root[data-theme="dark"]) .agendaBar a[data-state="todo"] b {
+  color: #10151c;
 }
-.agendaBar a[data-tone][aria-current="step"] {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tone) 35%, transparent);
+.agendaBar a small[data-status="empty"] {
+  color: var(--ah-action);
+  font-weight: 600;
 }
-.agendaBar a[data-tone] small[data-status="filled"] {
-  color: var(--tone);
-  font-weight: 700;
+.agendaBar a small[data-status="filled"] {
+  color: var(--ah-secondary);
+}
+.agendaBar a:hover {
+  border-color: var(--ah-border-strong);
+  background: var(--ah-subtle);
+}
+.agendaBar a[aria-current="step"] {
+  border-color: var(--ah-action);
+  color: var(--ah-action);
+  background: var(--ah-tint);
 }
 .readyCount {
   margin: 0;
   padding-right: 0.4rem;
-  color: var(--ah-muted);
+  color: var(--ah-placeholder);
   font-size: 0.8rem;
   white-space: nowrap;
 }
@@ -1219,76 +1386,55 @@ a.tile:hover {
   color: var(--ah-ink);
 }
 
-/* At a glance: blue tiles. */
-a.tile[href="#section-projects"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
+/* What to do next, under the header: a plain line with one link. */
+.nextStep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.75rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 10px;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font-size: 0.95rem;
 }
-a.tile[href="#section-wins"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-a.tile[href="#section-calendar"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-a.tile[href="#section-pipeline"] {
-  --tone: #1f5fbf;
-  --tone-soft: #eaf1fb;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-projects"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-wins"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-calendar"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-:global(:root[data-theme="dark"]) a.tile[href="#section-pipeline"] {
-  --tone: #8ab4f8;
-  --tone-soft: #172a44;
-}
-a.tile[href^="#section-"] {
-  border-color: color-mix(in srgb, var(--tone) 30%, var(--ah-line));
-  background: var(--tone-soft);
-}
-a.tile[href^="#section-"] small,
-a.tile[href^="#section-"] strong {
-  color: var(--tone);
-}
-a.tile[href^="#section-"]:hover {
-  border-color: var(--tone);
+.nextStep a {
+  color: var(--ah-action);
+  font-weight: 700;
 }
 
-/* Host: a bold badge, the first thing the room sees. */
-.hostCard {
-  border-color: color-mix(in srgb, #1f5fbf 30%, var(--ah-line));
+/* At a glance: plain tiles. */
+a.tile[href^="#section-"]:hover {
+  border-color: var(--ah-border-strong);
+  background: var(--ah-subtle);
 }
+
+/* Host: a bold badge in Action Blue, the first thing the room sees. */
 .hostBadge {
   justify-self: start;
   padding: 0.15rem 0.6rem;
-  border-radius: 0.5rem;
+  border-radius: 6px;
   color: #ffffff;
-  background: #1f5fbf;
+  background: var(--ah-action);
 }
 :global(:root[data-theme="dark"]) .hostBadge {
   color: #10151c;
-  background: #8ab4f8;
 }
 
 /* Wins: a celebration line when there is something real to celebrate, and the week in numbers. */
 .greatWeek {
   margin: 0;
   padding: 0.6rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
-  border-radius: 0.6rem;
-  color: var(--tone);
-  background: var(--tone-soft);
+  border: 1px solid var(--ah-line);
+  border-radius: 10px;
+  color: var(--ah-ink);
+  background: var(--surface);
   font-size: 0.95rem;
+}
+.greatWeek strong {
+  color: var(--ah-action);
 }
 .winStats {
   display: grid;
@@ -1302,17 +1448,17 @@ a.tile[href^="#section-"]:hover {
   display: grid;
   gap: 0.1rem;
   padding: 0.7rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--tone) 25%, var(--ah-line));
-  border-radius: 0.6rem;
+  border: 1px solid var(--ah-line);
+  border-radius: 10px;
 }
 .winStats strong {
-  color: var(--tone);
+  color: var(--ah-ink);
   font-size: 1.6rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 .winStats span {
-  color: var(--ah-muted);
+  color: var(--ah-placeholder);
   font-size: 0.8rem;
 }
 
@@ -1323,45 +1469,41 @@ a.tile[href^="#section-"]:hover {
   gap: 0.4rem;
   padding: 1.6rem 1rem 1.8rem;
   border: 1px solid var(--ah-line);
-  border-radius: 0.9rem;
+  border-radius: 10px;
   background: var(--surface);
   text-align: center;
 }
 .spotlight small {
-  color: var(--ah-muted);
+  color: var(--ah-placeholder);
   font-size: 1rem;
   font-weight: 600;
 }
 .spotlight strong {
   padding: 0.2rem 1.2rem;
-  border-radius: 0.8rem;
+  border-radius: 10px;
   color: #ffffff;
-  background: #1f5fbf;
+  background: var(--ah-action);
   font-size: clamp(3rem, 8vw, 5.5rem);
   letter-spacing: 0.06em;
   line-height: 1.1;
 }
 :global(:root[data-theme="dark"]) .spotlight strong {
   color: #10151c;
-  background: #8ab4f8;
 }
 .spotlight span {
-  color: var(--ah-muted);
+  color: var(--ah-placeholder);
   font-size: 1rem;
 }
 
-/* Marked held: a short line, and confetti for those who allow motion. */
+/* Marked held: a short line in words, and confetti for those who allow motion. */
 .celebration {
   flex-basis: 100%;
   margin: 0;
-  color: #15803d;
+  color: var(--ah-ink);
   font-weight: 700;
 }
 .celebration:empty {
   display: none;
-}
-:global(:root[data-theme="dark"]) .celebration {
-  color: #6ee7a0;
 }
 .confetti {
   position: fixed;
@@ -1376,8 +1518,14 @@ a.tile[href^="#section-"]:hover {
   width: 0.55rem;
   height: 0.85rem;
   border-radius: 0.12rem;
-  background: var(--tone);
+  background: #0064c6;
   animation: confetti-fall 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+.confetti i[data-piece="brand"] {
+  background: #018cd2;
+}
+.confetti i[data-piece="navy"] {
+  background: #0b1f3a;
 }
 @keyframes confetti-fall {
   0% {
@@ -1402,28 +1550,31 @@ a.tile[href^="#section-"]:hover {
   .celebration,
   .readyCount,
   .spotlight,
-  .sectionLink {
+  .nextStep,
+  .blockStatus,
+  .sectionHint,
+  .listActions,
+  .suggestions,
+  .lengthHint {
     display: none !important;
   }
-  .block[data-tone] .blockHeader,
-  .greatWeek,
-  a.tile[href^="#section-"] {
+  .block[data-state="auto"] .blockHeader {
     background: none;
   }
 }
 
 /* ---------- Utilization chart: one bar per person ---------- */
 .utilChart {
-  --util-billable: #1f5fbf;
-  --util-other: #b9cdec;
+  --util-billable: var(--ah-action);
+  --util-other: var(--ah-border-strong);
   --util-expected: var(--ah-ink);
   display: grid;
   gap: 0.5rem;
   margin: 0;
 }
 :global(:root[data-theme="dark"]) .utilChart {
-  --util-billable: #8ab4f8;
-  --util-other: #34496a;
+  --util-billable: var(--ah-action);
+  --util-other: var(--ah-border-strong);
 }
 .utilChart figcaption {
   display: flex;
@@ -1536,7 +1687,7 @@ a.tile[href^="#section-"]:hover {
   font-size: 1.05rem;
 }
 .winHeadline strong {
-  color: var(--tone, var(--ah-accent));
+  color: var(--ah-action);
   font-size: 1.35rem;
 }
 .winHeadline b {
@@ -1573,7 +1724,7 @@ a.tile[href^="#section-"]:hover {
   display: block;
   height: 100%;
   border-radius: 0.35rem;
-  background: var(--tone, var(--ah-accent));
+  background: var(--ah-action);
 }
 .winCount {
   color: var(--ah-ink);
@@ -1616,4 +1767,67 @@ a.tile[href^="#section-"]:hover {
 /* Its own print button is for a standalone report; All-Hands has its own Print. */
 .outstanding :global(.report-titlebar__actions) {
   display: none;
+}
+
+/* A source that can't load: plain words, the reason one click away. */
+.fallback {
+  margin: 0;
+  color: var(--ah-ink);
+  font-size: 0.9rem;
+}
+.fallbackDetail {
+  color: var(--ah-placeholder);
+  font-size: 0.8rem;
+}
+.fallbackDetail summary {
+  cursor: pointer;
+}
+.fallbackDetail p {
+  margin: 0.3rem 0 0;
+}
+
+/* Buttons (shared rules): Present is the one primary, in Action Blue; meeting actions are
+   secondary; Archive, History and Settings are plain links. */
+.primaryButton {
+  border-color: var(--ah-action);
+  color: #ffffff;
+  background: var(--ah-action);
+}
+.primaryButton:hover {
+  border-color: var(--ah-action-hover);
+  background: var(--ah-action-hover);
+}
+:global(:root[data-theme="dark"]) .primaryButton {
+  color: #10151c;
+}
+.ghostButton {
+  border-color: var(--ah-border-strong);
+  border-radius: 6px;
+}
+.ghostButton:hover {
+  background: var(--ah-subtle);
+}
+.settingsLink {
+  border: 0;
+  background: none;
+  color: var(--ah-action);
+  text-decoration: none;
+}
+.settingsLink:hover {
+  text-decoration: underline;
+}
+.primaryButton:focus-visible,
+.ghostButton:focus-visible,
+.settingsLink:focus-visible,
+.addButton:focus-visible,
+.nothingButton:focus-visible,
+.agendaBar a:focus-visible {
+  outline: 2px solid var(--ah-brand);
+  outline-offset: 2px;
+}
+
+/* The active-projects list ends at its "How to read this" link: no extra padding below it, so
+   Utilization follows straight on. */
+.outstanding > :global(.mmm-report) {
+  padding-bottom: 0;
 }

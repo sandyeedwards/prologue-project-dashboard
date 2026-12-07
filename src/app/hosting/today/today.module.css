@@ -1,0 +1,85 @@
+/* Hosting today: one answer, three figures. The answer is in words (shared rules: no green or
+   red for status); a loss keeps its minus sign. */
+.verdict {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+}
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  margin: 0;
+  color: var(--ds-text);
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.answer span {
+  color: var(--ds-text);
+  font-size: 0.55em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+}
+.figures dt {
+  color: var(--ds-text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.figures dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.missing {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: 0.875rem;
+}
+.gain {
+  color: var(--ds-text);
+  font-weight: 700;
+}
+.loss {
+  color: var(--ds-text);
+  font-weight: 700;
+}
+.how {
+  margin-top: 1rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.85rem;
+}
+.how summary {
+  cursor: pointer;
+}
+.how ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  max-width: 80ch;
+}
+/* Service names are row labels, not column headers: normal text, on the first line of the row.
+   Tripled class outranks the shared ":root .data-table th" header style. */
+.service.service.service {
+  border-bottom-color: var(--ds-border);
+  color: var(--ds-text);
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  vertical-align: top;
+}

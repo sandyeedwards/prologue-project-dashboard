@@ -148,13 +148,13 @@ export default async function HelpPage() {
                   <dt>
                     <i className="guide-swatch guide-swatch--loss" />
                   </dt>
-                  <dd>Loss (hatched red, always with a − sign)</dd>
+                  <dd>Loss (sparse hatch, always with a − sign)</dd>
                 </div>
                 <div>
                   <dt>
                     <i className="guide-swatch guide-swatch--hours" />
                   </dt>
-                  <dd>Hours logged (time over the estimate is hatched orange)</dd>
+                  <dd>Hours logged (time over the estimate is hatched)</dd>
                 </div>
               </dl>
               <p>Dashed lines are forecasts; solid lines are recorded.</p>
