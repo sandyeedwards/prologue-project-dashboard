@@ -1,4 +1,4 @@
-# Handoff: Prologue Reporting Dashboard design work (Dec 7, 2026, end of day)
+# Handoff: Prologue Reporting Dashboard design work (Dec 7, 2026, after #100)
 
 ## 1. Goal
 
@@ -6,15 +6,22 @@ Polish the internal reporting dashboard so leadership trusts it in the Monday Al
 
 ## 2. State
 
-- Done and merged to develop: page-by-page review (#85), wording pass (#87), Overview/All-Hands split (#88), Benaco bill start (#90), Hosting Today (#92), active projects on Overview (#93), All-Hands form to shared rules (#94), How-to-read pop-up (#95), CLAUDE.md + this handoff (#97), shared palette (#98).
-- main was last updated from develop at #91; #92 onward are on develop only. Releasing develop to main is the owner's call.
-- Not started: the remaining palette cleanup (see Open problems); hosting term history plan (on hold).
+- Done and merged to develop: page-by-page review (#85), wording pass (#87), Overview/All-Hands split (#88), Benaco bill start (#90), Hosting Today (#92), active projects on Overview (#93), All-Hands form to shared rules (#94), How-to-read pop-up (#95), CLAUDE.md + this handoff (#97), shared palette (#98), handoff update (#99), neutral tokens (#100).
+- main was last updated from develop at #91; #92 to #100 are on develop only. Releasing develop to main is the owner's call.
+- The palette migration is complete for text, borders, charts, status and card surfaces. Not started: Poppins headings and the other items in Open problems; hosting term history plan (on hold).
 
 ## 3. What #98 changed (three commits)
 
 - 0ad912a tokens: src/app/design-system.css `--ds-accent` Action Blue #0064C6 (hover #00529F, tint #E7F3FB), new `--ds-brand-blue` #018CD2 (focus ring, progress, nav marker), new `--ds-border-input` #7C8696, `--ds-shadow: none` (flat cards). Retired #1f5fbf and stray blues point at tokens. Title cards lost their side stripe. Selected view switches (Hosting, Time & Payroll, Reporting Issues) use the selected-chip style.
 - 8b21e64 charts: `--ds-series-*` tokens follow "Charts Stay Quiet": revenue/billable Action Blue, cost/office Navy, profit/non-billable Ink Muted, remaining = lighter hatch, loss = sparse Ink Muted hatch with minus sign. Work-group chart (src/app/mmm/mmm.module.css) and hosting charts use the tokens. Dark values in src/app/design-dark.css `:root[data-theme="dark"]`.
 - 3968576 status: `--ds-good`/`--ds-warn` are Ink Secondary, no tint. A "Status follows the shared rules" block and a chart-tone block at the end of design-system.css make badges plain words with their shape, margin bands a grey ramp, status dots neutral. Hosting Today verdict is a plain card (src/app/hosting/today/today.module.css). Overdue Red only for overdue counts and errors. Chart descriptions no longer name colours.
+
+## 3b. What #100 changed (a087122)
+
+- About 140 navy-tinted grey text colours in globals.css and prologue-refinement.css now use `--ds-text`, `--ds-text-secondary` or `--ds-text-muted`, and about 200 grey-blue borders use `--ds-border` or `--ds-border-strong`, picked by lightness. Skipped: navy header and navigation, sign-in, presenter view, `data-theme` dark-only rules, light text on dark tooltips.
+- 64 hard-coded card shadows removed; menus, pop-overs, tooltips and help panels use `--ds-shadow-raised` (now DESIGN.md Float, navy at 8%).
+- Metric cards: no tinted gradients, accent borders, `::before` top stripes or inset stripes (block near the end of design-system.css).
+- Loss figures, over-estimate hours and Hosting "renews soon" are ink; `--navy` text uses are `--ds-text`.
 
 ## 4. Decisions
 
@@ -40,8 +47,8 @@ Polish the internal reporting dashboard so leadership trusts it in the Monday Al
 
 ## 7. Open problems
 
-- Navy-tinted grey text and border colours (#30435c, #40546e, #173657, #cbd6e3 and similar) in globals.css and prologue-refinement.css should become Ink / Ink Secondary / Border tokens.
-- About a dozen hard-coded card shadows in prologue-refinement.css (rgb(24 57 92 / x%) and similar) break the Flat Page rule.
+- Dark-mode background fills still come from src/app/design-dark.generated.css; some tiles (All-Hands) read a slightly lighter grey than cards. Background neutrals in light mode were not mapped to tokens either.
+- Dead CSS remains (e.g. `.hosting-contribution`, `.chart-tone--purple`); safe to prune in a later tidy.
 - Headings use Segoe UI Display, not Poppins (DESIGN.md wants Poppins via `next/font/google`).
 - Time & Payroll hours chart has five categories (rule allows three); Special and Out of office are light greys.
 - Reporting Issues still has an "Apply filters" button (shared rules: filters are live). Behaviour change; ask first.
@@ -67,7 +74,7 @@ Polish the internal reporting dashboard so leadership trusts it in the Monday Al
 
 ## 10. Next step
 
-Offer the neutral cleanup as one branch from develop: navy-grey text/borders to Ink tokens, then the hard-coded card shadows. Then ask about Poppins headings and updating DESIGN.md's Known Gaps line.
+Ask the owner which is next: Poppins headings (load with `next/font/google`, apply to `--ds-font-display`, check every page at laptop size), updating DESIGN.md's Known Gaps line (outside this repo), or releasing develop to main.
 
 ## 11. Done check
 
@@ -75,6 +82,6 @@ Offer the neutral cleanup as one branch from develop: navy-grey text/borders to 
 
 ## 12. Verify before trusting
 
-- That develop includes #97 and #98 (`git log origin/develop --oneline -5`).
+- That develop includes #98 to #100 (`git log origin/develop --oneline -5`).
 - Production All-Hands saves (notes "Last saved…", Finish → held, notes still editable). UNVERIFIED.
 - Hosting Today figures against current production HubSpot data. UNVERIFIED.

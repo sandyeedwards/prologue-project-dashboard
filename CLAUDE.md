@@ -8,6 +8,7 @@ Working notes for this repository (Prologue Reporting Dashboard, Next.js).
 - Status is stated in words with an icon, never with coloured tints, status pills or card shadows.
 - Action Blue `#0064C6` = something you can act on or is selected; Brand Blue `#018CD2` = focus and progress; red only for overdue items and errors. Missing values read "Not set".
 - `#1f5fbf` and the other old blues are retired; the palette migration (#98) removed them. Use the `--ds-*` tokens in `src/app/design-system.css`, never a hex value.
+- Text uses `--ds-text`, `--ds-text-secondary` or `--ds-text-muted`; lines use `--ds-border` or `--ds-border-strong`. Cards are flat; only floating menus, pop-overs and tooltips use `--ds-shadow-raised`.
 - Charts use the `--ds-series-*` tokens (Action Blue, Navy, Ink Muted; lighter hatches for remaining or estimated parts). No green, amber or red for status: words with a shape in Ink Secondary.
 - The dev server rewrites `next-env.d.ts`: restore it with `git checkout -- next-env.d.ts` before committing.
 
