@@ -7,6 +7,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
   type CSSProperties,
   type ReactNode,
@@ -432,6 +433,21 @@ type AgendaSection = {
   body: ReactNode;
 };
 
+const PHONE_QUERY = "(max-width: 700px)";
+const subscribePhone = (onChange: () => void) => {
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const isPhone = () => window.matchMedia(PHONE_QUERY).matches;
+const notPhone = () => false;
+/** The section named in the address (#section-projects → ["projects"]), if any. */
+const hashSection = (): string[] => {
+  if (typeof window === "undefined") return [];
+  const match = /^#section-(.+)$/.exec(window.location.hash);
+  return match ? [decodeURIComponent(match[1])] : [];
+};
+
 export function AllHandsWorkspace({
   weekStart,
   weekLabel,
@@ -519,6 +535,31 @@ export function AllHandsWorkspace({
   const [reached, setReached] = useState(0);
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   const [now, setNow] = useState(() => Date.now());
+  // On a phone every section expanded makes a very long page, so sections start collapsed and
+  // open with their title. The one named in the address (#section-…) opens by itself.
+  const phone = useSyncExternalStore(subscribePhone, isPhone, notPhone);
+  const [openSections, setOpenSections] = useState<Set<string>>(() => new Set(hashSection()));
+  useEffect(() => {
+    const onHash = () => {
+      const id = hashSection();
+      if (id.length) setOpenSections((open) => new Set([...open, ...id]));
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  // The browser jumps to #section-… before the other sections collapse, so jump again after.
+  useEffect(() => {
+    if (!phone) return;
+    const [id] = hashSection();
+    if (id) document.getElementById(`section-${id}`)?.scrollIntoView();
+  }, [phone]);
+  const toggleSection = (id: string) =>
+    setOpenSections((open) => {
+      const next = new Set(open);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const router = useRouter();
   const locked = meeting.locked;
@@ -1048,15 +1089,37 @@ export function AllHandsWorkspace({
           >
             <header className={styles.blockHeader}>
               <span className={styles.number}>{index + 1}</span>
-              <h2>{section.title}</h2>
+              <h2>
+                {phone && !presenting ? (
+                  <button
+                    type="button"
+                    className={styles.blockToggle}
+                    aria-expanded={openSections.has(section.id)}
+                    aria-controls={`section-body-${section.id}`}
+                    onClick={() => toggleSection(section.id)}
+                  >
+                    {section.title}
+                  </button>
+                ) : (
+                  section.title
+                )}
+              </h2>
               <span className={styles.blockStatus}>
                 <StateIcon state={stateOf(index)} />
                 {STATE_LABEL[stateOf(index)]}
               </span>
               <small>{section.minutes} min</small>
             </header>
-            {section.hint && !locked ? <p className={styles.sectionHint}>{section.hint}</p> : null}
-            {section.body}
+            <div
+              id={`section-body-${section.id}`}
+              className={styles.blockBody}
+              hidden={phone && !presenting && !openSections.has(section.id)}
+            >
+              {section.hint && !locked ? (
+                <p className={styles.sectionHint}>{section.hint}</p>
+              ) : null}
+              {section.body}
+            </div>
           </section>
         ))}
       </div>
@@ -1071,7 +1134,8 @@ export function AllHandsWorkspace({
             ← Back
           </button>
           <div>
-            <strong>
+            {/* Read out when the section changes; the ticking timer stays outside it. */}
+            <strong aria-live="polite" aria-atomic="true">
               {current + 1} / {sections.length} · {active.title}
             </strong>
             <span data-over={overTime}>
