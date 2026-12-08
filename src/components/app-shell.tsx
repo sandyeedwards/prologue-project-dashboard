@@ -33,6 +33,9 @@ export async function AppShell({
     teamworkCount + hostingIssues.filter((issue) => issue.severity !== "INFO").length;
   return (
     <div className="app-frame">
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className="app-header">
         <div className="app-header__inner">
           <Link
@@ -65,6 +68,8 @@ export async function AppShell({
         </div>
       </header>
       <div
+        id="main-content"
+        tabIndex={-1}
         className="app-frame__content app-frame__content--portfolio"
         data-content-tone={contentTone}
       >

@@ -28,6 +28,8 @@
   --ds-accent: #0064c6;
   --ds-accent-hover: #00529f;
   --ds-accent-soft: #e7f3fb;
+  /* Text on an Action Blue fill (light and dark). */
+  --ds-on-accent: #ffffff;
   /* Brand Blue: focus, progress and the current-page marker. */
   --ds-brand-blue: #018cd2;
 
@@ -195,6 +197,43 @@ summary:focus-visible,
   outline: none;
   border-radius: var(--ds-radius-sm);
   box-shadow: var(--ds-focus);
+}
+
+/* Skip link: the first Tab stop on every signed-in page, hidden until focused, so keyboard
+   users can pass the header and its 11 controls (WCAG 2.4.1). */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 1000;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-on-accent);
+  background: var(--ds-accent);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 16px));
+}
+.skip-link:focus-visible {
+  color: var(--ds-on-accent);
+  transform: none;
+}
+/* The skip target is the page area, not a control: no focus ring round the whole page. */
+#main-content:focus,
+#main-content:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Touch screens: 16px text in fields, so iOS Safari doesn't zoom the page when one is tapped.
+   !important because many page-specific field rules set smaller sizes with higher specificity;
+   this is a floor for touch devices only, and desktop sizes are unchanged. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ---------- Header and navigation ---------- */
@@ -1344,17 +1383,8 @@ small {
 
 /* ---------- Reporting Issues ---------- */
 
-/* Severity drives the card edge again (one amber edge used to override it), and every card
-   says its severity in a word and a shape. */
-:root .issue-card--simple.issue-card--error {
-  border-left-color: var(--ds-bad, #b42318);
-}
-:root .issue-card--simple.issue-card--warning {
-  border-left-color: var(--ds-border-strong);
-}
-:root .issue-card--simple.issue-card--info {
-  border-left-color: var(--ds-border-strong);
-}
+/* Every card says its severity in a word and a shape; no coloured side bar (shared rules: Words
+   First). */
 :root .issue-severity {
   display: inline-flex;
   align-items: center;
@@ -2537,10 +2567,6 @@ small {
 :root .executive-dashboard .executive-kpis .metric-card--accent-green {
   --metric-accent: var(--ds-navy);
   --metric-value: var(--ds-text);
-}
-
-:root .issue-card--warning.issue-card--warning {
-  border-left-color: var(--ds-border-strong);
 }
 
 /* Metric cards are plain white cards: no amber, green, red or purple tint, border or top

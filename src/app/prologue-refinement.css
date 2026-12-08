@@ -274,7 +274,6 @@ textarea {
   margin: 0 0 var(--section-gap);
   padding: 20px 22px;
   border: 1px solid var(--border);
-  border-left: 4px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-soft);
@@ -1196,7 +1195,6 @@ textarea {
   padding: 16px 18px;
   border: 0;
   border-bottom: 1px solid var(--ds-border);
-  border-left: 4px solid #da9a18;
   border-radius: 0;
   box-shadow: none;
 }
@@ -1726,7 +1724,6 @@ textarea {
   min-height: 100%;
   padding: 18px;
   border: 1px solid var(--ds-border);
-  border-left: 4px solid var(--accent);
   border-radius: 8px;
   background: var(--ds-surface-subtle);
   box-shadow: none;
@@ -2153,7 +2150,6 @@ textarea {
 
 .compare-profitability-rows__row:hover {
   background: var(--ds-surface-subtle);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .compare-profitability-rows__project {
@@ -2341,10 +2337,6 @@ textarea {
 
 .compare-register__row:hover {
   background: var(--ds-surface-subtle);
-}
-
-.compare-register__row--loss {
-  box-shadow: inset 3px 0 0 var(--red);
 }
 
 .compare-register__project {
@@ -6852,7 +6844,6 @@ textarea {
   min-height: 142px;
   padding: 22px 22px 20px;
   border: 1px solid var(--ds-border-strong);
-  border-top: 3px solid var(--metric-accent);
   border-radius: 10px;
   background: var(--dm-bg-ffffff, #fff);
   box-shadow: none;
