@@ -362,7 +362,7 @@ code {
 
 .metric-card--warning {
   border-color: var(--dm-border-efcc8f, #efcc8f);
-  background: var(--ds-surface-subtle);
+  background: var(--dm-bg-fffaf0, #fffaf0);
 }
 
 .metric-card--success {
@@ -608,7 +608,7 @@ code {
   border: 1px solid var(--dm-border-efcc8f, #efcc8f);
   border-radius: 14px;
   color: var(--dm-text-68420a, #68420a);
-  background: var(--ds-surface-subtle);
+  background: var(--dm-bg-fff9ea, #fff9ea);
 }
 
 .provisional-notice span {
@@ -1605,7 +1605,7 @@ code {
 
 .metric-card--accent-navy {
   --metric-accent: var(--ds-text);
-  --metric-soft: var(--ds-accent-soft);
+  --metric-soft: var(--dm-bg-eef0f4, #eef0f4);
 }
 .metric-card--accent-gray {
   --metric-accent: var(--ds-border-input);
@@ -1613,23 +1613,23 @@ code {
 }
 .metric-card--accent-blue {
   --metric-accent: var(--ds-accent);
-  --metric-soft: var(--ds-surface-hover);
+  --metric-soft: var(--dm-bg-f2f5ff, #f2f5ff);
 }
 .metric-card--accent-amber {
   --metric-accent: #d49a16;
-  --metric-soft: var(--ds-surface-subtle);
+  --metric-soft: var(--dm-bg-fff8e8, #fff8e8);
 }
 .metric-card--accent-green {
   --metric-accent: #21845a;
-  --metric-soft: var(--ds-surface-subtle);
+  --metric-soft: var(--dm-bg-f1fbf6, #f1fbf6);
 }
 .metric-card--accent-red {
   --metric-accent: #c43f3f;
-  --metric-soft: var(--ds-page);
+  --metric-soft: var(--dm-bg-fff4f4, #fff4f4);
 }
 .metric-card--accent-purple {
   --metric-accent: #7650a8;
-  --metric-soft: var(--ds-surface-hover);
+  --metric-soft: var(--dm-bg-f7f2fc, #f7f2fc);
 }
 
 .metric-card[class*="metric-card--accent-"] {

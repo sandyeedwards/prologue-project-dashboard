@@ -3186,7 +3186,7 @@ textarea {
 }
 
 .dashboard-multi-filter__option--selected {
-  background: var(--ds-surface-hover);
+  background: var(--ds-accent-soft);
 }
 
 .dashboard-multi-filter__option input[type="checkbox"] {
@@ -3244,7 +3244,7 @@ textarea {
 .flexible-date__calendar:hover,
 .flexible-date__calendar:focus-visible {
   color: var(--dm-text-v-accent-strong, var(--accent-strong));
-  background: var(--ds-surface-hover);
+  background: var(--ds-accent-soft);
   outline: none;
 }
 
@@ -3529,7 +3529,7 @@ textarea {
 .flexible-date__popover-footer button:focus-visible {
   border-color: var(--ds-border-strong);
   color: var(--dm-text-v-accent-strong, var(--accent-strong));
-  background: var(--ds-surface-hover);
+  background: var(--ds-accent-soft);
   outline: none;
 }
 
@@ -3952,7 +3952,7 @@ textarea {
   padding: 8px 10px;
   border-left: 3px solid var(--ds-accent);
   color: var(--dm-text-24476f, #24476f);
-  background: var(--ds-surface-hover);
+  background: var(--ds-accent-soft);
   font-size: 0.75rem;
   font-weight: 650;
   line-height: 1.45;
@@ -3992,7 +3992,7 @@ textarea {
   padding: 7px 9px;
   border-left: 3px solid var(--ds-accent);
   color: var(--dm-text-24476f, #24476f);
-  background: var(--ds-surface-hover);
+  background: var(--ds-accent-soft);
   font-weight: 650;
 }
 
@@ -5271,7 +5271,7 @@ textarea {
 
 .pto-stat-card--warning {
   border-color: #e4b1ae;
-  background: var(--ds-surface-subtle);
+  background: var(--dm-bg-fff7f6, #fff7f6);
 }
 
 .pto-stat-card--warning > strong {
