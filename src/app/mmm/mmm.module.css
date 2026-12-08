@@ -9,6 +9,8 @@
   --mmm-line-soft: var(--dm-border-e8edf2, #e8edf2);
   --mmm-ink: var(--ds-text);
   --mmm-sub: var(--dm-text-4d6178, #4d6178);
+  /* Was used but never defined, so dark mode fell back to the light grey (2.75:1). */
+  --mmm-muted: var(--ds-text-muted);
   --mmm-accent: var(--ds-accent);
   --mmm-overdue: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
@@ -585,17 +587,26 @@
   font-size: 0.75rem;
   text-align: left;
 }
+/* Matches the "Review N flagged project" link in Company Overview's pulse: the summary is white,
+   so the button reads as an Action Blue text link (it was a white pill for a navy card). */
 .pulseLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   margin-top: 0.3rem;
-  padding: 6px 10px;
-  border: 1px solid var(--dm-border-ffffff-35, rgb(255 255 255 / 35%));
-  border-radius: 999px;
-  background: var(--dm-bg-ffffff-08, rgb(255 255 255 / 8%));
-  color: #fff;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
   font: inherit;
   font-size: 0.75rem;
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   cursor: pointer;
+}
+.pulseLink:hover {
+  color: var(--dm-text-v-ds-accent-hover, var(--ds-accent-hover));
 }
 .notes h2 {
   font-size: 1.15rem;
