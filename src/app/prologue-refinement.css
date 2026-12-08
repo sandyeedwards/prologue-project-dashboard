@@ -6603,6 +6603,15 @@ textarea {
   font-weight: 700;
 }
 
+/* Reduced motion: the easter egg still appears, without the pop and slide. The splash keeps its
+   centring transform and is removed by its timer as usual. */
+@media (prefers-reduced-motion: reduce) {
+  .prologue-mark--easter,
+  .easter-egg-splash {
+    animation: none;
+  }
+}
+
 @keyframes easter-logo-pop {
   0% {
     opacity: 0;
@@ -7234,6 +7243,14 @@ textarea {
   max-width: 390px;
   color: var(--ds-text-muted);
   font-size: 0.75rem;
+}
+
+/* At 1180px and below the summary takes a row of its own (see .company-pulse__summary above), so
+   the four figures share the row beneath it: four columns, not the wide layout's five. */
+@media (min-width: 1081px) and (max-width: 1180px) {
+  .executive-dashboard .company-pulse--executive {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1080px) {
