@@ -657,6 +657,17 @@ a.tile:hover {
     zoom: 1.3;
   }
 }
+/* A 1080p room screen or larger: most text is 12-14px, so lift it to about 18-21px. */
+@media screen and (min-width: 1800px) {
+  .workspace[data-presenting="true"] .block[data-active="true"] {
+    zoom: 1.5;
+  }
+}
+@media screen and (min-width: 2400px) {
+  .workspace[data-presenting="true"] .block[data-active="true"] {
+    zoom: 1.8;
+  }
+}
 .presenter {
   position: fixed;
   bottom: 1.2rem;
