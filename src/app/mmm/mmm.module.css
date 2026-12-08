@@ -618,8 +618,9 @@
     grid-template-columns: 1fr;
   }
 }
-/* Narrow screens: each project header becomes a small card of labelled figures. */
-@media screen and (max-width: 1000px) {
+/* Narrow screens: each project header becomes a small card of labelled figures. Below 1080px the
+   seven columns no longer fit beside the page margins. */
+@media screen and (max-width: 1080px) {
   .columnHeader {
     display: none;
   }
@@ -723,6 +724,18 @@
 .columnHeader,
 .projectSummary {
   gap: 1.1rem;
+}
+/* Between the card layout (1080px) and wide screens, the column minimums above add up to more
+   than the row is wide, so the page scrolled sideways. Narrow the gaps and the two widest
+   columns so the row fits down to 1080px. */
+@media screen and (min-width: 1081px) and (max-width: 1200px) {
+  .columnHeader,
+  .projectSummary {
+    grid-template-columns:
+      minmax(12rem, 2.3fr) minmax(6.5rem, 1fr) minmax(5rem, 0.7fr) minmax(7rem, 1fr)
+      minmax(7rem, 1fr) minmax(7.5rem, 1.1fr) minmax(9rem, 2fr);
+    gap: 0.75rem;
+  }
 }
 .columnHeader {
   padding: 0 1.15rem 0.5rem 1.15rem;
