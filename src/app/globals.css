@@ -671,19 +671,8 @@ code {
 .issue-card {
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-left-width: 5px;
   border-radius: 12px;
   background: var(--dm-bg-ffffff, #fff);
-}
-
-.issue-card--error {
-  border-left-color: #ba3838;
-}
-.issue-card--warning {
-  border-left-color: #d79b2d;
-}
-.issue-card--info {
-  border-left-color: #4a6ecc;
 }
 
 .issue-card > div {
@@ -781,7 +770,6 @@ code {
   gap: 18px;
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-left: 5px solid #4a6ecc;
   border-radius: 12px;
   background: var(--dm-bg-ffffff, #fff);
 }
@@ -1724,9 +1712,7 @@ code {
 .metric-card[class*="metric-card--accent-"] {
   border-color: color-mix(in srgb, var(--metric-accent) 58%, var(--dm-border-ffffff, white));
   background: linear-gradient(180deg, var(--metric-soft), var(--dm-bg-ffffff, #fff) 48%);
-  box-shadow:
-    inset 0 4px 0 var(--metric-accent),
-    var(--shadow);
+  box-shadow: var(--shadow);
 }
 
 .metric-card__label {
@@ -2232,9 +2218,7 @@ body {
 
 .metric-card[class*="metric-card--accent-"] {
   background: var(--dm-bg-ffffff, #fff);
-  box-shadow:
-    inset 0 4px 0 var(--metric-accent),
-    0 10px 26px rgb(18 35 61 / 6%);
+  box-shadow: 0 10px 26px rgb(18 35 61 / 6%);
 }
 
 .button--primary {
@@ -5186,17 +5170,6 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
-.report-titlebar::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 5px;
-  border-radius: 12px 0 0 12px;
-  background: var(--accent);
-  content: "";
-}
-
 .report-titlebar__copy {
   min-width: 0;
 }
@@ -5924,7 +5897,6 @@ body {
 
 .compare-profitability-rows__row:hover {
   background: var(--ds-surface-subtle);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .compare-profitability-rows__project strong {
@@ -6445,7 +6417,6 @@ body {
   max-width: 680px;
   padding: 34px;
   border: 1px solid var(--ds-border);
-  border-left: 5px solid var(--red);
   border-radius: 10px;
   background: var(--dm-bg-ffffff, #fff);
   box-shadow: var(--shadow);
