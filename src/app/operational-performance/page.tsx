@@ -27,7 +27,7 @@ export default async function OperationalPerformancePage({
   const effortRows = data.effortRows.filter((row) => row.label !== "Admin");
   return (
     <AppShell user={session.user} contentTone="portfolio">
-      <main className="shell shell--wide focused-report focused-report--compact">
+      <main className="shell shell--wide focused-report focused-report--compact forecast-palette">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Company delivery view</p>
