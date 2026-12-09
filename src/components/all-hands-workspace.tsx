@@ -387,6 +387,16 @@ function StateIcon({ state }: { state: SectionState }) {
   );
 }
 
+/** Where each typed list lives on the page, for the review's Edit links. */
+const SECTION_ID: Record<ListSectionKey, string> = {
+  missionMoment: "mission",
+  announcements: "announcements",
+  projectUpdates: "projects",
+  specialInitiatives: "initiatives",
+  technology: "technology",
+  breakouts: "breakouts",
+};
+
 const STATE_LABEL: Record<SectionState, string> = {
   todo: "To fill in",
   review: "Review carried items",
@@ -576,7 +586,9 @@ export function AllHandsWorkspace({
   const [reached, setReached] = useState(0);
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   // Finishing records the meeting as held, so the last button asks once more before it does.
-  const [confirmFinish, setConfirmFinish] = useState(false);
+  // The end of the meeting: everyone reviews the notes, then Save and archive marks it held.
+  const [reviewing, setReviewing] = useState(false);
+  const pendingRecap = useRef<{ minutes: number; sections: number; actions: number } | null>(null);
   // When this presentation started, and what the room got through: shown once at Finish.
   const [meetingStarted, setMeetingStarted] = useState<number | null>(null);
   const [recap, setRecap] = useState<{ minutes: number; sections: number; actions: number } | null>(
@@ -692,23 +704,27 @@ export function AllHandsWorkspace({
    * Saves pending notes, then snapshots the week. The button locks it; finishing a presentation
    * leaves the notes open so they can still be corrected.
    */
+  /** Saves, marks the week held (snapshot) and, by default, locks it. Resolves true on success. */
   const markHeld = (lock = true) =>
-    startMeetingTransition(async () => {
-      if (state.kind === "dirty" || state.kind === "error") await save();
-      const result = await markMeetingHeld(weekStart, { lock }).catch(
-        () => ({ ok: false, message: "Couldn't mark the meeting held. Try again." }) as const,
-      );
-      setMeetingMessage(result.ok ? null : result.message);
-      if (result.ok) {
-        setBurst((value) => value + 1);
-        setCelebration(
-          lock
-            ? "Meeting held. Nice work, everyone."
-            : "Meeting held. Nice work, everyone. Notes stay open if anything needs correcting.",
+    new Promise<boolean>((resolve) =>
+      startMeetingTransition(async () => {
+        if (state.kind === "dirty" || state.kind === "error") await save();
+        const result = await markMeetingHeld(weekStart, { lock }).catch(
+          () => ({ ok: false, message: "Couldn't mark the meeting held. Try again." }) as const,
         );
-        router.refresh();
-      }
-    });
+        setMeetingMessage(result.ok ? null : result.message);
+        if (result.ok) {
+          setBurst((value) => value + 1);
+          setCelebration(
+            lock
+              ? "Meeting held. Nice work, everyone."
+              : "Meeting held. Nice work, everyone. Notes stay open if anything needs correcting.",
+          );
+          router.refresh();
+        }
+        resolve(result.ok);
+      }),
+    );
   const unlock = () =>
     startMeetingTransition(async () => {
       const result = await unlockMeeting(weekStart).catch(
@@ -718,6 +734,11 @@ export function AllHandsWorkspace({
       if (result.ok) router.refresh();
     });
   const mailto = `mailto:?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+  const reviewCarried = LIST_SECTIONS.reduce(
+    (sum, section) =>
+      sum + notes[section.key].filter((item) => item.fromWeek && item.text.trim()).length,
+    0,
+  );
   const emptyTitles = LIST_SECTIONS.filter((section) => !hasItems(notes[section.key])).map(
     (section) => section.title,
   );
@@ -872,7 +893,6 @@ export function AllHandsWorkspace({
   const go = (index: number) => {
     const next = Math.min(Math.max(index, 0), sections.length - 1);
     const move = () => {
-      setConfirmFinish(false);
       setCurrent(next);
       setReached((furthest) => Math.max(furthest, next));
       setSectionStarted(Date.now());
@@ -1044,7 +1064,7 @@ export function AllHandsWorkspace({
               className={styles.primaryButton}
               onClick={() => {
                 setPresenting((value) => !value);
-                setConfirmFinish(false);
+                setReviewing(false);
                 setRecap(null);
                 if (!presenting && meetingStarted === null) setMeetingStarted(Date.now());
                 setSectionStarted(Date.now());
@@ -1060,14 +1080,18 @@ export function AllHandsWorkspace({
                     type="button"
                     className={styles.ghostButton}
                     disabled={meetingPending}
-                    onClick={() => markHeld(true)}
-                    title="Saves this week's numbers and notes as shown, then locks the week"
+                    aria-expanded={reviewing}
+                    onClick={() => {
+                      setReviewing(true);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    title="Review the notes, then save and archive the meeting"
                   >
                     {meetingPending
                       ? "Saving…"
                       : meeting.held
-                        ? "Save and lock notes"
-                        : "Mark meeting held"}
+                        ? "Review and lock notes"
+                        : "Review and archive"}
                   </button>
                 ) : null}
                 {meeting.held ? (
@@ -1149,12 +1173,118 @@ export function AllHandsWorkspace({
                 : " · no open action items"}
               {` · next week: ${nextWeekHost}`}
             </span>
+            <Link className={styles.recapNext} href={nextWeekHref}>
+              Next week&apos;s agenda →
+            </Link>
             <button type="button" onClick={() => setRecap(null)}>
               Close
             </button>
           </section>
         ) : null}
       </header>
+      {reviewing && !presenting ? (
+        <section className={styles.review} aria-labelledby="review-title">
+          <div className={styles.reviewHead}>
+            <h2 id="review-title">Review the notes, then archive the meeting</h2>
+            <p>
+              Saving marks this week held, keeps a snapshot of the numbers as they are now and locks
+              the notes. An admin can unlock them later.
+            </p>
+          </div>
+          <dl className={styles.reviewList}>
+            <div>
+              <dt>Host</dt>
+              <dd>
+                {host}
+                {hostNames[host.toUpperCase()] ? ` · ${hostNames[host.toUpperCase()]}` : ""} · next
+                week {nextWeekHost}
+              </dd>
+            </div>
+            {LIST_SECTIONS.map((section) => {
+              const items = notes[section.key].filter((item) => item.text.trim());
+              return (
+                <div key={section.key}>
+                  <dt>
+                    {section.title} <a href={`#section-${SECTION_ID[section.key]}`}>Edit</a>
+                  </dt>
+                  <dd>
+                    {items.length ? (
+                      <ul>
+                        {items.map((item) => (
+                          <li key={item.id} data-carried={Boolean(item.fromWeek)}>
+                            {item.text}
+                            {item.fromWeek ? (
+                              <small> · from last week, not yet kept or closed</small>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className={styles.muted}>Nothing this week.</span>
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+            <div>
+              <dt>
+                Action items <a href="#section-pipeline">Edit</a>
+              </dt>
+              <dd>
+                {notes.actionItems.some((item) => item.text.trim()) ? (
+                  <ul>
+                    {notes.actionItems
+                      .filter((item) => item.text.trim())
+                      .map((item) => (
+                        <li key={item.id}>
+                          {item.done ? "Done: " : "Open: "}
+                          {item.text}
+                        </li>
+                      ))}
+                  </ul>
+                ) : (
+                  <span className={styles.muted}>No action items.</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          {reviewCarried ? (
+            <p className={styles.reviewWarn}>
+              {reviewCarried} item{reviewCarried === 1 ? " is" : "s are"} from last week and not yet
+              kept or closed. {reviewCarried === 1 ? "It" : "They"} will be archived as{" "}
+              {reviewCarried === 1 ? "it is" : "they are"}.
+            </p>
+          ) : null}
+          <div className={styles.reviewActions}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              disabled={meetingPending}
+              onClick={async () => {
+                const ok = await markHeld(true);
+                if (ok) {
+                  setReviewing(false);
+                  if (pendingRecap.current) setRecap(pendingRecap.current);
+                  pendingRecap.current = null;
+                }
+              }}
+            >
+              {meetingPending ? "Saving…" : "Save and archive meeting"}
+            </button>
+            <button
+              type="button"
+              className={styles.ghostButton}
+              disabled={meetingPending}
+              onClick={() => {
+                setReviewing(false);
+                pendingRecap.current = null;
+              }}
+            >
+              Back to the meeting
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {presenting || meeting.held || locked ? null : (
         <p className={styles.nextStep} data-ready={needsWork.length === 0} role="status">
@@ -1371,17 +1501,8 @@ export function AllHandsWorkspace({
             <button
               type="button"
               className={styles.finishButton}
-              data-confirm={confirmFinish}
               onClick={() => {
-                // The week under way is recorded as held, so that takes a second, deliberate click.
-                if (autoHold && !locked && !confirmFinish) {
-                  setConfirmFinish(true);
-                  return;
-                }
-                setConfirmFinish(false);
-                setReached(sections.length);
-                setPresenting(false);
-                setRecap({
+                const summary = {
                   minutes: Math.max(
                     1,
                     Math.round((Date.now() - (meetingStarted ?? sectionStarted)) / 60000),
@@ -1389,14 +1510,23 @@ export function AllHandsWorkspace({
                   sections: sections.length,
                   actions: notes.actionItems.filter((item) => item.text.trim() && !item.done)
                     .length,
-                });
+                };
+                setReached(sections.length);
+                setPresenting(false);
                 setMeetingStarted(null);
-                // Notes stay editable after a finish.
-                if (autoHold && !locked) markHeld(false);
-                else setBurst((value) => value + 1);
+                window.scrollTo({ top: 0 });
+                // The week under way ends with a review of the notes; Save and archive marks it
+                // held. A rehearsal or another week just finishes.
+                if (autoHold && !locked) {
+                  pendingRecap.current = summary;
+                  setReviewing(true);
+                } else {
+                  setRecap(summary);
+                  setBurst((value) => value + 1);
+                }
               }}
             >
-              {confirmFinish ? "Confirm: meeting held ✓" : "Finish meeting"}
+              Finish meeting
             </button>
           ) : (
             <button type="button" onClick={() => go(current + 1)}>
