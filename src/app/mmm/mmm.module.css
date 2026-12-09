@@ -1,6 +1,6 @@
 /* Status is said in words and shown by grouping and order. Bars use the Profit Forecast colours
-   (the forecast-palette class on the workspace): cost dark orange, remaining estimate light orange
-   hatching, over estimate red hatching, tasks done teal. */
+   (the forecast-palette class on the workspace): cost dark orange, logged time blue, remaining
+   estimate light orange hatching, over estimate red hatching, tasks done teal. */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -15,6 +15,7 @@
   --mmm-accent: var(--ds-accent);
   --mmm-done: var(--ds-series-profit);
   --mmm-cost: var(--ds-series-cost);
+  --mmm-logged: var(--ds-series-revenue);
   --mmm-remaining: repeating-linear-gradient(
     -45deg,
     var(--ds-series-remaining) 0 4px,
@@ -394,7 +395,7 @@
   vertical-align: -0.02rem;
 }
 .groupLegend [data-key="logged"]::before {
-  background: var(--mmm-cost);
+  background: var(--mmm-logged);
 }
 .groupLegend [data-key="over"]::before {
   background: var(--mmm-over);
@@ -460,7 +461,7 @@
 .groupLogged {
   left: 0;
   border-radius: 0.3rem 0 0 0.3rem;
-  background: var(--mmm-cost);
+  background: var(--mmm-logged);
 }
 .groupOver {
   background: var(--mmm-over);
