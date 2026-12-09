@@ -224,14 +224,17 @@ export function ProjectTable({
               <tr className="project-table__row" key={row.id}>
                 {selectable ? (
                   <td>
-                    <input
-                      type="checkbox"
-                      name="project"
-                      value={row.id}
-                      data-project-label={row.name}
-                      defaultChecked={selectedProjectIds.includes(row.id)}
-                      aria-label={`Select ${row.name}`}
-                    />
+                    {/* The label gives the small checkbox a comfortable 40px tap area. */}
+                    <label className="project-table__pick">
+                      <input
+                        type="checkbox"
+                        name="project"
+                        value={row.id}
+                        data-project-label={row.name}
+                        defaultChecked={selectedProjectIds.includes(row.id)}
+                        aria-label={`Select ${row.name}`}
+                      />
+                    </label>
                   </td>
                 ) : null}
                 <td>

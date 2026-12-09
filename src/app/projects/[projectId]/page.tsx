@@ -203,7 +203,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
 
   return (
     <AppShell user={session.user}>
-      <main className="shell shell--wide executive-dashboard project-report">
+      <main className="shell shell--wide executive-dashboard project-report forecast-palette">
         <div className="breadcrumb">
           <Link href="/projects">Projects</Link>
           <span>/</span>

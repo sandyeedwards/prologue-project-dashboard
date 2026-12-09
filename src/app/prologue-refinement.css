@@ -2093,12 +2093,12 @@ textarea {
 }
 
 .compare-profitability-rows__project strong {
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--dm-text-v-navy-strong, var(--navy-strong));
   font-size: 0.75rem;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Wraps instead of truncating, so long project names stay readable. */
+  white-space: normal;
 }
 
 .compare-profitability-rows__project small {
@@ -7259,7 +7259,8 @@ textarea {
 .project-pulse__reasons {
   margin: 0 0 8px;
   padding-left: 1rem;
-  color: rgb(255 255 255 / 85%);
+  /* Was white from when the pulse card was navy; the card is light now. */
+  color: var(--ds-text-secondary);
   font-size: 0.75rem;
   line-height: 1.45;
 }

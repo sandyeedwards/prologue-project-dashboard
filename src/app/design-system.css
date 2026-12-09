@@ -2755,3 +2755,23 @@ small {
 :root .portfolio-composition .portfolio-composition__flag {
   color: var(--pf-provisional-text);
 }
+
+/* All Projects: each row's checkbox sits in a 40px tap area. */
+:root .project-table__pick {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+:root .project-table__pick:hover {
+  background: var(--ds-surface-hover);
+}
+:root .project-table__pick input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+}
