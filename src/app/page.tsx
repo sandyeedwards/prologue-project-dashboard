@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PrologueBrand } from "@/components/prologue-brand";
 import { getSession } from "@/lib/auth/session";
+import { signInPath } from "@/lib/auth/sign-in";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +20,10 @@ export default async function HomePage() {
             Project costs, margins and forecasts, hours and payroll, and the weekly All&#8209;Hands,
             kept up to date from Teamwork.
           </p>
-          <Link className="button button--primary button--large" href="/login">
+          {/* A plain link: the sign-in route redirects to Teamwork, so it needs a full page load. */}
+          <a className="button button--primary button--large" href={signInPath("/dashboard")}>
             Sign in
-          </Link>
+          </a>
           <p className="public-home__note">
             For Prologue Systems employees. Sign in with your Prologue Teamwork account.
           </p>

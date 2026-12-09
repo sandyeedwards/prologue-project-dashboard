@@ -4,9 +4,10 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { appSessions, appUsers, people } from "@/db/schema";
-import { roleAllows, safeReturnTo } from "./authorization";
+import { roleAllows } from "./authorization";
 import type { DashboardRole } from "./authorization";
 import { SESSION_COOKIE_NAME } from "./constants";
+import { signInPath } from "./sign-in";
 import { hashSessionToken } from "./tokens";
 
 const SESSION_DURATION_MS = 12 * 60 * 60 * 1000;
@@ -131,7 +132,8 @@ export async function revokeCurrentSession(): Promise<void> {
 
 export async function requireUser(returnTo = "/dashboard"): Promise<VerifiedSession> {
   const session = await getSession();
-  if (!session) redirect(`/login?returnTo=${encodeURIComponent(safeReturnTo(returnTo))}`);
+  // Straight to Teamwork's login, then back to the page that was asked for.
+  if (!session) redirect(signInPath(returnTo));
   return session;
 }
 
