@@ -14,7 +14,7 @@ export default async function RevenueTrendsPage({ searchParams }: { searchParams
   const hasCustomDateRange = Boolean(data.filter.dateFrom && data.filter.dateTo);
   return (
     <AppShell user={session.user} contentTone="portfolio">
-      <main className="shell shell--wide focused-report focused-report--revenue-trends">
+      <main className="shell shell--wide focused-report focused-report--revenue-trends forecast-palette">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Company history</p>
