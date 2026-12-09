@@ -3,7 +3,6 @@ import { AllHandsWorkspace } from "@/components/all-hands-workspace";
 import { getDb } from "@/db/client";
 import { syncRuns, teamworkConnections } from "@/db/schema";
 import { AppShell } from "@/components/app-shell";
-import { MeetingWorkspace } from "@/components/meeting-workspace";
 import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
 import { meetingProjectGroup } from "@/lib/reporting/mmm-report";
 import { projectDisplayName } from "@/lib/reporting/project-number";
@@ -18,6 +17,7 @@ import { requireUser } from "@/lib/auth/session";
 import { dateLabel, easternIsoDate, reportingTimestamp } from "@/lib/reporting/format";
 import { syncFreshness, timeAgo } from "@/lib/reporting/sync-freshness";
 import styles from "./all-hands.module.css";
+import { ProjectPulse } from "./project-pulse";
 import { CalendarSection, Glance, Pipeline, Utilization, WeekAhead, Wins } from "./sections";
 
 export const dynamic = "force-dynamic";
@@ -217,16 +217,11 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           projectSuggestions={projectSuggestions}
           outstanding={
             outstanding ? (
-              <MeetingWorkspace
-                embedded
+              // One line per project for the room; the task-level list lives on Company Overview.
+              <ProjectPulse
                 projects={outstanding.projects}
-                window={outstanding.window}
-                teamworkBase={outstanding.teamworkBase}
                 reportingIssues={outstanding.reportingIssues}
-                // Company-wide (hosting) issues belong on Reporting Issues, not the meeting.
-                companyIssues={[]}
-                isAdmin={isAdmin}
-                userId={session.user.id}
+                fullListHref="/dashboard#meeting"
               />
             ) : null
           }

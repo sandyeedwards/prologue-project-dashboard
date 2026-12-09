@@ -2127,3 +2127,172 @@ a.tile[href^="#section-"]:hover {
 :global(:root[data-theme="dark"]) .presenter .finishButton[data-confirm="true"] {
   color: #0f766e;
 }
+
+/* ---------- Active projects (Project updates): one line per project ----------
+   Status follows the agenda colours: Needs action amber filled, Review amber outline, On track
+   teal. Budget uses the Profit Forecast cost colour; over budget switches to the loss red hatch.
+   Overdue keeps Overdue Red, the one place red belongs. */
+.pulse {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.pulseHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+}
+.pulseHead h3 {
+  margin: 0;
+}
+.pulseHead p {
+  margin: 0;
+  color: var(--ah-secondary);
+  font-size: 0.85rem;
+}
+.pulseHead p strong {
+  color: var(--ah-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pulseFull {
+  margin-left: auto;
+  color: var(--ah-action);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pulseTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.pulseTable thead th {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--ah-border-strong);
+  color: var(--ah-placeholder);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+.pulseTable tbody th,
+.pulseTable td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--ah-line);
+  text-align: left;
+  vertical-align: top;
+}
+.pulseTable tbody th {
+  font-weight: 600;
+}
+.pulseTable tbody th a {
+  color: var(--ah-ink);
+  text-decoration: none;
+}
+.pulseTable tbody th a:hover {
+  color: var(--ah-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pulseTable small {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ah-placeholder);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.pulseStatus {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--ah-done);
+  border-radius: 999px;
+  color: var(--ah-done);
+  background: var(--ah-done-tint);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pulseStatus[data-group="review"] {
+  border-color: var(--ah-todo);
+  color: var(--ah-todo);
+  background: var(--ah-todo-tint);
+}
+.pulseStatus[data-group="action"] {
+  border-color: var(--ah-todo);
+  color: var(--surface);
+  background: var(--ah-todo);
+}
+:global(:root[data-theme="dark"]) .pulseStatus[data-group="action"] {
+  color: #10151c;
+}
+.pulseQuiet {
+  color: var(--ah-placeholder);
+}
+.pulseBudget {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.pulseMeter {
+  display: inline-block;
+  width: 5rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ah-bar-track);
+}
+.pulseMeter > span {
+  display: block;
+  height: 100%;
+  background: var(--ds-series-cost);
+}
+.pulseBudget[data-over="true"] .pulseMeter > span {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 4px,
+    var(--pf-loss-gap) 4px 8px
+  );
+}
+.pulseBudget[data-over="true"] > span:last-child {
+  color: var(--pf-loss-text);
+  font-weight: 700;
+}
+.pulseProfit {
+  color: var(--pf-profit-text);
+  font-weight: 700;
+}
+.pulseProfit[data-loss="true"] {
+  color: var(--pf-loss-text);
+}
+/* Phones: each project becomes a small stacked card instead of a wide table. */
+@media (max-width: 700px) {
+  .pulseTable thead {
+    display: none;
+  }
+  .pulseTable,
+  .pulseTable tbody,
+  .pulseTable tr,
+  .pulseTable th,
+  .pulseTable td {
+    display: block;
+  }
+  .pulseTable tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--ah-line);
+  }
+  .pulseTable tbody th {
+    grid-column: 1 / -1;
+  }
+  .pulseTable tbody th,
+  .pulseTable td {
+    padding: 0;
+    border: 0;
+  }
+  .pulseFull {
+    margin-left: 0;
+  }
+}
