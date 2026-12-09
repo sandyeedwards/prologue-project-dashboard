@@ -1842,3 +1842,46 @@ a.tile[href^="#section-"]:hover {
 .outstanding > :global(.mmm-report) {
   padding-bottom: 0;
 }
+
+/* Section body: lays out as if the wrapper weren't there; collapsed on phones until opened. */
+.blockBody {
+  display: contents;
+}
+.blockBody[hidden] {
+  display: none;
+}
+/* On phones the section title is a button that opens or closes the section. */
+.blockToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.blockToggle::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+.blockToggle[aria-expanded="true"]::after {
+  transform: translateY(0.1rem) rotate(-135deg);
+}
+.blockToggle:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--ds-brand-blue);
+  outline-offset: 2px;
+}
+@media print {
+  .blockBody[hidden] {
+    display: contents;
+  }
+}
