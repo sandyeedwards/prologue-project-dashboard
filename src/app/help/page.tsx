@@ -284,7 +284,8 @@ export default async function HelpPage() {
               <dt>Admin</dt>
               <dd>
                 Admin has no budget and no share of the fee (the admin fee is profit), on old and
-                new projects alike: its hours are cost, shown as a share of all hours.
+                new projects alike: its hours are cost, shown as a share of all hours. Operational
+                Performance leaves Admin out and tracks delivery work only.
               </dd>
             </div>
             <div>

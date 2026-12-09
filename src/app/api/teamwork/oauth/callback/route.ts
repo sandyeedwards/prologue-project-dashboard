@@ -5,6 +5,7 @@ import { safeReturnTo } from "@/lib/auth/authorization";
 import { applicationUrl } from "@/lib/app-url";
 import { provisionLogin } from "@/lib/auth/identity";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
+import { SIGN_IN_ATTEMPTS_COOKIE } from "@/lib/auth/sign-in";
 import { encryptToken } from "@/lib/teamwork/crypto";
 import { consumeOauthState, oauthConfig } from "@/lib/teamwork/oauth";
 
@@ -74,9 +75,11 @@ export async function GET(request: NextRequest) {
       });
       const session = await createSession(user.id);
       await setSessionCookie(session.token, session.expiresAt);
-      return NextResponse.redirect(
+      const signedIn = NextResponse.redirect(
         applicationUrl(safeReturnTo(oauthState.returnTo, "/dashboard"), request.url),
       );
+      signedIn.cookies.delete(SIGN_IN_ATTEMPTS_COOKIE);
+      return signedIn;
     } catch (error) {
       const message = error instanceof Error ? error.message : "login_failed";
       return errorRedirect(request, "LOGIN", message);

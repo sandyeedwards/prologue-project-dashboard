@@ -21,6 +21,10 @@ export default async function OperationalPerformancePage({
 }) {
   const session = await requireUser("/operational-performance");
   const data = await getFinancialPageData(await searchParams);
+  // Operational Performance tracks delivery work only: Admin (cost, no fee) is left out of the
+  // totals, the group rows and the hours chart here. Revenue Trends still counts it.
+  const profitabilityRows = data.profitabilityRows.filter((row) => row.label !== "Admin");
+  const effortRows = data.effortRows.filter((row) => row.label !== "Admin");
   return (
     <AppShell user={session.user} contentTone="portfolio">
       <main className="shell shell--wide focused-report focused-report--compact">
@@ -39,13 +43,13 @@ export default async function OperationalPerformancePage({
         </section>
         <section className="report-section focused-report__primary">
           {/* The company total first: what a profitability review asks for before the groups. */}
-          {data.profitabilityRows.length ? (
+          {profitabilityRows.length ? (
             <div className="operational-breakdown operational-breakdown--summary">
-              <OperationalTotals rows={data.profitabilityRows} />
+              <OperationalTotals rows={profitabilityRows} />
             </div>
           ) : null}
           <PortfolioFinancialComposition
-            rows={data.profitabilityRows}
+            rows={profitabilityRows}
             variant="groups"
             emptyMessage="No operational-group data matches these filters."
           />
@@ -56,9 +60,9 @@ export default async function OperationalPerformancePage({
           description="Compare workload and overrun exposure across work groups. Solid bars are logged hours; the hatched end is time beyond the estimate."
           help="Estimated hours come from the reporting estimate baseline for each work group. Logged hours come from synchronized Teamwork time entries."
         >
-          <HoursCompletionSummary rows={data.effortRows} />
+          <HoursCompletionSummary rows={effortRows} />
         </ChartPanel>
-        <PortfolioAnalysisDisclosure rows={data.profitabilityRows} showProjectAttention={false} />
+        <PortfolioAnalysisDisclosure rows={profitabilityRows} showProjectAttention={false} />
       </main>
     </AppShell>
   );
