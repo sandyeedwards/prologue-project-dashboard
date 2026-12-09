@@ -326,6 +326,24 @@ type Piece = "action" | "brand" | "navy";
 const CONFETTI_PIECES: Piece[] = ["action", "brand", "navy"];
 
 /** Lucide icons (pencil, refresh-cw, check) at 16px, drawn in the text colour. */
+function ChevronDown() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 function StateIcon({ state }: { state: SectionState }) {
   const paths =
     state === "todo"
@@ -539,6 +557,8 @@ export function AllHandsWorkspace({
   // open with their title. The one named in the address (#section-…) opens by itself.
   const phone = useSyncExternalStore(subscribePhone, isPhone, notPhone);
   const [openSections, setOpenSections] = useState<Set<string>>(() => new Set(hashSection()));
+  // The section on screen while scrolling (not presenting), marked "you are here" in the bar.
+  const [here, setHere] = useState<string | null>(null);
   useEffect(() => {
     const onHash = () => {
       const id = hashSection();
@@ -828,6 +848,58 @@ export function AllHandsWorkspace({
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // The app header is sticky and its height changes with the width, so the agenda bar sticks
+  // just below it instead of sliding underneath.
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const header = document.querySelector<HTMLElement>(".app-header");
+    const root = workspaceRef.current;
+    if (!header || !root || typeof ResizeObserver === "undefined") return;
+    const sync = () => {
+      const sticky = getComputedStyle(header).position === "sticky";
+      root.style.setProperty("--ah-sticky-top", sticky ? `${header.offsetHeight}px` : "0px");
+      const bar = root.querySelector<HTMLElement>('nav[aria-label="Agenda"]');
+      root.style.setProperty("--ah-bar-height", `${bar?.offsetHeight ?? 0}px`);
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(header);
+    const bar = root.querySelector<HTMLElement>('nav[aria-label="Agenda"]');
+    if (bar) observer.observe(bar);
+    return () => observer.disconnect();
+  }, []);
+
+  // Scrolling: you are in the last section whose top has passed the bottom of the agenda bar.
+  const sectionIds = sections.map((section) => section.id).join(" ");
+  useEffect(() => {
+    if (presenting) return;
+    const root = workspaceRef.current;
+    const bar = root?.querySelector('nav[aria-label="Agenda"]');
+    if (!root || !bar) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = bar.getBoundingClientRect().bottom + 24;
+      let found: string | null = null;
+      for (const id of sectionIds.split(" ")) {
+        const element = document.getElementById(`section-${id}`);
+        if (element && element.getBoundingClientRect().top <= line) found = id;
+      }
+      setHere(found);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [presenting, sectionIds]);
+
   const elapsed = Math.max(0, Math.floor((now - sectionStarted) / 1000));
   const active = sections[current];
   const overTime = elapsed > active.minutes * 60;
@@ -847,7 +919,7 @@ export function AllHandsWorkspace({
       : "Nothing entered for this week";
 
   return (
-    <div className={styles.workspace} data-presenting={presenting}>
+    <div className={styles.workspace} data-presenting={presenting} ref={workspaceRef}>
       <Confetti burst={burst} />
       {/* Print only: compact header with the key numbers on one line. */}
       <div className={styles.printHeader}>
@@ -1039,7 +1111,15 @@ export function AllHandsWorkspace({
                 data-state={stateOf(index)}
                 data-status={section.status}
                 href={`#section-${section.id}`}
-                aria-current={presenting && index === current ? "step" : undefined}
+                aria-current={
+                  presenting
+                    ? index === current
+                      ? "step"
+                      : undefined
+                    : here === section.id
+                      ? "location"
+                      : undefined
+                }
                 onClick={(event) => {
                   if (presenting) {
                     event.preventDefault();
@@ -1062,6 +1142,9 @@ export function AllHandsWorkspace({
           ))}
         </ol>
         <p className={styles.readyCount}>
+          <span className={styles.readyMeter} aria-hidden="true">
+            <span style={{ width: `${(ready / sections.length) * 100}%` }} />
+          </span>
           <strong>
             {ready} of {sections.length}
           </strong>{" "}
@@ -1119,6 +1202,15 @@ export function AllHandsWorkspace({
                 <p className={styles.sectionHint}>{section.hint}</p>
               ) : null}
               {section.body}
+              {sections[index + 1] ? (
+                <a className={styles.upNext} href={`#section-${sections[index + 1].id}`}>
+                  <span>Up next</span>
+                  <b data-state={stateOf(index + 1)}>{index + 2}</b>
+                  <strong>{sections[index + 1].title}</strong>
+                  <small>{sections[index + 1].minutes} min</small>
+                  <ChevronDown />
+                </a>
+              ) : null}
             </div>
           </section>
         ))}
@@ -1142,6 +1234,9 @@ export function AllHandsWorkspace({
               {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")} of {active.minutes}
               :00
             </span>
+            <small className={styles.presenterNext}>
+              {sections[current + 1] ? `Up next: ${sections[current + 1].title}` : "Last section"}
+            </small>
           </div>
           <button
             type="button"
