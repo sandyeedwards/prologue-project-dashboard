@@ -111,4 +111,17 @@
     --pf-loss-text: #ff8f86;
     --pf-provisional-text: #fb923c;
   }
+  /* Coloured charts on Operational Performance and Revenue Trends: lighter line and bar
+     colours so blue, orange and teal stay readable on the dark surface. */
+  :root[data-theme="dark"] main.forecast-palette {
+    --ds-series-revenue: #6aa6f0;
+    --ds-series-hours: #6aa6f0;
+    --ds-series-cost: #f97316;
+    --ds-series-profit: #3fbfac;
+    --ds-series-loss: #f87171;
+    /* Legend text and markers read these dark-text versions; keep them in the same colours. */
+    --dm-text-v-ds-series-revenue: #6aa6f0;
+    --dm-text-v-ds-series-cost: #f97316;
+    --dm-text-v-ds-series-profit: #3fbfac;
+  }
 }
