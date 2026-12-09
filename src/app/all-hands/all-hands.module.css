@@ -1570,7 +1570,9 @@ a.tile[href^="#section-"]:hover {
 /* ---------- Utilization chart: one bar per person ---------- */
 .utilChart {
   --util-billable: var(--ah-action);
-  --util-other: var(--ah-border-strong);
+  /* Other logged time: a lighter blue of the same family (it is still logged time), so it
+     separates clearly from the grey track instead of blending into it. */
+  --util-other: #8fbbe8;
   --util-expected: var(--ah-ink);
   display: grid;
   gap: 0.5rem;
@@ -1578,7 +1580,7 @@ a.tile[href^="#section-"]:hover {
 }
 :global(:root[data-theme="dark"]) .utilChart {
   --util-billable: var(--ah-action);
-  --util-other: var(--ah-border-strong);
+  --util-other: #3d6fa3;
 }
 .utilChart figcaption {
   display: flex;
@@ -1886,16 +1888,17 @@ a.tile[href^="#section-"]:hover {
 .workspace {
   --ah-done: #0f766e;
   --ah-done-tint: #e6f4f1;
-  --ah-todo: #8a5a00;
-  --ah-todo-tint: #fdf6e7;
-  --ah-todo-line: #f1d9a6;
+  /* Orange for "to prepare" (was a muddy brown-amber). */
+  --ah-todo: #c2410c;
+  --ah-todo-tint: #fff4ec;
+  --ah-todo-line: #fdcfb1;
 }
 :global(:root[data-theme="dark"]) .workspace {
   --ah-done: #5cc9b8;
   --ah-done-tint: #12302c;
-  --ah-todo: #f5b45f;
-  --ah-todo-tint: #2c2210;
-  --ah-todo-line: #5a4320;
+  --ah-todo: #fb923c;
+  --ah-todo-tint: #3a1f10;
+  --ah-todo-line: #7c3412;
 }
 
 /* Number badges, in the bar, on each section and in Up next. */
