@@ -61,7 +61,12 @@ async function teamworkFreshness(now: Date) {
       : fresh === "current"
         ? `Teamwork synced ${timeAgo(last, now)} (${reportingTimestamp(last)})`
         : `Teamwork last synced ${timeAgo(last, now)} (${reportingTimestamp(last)}) · numbers may be out of date`;
-  return { text, stale: fresh !== "current" && fresh !== "running", outOfDate };
+  return {
+    text,
+    stale: fresh !== "current" && fresh !== "running",
+    outOfDate,
+    syncedLabel: last ? reportingTimestamp(last) : "never",
+  };
 }
 
 /** Text for the printed page footer; quotes and backslashes can't break the CSS string. */
@@ -136,6 +141,8 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
         })
     : [];
 
+  // Over a day since the last Teamwork sync: sections say so instead of showing old numbers.
+  const stale = freshness?.outOfDate ? freshness.syncedLabel : null;
   const weekLabel = `Week of ${dateLabel(weekStart)}`;
   const host = notes.notes.hostOverride.trim() || scheduledHost(weekStart);
   const appUrl = (process.env.APP_BASE_URL ?? "").trim().replace(/\/$/, "");
@@ -192,7 +199,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
               outOfDate={freshness?.outOfDate ?? false}
             />
           }
-          wins={<Wins highlights={numbers.highlights} pipeline={numbers.pipeline} />}
+          wins={<Wins highlights={numbers.highlights} pipeline={numbers.pipeline} stale={stale} />}
           weekAhead={
             <WeekAhead
               weekStart={weekStart}
@@ -200,6 +207,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
               teamworkBase={teamworkBase}
               calendar={placed ? placed.byDay : null}
               readOnly={Boolean(snapshot)}
+              stale={stale}
             />
           }
           calendarFilled={calendarFilled}
@@ -219,7 +227,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
               boardUrl={hubspotPipelineUrl(process.env.HUBSPOT_PORTAL_ID)}
             />
           }
-          utilization={<Utilization data={numbers.utilization} />}
+          utilization={<Utilization data={numbers.utilization} stale={stale} />}
           projectSuggestions={projectSuggestions}
           outstanding={
             outstanding ? (
@@ -228,6 +236,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
                 projects={outstanding.projects}
                 reportingIssues={outstanding.reportingIssues}
                 fullListHref="/dashboard#meeting"
+                stale={stale}
               />
             ) : null
           }
