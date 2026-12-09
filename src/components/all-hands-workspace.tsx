@@ -92,7 +92,10 @@ function ListInput({
     return filled.length ? (
       <ul className={styles.readOnlyList} aria-label={label}>
         {filled.map((item) => (
-          <li key={item.id}>{item.text}</li>
+          <li key={item.id} data-carried={Boolean(item.fromWeek)}>
+            {item.text}
+            {item.fromWeek ? <small className={styles.carriedTag}> · from last week</small> : null}
+          </li>
         ))}
       </ul>
     ) : (
@@ -716,8 +719,10 @@ export function AllHandsWorkspace({
   // count once they are kept (or ticked done), so "8 of 9 ready" is never a leftover.
   const filled = (key: ListSectionKey): AgendaSection["status"] => {
     const items = notes[key];
-    if (hasItems(items.filter((item) => !item.fromWeek))) return "filled";
-    return hasItems(items) ? "review" : "empty";
+    // Last week's items still waiting for Keep or Done keep the section in review, even when
+    // something new was added, so nothing old reaches the room unreviewed.
+    if (hasItems(items.filter((item) => item.fromWeek))) return "review";
+    return hasItems(items) ? "filled" : "empty";
   };
   const host = notes.hostOverride.trim() || scheduledHost;
 

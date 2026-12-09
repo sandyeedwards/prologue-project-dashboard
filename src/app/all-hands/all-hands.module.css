@@ -2535,3 +2535,134 @@ a.tile[href^="#section-"]:hover {
 :global(:root[data-theme="dark"]) .workspace .spotlight strong {
   color: var(--ah-host-ink);
 }
+
+/* ---------- Critique round 2 (Dec 9, 2026) ---------- */
+/* Out-of-date Teamwork data: one calm amber-outlined note where the numbers would be. */
+.staleNote {
+  margin: 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--ah-todo-line);
+  border-radius: var(--ah-radius-control, 6px);
+  color: var(--ah-ink);
+  background: var(--ah-todo-tint);
+  font-size: 0.85rem;
+}
+.carriedTag {
+  color: var(--ah-placeholder);
+  font-size: 0.8em;
+}
+
+/* Project table: the reason in plain words with a small shape for the group (filled amber =
+   needs action, outlined amber = review, teal = on track). No pills. */
+.pulseReason {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  color: var(--ah-ink);
+}
+.pulseReason::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--ah-todo);
+  border-radius: 50%;
+  background: var(--ah-todo);
+  transform: translateY(-0.05rem);
+}
+.pulseReason[data-group="review"]::before {
+  background: transparent;
+}
+.pulseReason[data-group="onTrack"]::before {
+  border-color: var(--ah-done);
+  background: var(--ah-done);
+}
+.pulseFolded {
+  margin: 0;
+  color: var(--ah-secondary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.pulseFolded strong {
+  color: var(--ah-ink);
+}
+.pulseFolded a {
+  color: var(--ah-action);
+}
+
+/* Budget bar: neutral while healthy, amber from 85%, the loss hatch once over; a tick at 100%. */
+.workspace .pulseMeter {
+  position: relative;
+  overflow: visible;
+}
+.workspace .pulseMeter > span {
+  border-radius: 999px;
+  background: var(--ah-secondary);
+}
+.workspace .pulseMeter > i {
+  position: absolute;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ah-ink);
+}
+.workspace .pulseBudget[data-level="near"] .pulseMeter > span {
+  background: var(--ah-todo);
+}
+.workspace .pulseBudget[data-level="near"] > span:last-child {
+  color: var(--ah-todo);
+  font-weight: 700;
+}
+.workspace .pulseBudget[data-level="over"] .pulseMeter > span {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 4px,
+    var(--pf-loss-gap) 4px 8px
+  );
+}
+.workspace .pulseBudget[data-level="over"] > span:last-child {
+  color: var(--pf-loss-text);
+  font-weight: 700;
+}
+/* Dark mode: bar tracks visible against the card (the old track was about 1.05:1). */
+:global(:root[data-theme="dark"]) .workspace {
+  --ah-bar-track: #3a4553;
+}
+
+/* Phones: each value keeps its label once the table header is hidden. */
+@media (max-width: 700px) {
+  .workspace .pulseTable td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--ah-placeholder);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* Presenting: room for the zoomed presenter bar under the content, teal only for covered
+   sections, and body text and the welcome sized for a wall screen. */
+.workspace[data-presenting="true"] {
+  padding-bottom: 9rem;
+}
+.workspace[data-presenting="true"] .agendaBar a[data-state="ready"] b,
+.workspace[data-presenting="true"] .block[data-state="ready"] .number {
+  border-color: var(--ah-border-strong);
+  color: var(--ah-ink);
+  background: var(--surface);
+}
+.workspace[data-presenting="true"] .agendaBar a small[data-state="ready"] {
+  display: none;
+}
+@media screen and (min-width: 1600px) {
+  .workspace[data-presenting="true"] .block[data-active="true"] {
+    font-size: 1.05rem;
+  }
+  .workspace[data-presenting="true"] .spotlight small,
+  .workspace[data-presenting="true"] .spotlight > span:last-child {
+    font-size: 1.4rem;
+  }
+}
