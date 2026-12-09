@@ -929,7 +929,7 @@ export function MeetingWorkspace({
     <Wrapper
       id={embedded ? "meeting" : undefined}
       aria-label={embedded ? "Outstanding work on active projects" : undefined}
-      className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report ${styles.workspace}`}
+      className={`${embedded ? "" : "shell shell--wide "}executive-dashboard mmm-report forecast-palette ${styles.workspace}`}
     >
       {compact ? null : embedded ? (
         <section className={`report-titlebar ${styles.embeddedTitle}`}>

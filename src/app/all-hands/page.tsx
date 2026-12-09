@@ -1,6 +1,8 @@
+import { desc, eq } from "drizzle-orm";
 import { AllHandsWorkspace } from "@/components/all-hands-workspace";
+import { getDb } from "@/db/client";
+import { syncRuns, teamworkConnections } from "@/db/schema";
 import { AppShell } from "@/components/app-shell";
-import { MeetingWorkspace } from "@/components/meeting-workspace";
 import { getMeetingWorkspaceData } from "@/lib/reporting/meeting-workspace-data";
 import { meetingProjectGroup } from "@/lib/reporting/mmm-report";
 import { projectDisplayName } from "@/lib/reporting/project-number";
@@ -9,11 +11,14 @@ import { getAgendaNotes } from "@/lib/all-hands/all-hands-data";
 import { emailSummary, keyNumbersLine, withoutPeople } from "@/lib/all-hands/meeting";
 import { getMeeting, loadAgendaNumbers } from "@/lib/all-hands/meeting-data";
 import { hubspotPipelineUrl } from "@/lib/all-hands/settings";
-import { getAllHandsSettings } from "@/lib/all-hands/settings-data";
+import { getAllHandsSettings, getTeamMembers } from "@/lib/all-hands/settings-data";
+import { initialsLookup } from "@/lib/all-hands/calendar-data";
 import { roleAllows } from "@/lib/auth/authorization";
 import { requireUser } from "@/lib/auth/session";
 import { dateLabel, easternIsoDate, reportingTimestamp } from "@/lib/reporting/format";
+import { syncFreshness, timeAgo } from "@/lib/reporting/sync-freshness";
 import styles from "./all-hands.module.css";
+import { ProjectPulse } from "./project-pulse";
 import { CalendarSection, Glance, Pipeline, Utilization, WeekAhead, Wins } from "./sections";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +28,40 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 function defaultWeek(today: string): string {
   const day = new Date(`${today}T00:00:00.000Z`).getUTCDay();
   return day === 0 || day === 6 ? addWeeks(mondayOf(today), 1) : mondayOf(today);
+}
+
+/** Numbers older than this are shown as "Out of date" rather than as real figures. */
+const OUT_OF_DATE_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * When Teamwork last synced, so the room can trust the numbers (or see that it should not).
+ * Missing data is said plainly, never shown as zero.
+ */
+async function teamworkFreshness(now: Date) {
+  const db = getDb();
+  const [[connection], [latestRun]] = await Promise.all([
+    db
+      .select({ lastSyncAt: teamworkConnections.lastSyncAt })
+      .from(teamworkConnections)
+      .where(eq(teamworkConnections.isActive, true))
+      .limit(1),
+    db
+      .select({ status: syncRuns.status })
+      .from(syncRuns)
+      .orderBy(desc(syncRuns.startedAt))
+      .limit(1),
+  ]);
+  const last = connection?.lastSyncAt ? new Date(connection.lastSyncAt) : null;
+  const fresh = syncFreshness(last, latestRun?.status ?? null, now);
+  const outOfDate = !last || now.getTime() - last.getTime() > OUT_OF_DATE_MS;
+  const text = !last
+    ? "Teamwork has not synced yet, so Teamwork numbers are not shown."
+    : fresh === "running"
+      ? `Teamwork is syncing now · last finished ${timeAgo(last, now)} (${reportingTimestamp(last)})`
+      : fresh === "current"
+        ? `Teamwork synced ${timeAgo(last, now)} (${reportingTimestamp(last)})`
+        : `Teamwork last synced ${timeAgo(last, now)} (${reportingTimestamp(last)}) · numbers may be out of date`;
+  return { text, stale: fresh !== "current" && fresh !== "running", outOfDate };
 }
 
 /** Text for the printed page footer; quotes and backslashes can't break the CSS string. */
@@ -37,7 +76,11 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   const weekStart = requested ?? defaultWeek(easternIsoDate());
   const canSeePeople = roleAllows(session.user.role, "MANAGER");
   const isAdmin = roleAllows(session.user.role, "ADMIN");
-  const settings = await getAllHandsSettings();
+  const [settings, team] = await Promise.all([getAllHandsSettings(), getTeamMembers()]);
+  // Host initials to full names (from team settings), so the room sees a person, not a code.
+  const initialsFor = initialsLookup(team, settings);
+  const hostNames: Record<string, string> = {};
+  for (const member of team) hostNames[initialsFor(member.id, member.name)] = member.name;
 
   // Outstanding work is live, so it shows for this week and weeks ahead, not past meetings.
   const showOutstanding = weekStart >= mondayOf(easternIsoDate());
@@ -48,7 +91,9 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   ]);
   // A held meeting shows its snapshot, not recalculated live numbers.
   const snapshot = meeting?.snapshot ?? null;
-  const live = snapshot ? null : await loadAgendaNumbers(weekStart, settings);
+  const [live, freshness] = snapshot
+    ? [null, null]
+    : await Promise.all([loadAgendaNumbers(weekStart, settings), teamworkFreshness(new Date())]);
   const allNumbers = snapshot ? snapshot.numbers : live!.numbers;
   const numbers = canSeePeople ? allNumbers : withoutPeople(allNumbers);
   const placed = numbers.calendar;
@@ -134,6 +179,9 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
             canUnlock: isAdmin,
           }}
           keyNumbers={keyNumbersLine(numbers)}
+          pipelineOk={numbers.pipeline.ok}
+          hostNames={hostNames}
+          freshness={freshness ? { text: freshness.text, stale: freshness.stale } : null}
           emailSubject={email.subject}
           emailBody={email.body}
           glance={
@@ -141,6 +189,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
               highlights={numbers.highlights}
               utilization={numbers.utilization}
               pipeline={numbers.pipeline}
+              outOfDate={freshness?.outOfDate ?? false}
             />
           }
           wins={<Wins highlights={numbers.highlights} pipeline={numbers.pipeline} />}
@@ -174,16 +223,11 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           projectSuggestions={projectSuggestions}
           outstanding={
             outstanding ? (
-              <MeetingWorkspace
-                embedded
+              // One line per project for the room; the task-level list lives on Company Overview.
+              <ProjectPulse
                 projects={outstanding.projects}
-                window={outstanding.window}
-                teamworkBase={outstanding.teamworkBase}
                 reportingIssues={outstanding.reportingIssues}
-                // Company-wide (hosting) issues belong on Reporting Issues, not the meeting.
-                companyIssues={[]}
-                isAdmin={isAdmin}
-                userId={session.user.id}
+                fullListHref="/dashboard#meeting"
               />
             ) : null
           }
