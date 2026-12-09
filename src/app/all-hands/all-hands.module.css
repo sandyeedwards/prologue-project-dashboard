@@ -1370,13 +1370,6 @@ a.tile:hover {
 :global(:root[data-theme="dark"]) .agendaBar a[data-state="todo"] b {
   color: #10151c;
 }
-.agendaBar a small[data-status="empty"] {
-  color: var(--ah-action);
-  font-weight: 600;
-}
-.agendaBar a small[data-status="filled"] {
-  color: var(--ah-secondary);
-}
 .agendaBar a:hover {
   border-color: var(--ah-border-strong);
   background: var(--ah-subtle);
@@ -1884,4 +1877,661 @@ a.tile[href^="#section-"]:hover {
   .blockBody[hidden] {
     display: contents;
   }
+}
+
+/* ---------- Wayfinding colour (owner request, Dec 9, 2026) ----------
+   Three colours, one job each, so the agenda reads as a path: teal = ready or covered, amber =
+   still to fill in, blue = where you are now. Everything else stays neutral. Words and icons still
+   carry every state; colour only helps the eye find them. */
+.workspace {
+  --ah-done: #0f766e;
+  --ah-done-tint: #e6f4f1;
+  --ah-todo: #8a5a00;
+  --ah-todo-tint: #fdf6e7;
+  --ah-todo-line: #f1d9a6;
+}
+:global(:root[data-theme="dark"]) .workspace {
+  --ah-done: #5cc9b8;
+  --ah-done-tint: #12302c;
+  --ah-todo: #f5b45f;
+  --ah-todo-tint: #2c2210;
+  --ah-todo-line: #5a4320;
+}
+
+/* Number badges, in the bar, on each section and in Up next. */
+.agendaBar a[data-state="ready"] b,
+.block[data-state="ready"] .number,
+.upNext b[data-state="ready"] {
+  border-color: var(--ah-done);
+  color: var(--ah-done);
+  background: var(--ah-done-tint);
+}
+.agendaBar a[data-state="covered"] b,
+.block[data-state="covered"] .number,
+.upNext b[data-state="covered"] {
+  border-color: var(--ah-done);
+  color: var(--surface);
+  background: var(--ah-done);
+}
+.agendaBar a[data-state="todo"] b,
+.block[data-state="todo"] .number,
+.upNext b[data-state="todo"] {
+  border-color: var(--ah-todo);
+  color: var(--surface);
+  background: var(--ah-todo);
+}
+:global(:root[data-theme="dark"]) .agendaBar a[data-state="todo"] b,
+:global(:root[data-theme="dark"]) .block[data-state="todo"] .number,
+:global(:root[data-theme="dark"]) .upNext b[data-state="todo"],
+:global(:root[data-theme="dark"]) .agendaBar a[data-state="covered"] b,
+:global(:root[data-theme="dark"]) .block[data-state="covered"] .number,
+:global(:root[data-theme="dark"]) .upNext b[data-state="covered"] {
+  color: #10151c;
+}
+
+/* Status words in the same colours. */
+.block[data-state="todo"] .blockStatus {
+  color: var(--ah-todo);
+}
+.block[data-state="ready"] .blockStatus,
+.block[data-state="covered"] .blockStatus {
+  color: var(--ah-done);
+}
+/* A section still to fill in gets a warm header, so it is easy to spot while scrolling. */
+.block[data-state="todo"] .blockHeader {
+  border-bottom-color: var(--ah-todo-line);
+  background: var(--ah-todo-tint);
+}
+
+/* You are here: the chip for the section on screen (or being presented) in Action Blue. */
+.agendaBar a[aria-current] {
+  border-color: var(--ah-action);
+  color: var(--ah-action);
+  background: var(--ah-tint);
+  font-weight: 600;
+}
+
+/* Ready count with a small teal meter. */
+.readyCount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.readyMeter {
+  display: inline-block;
+  width: 3.5rem;
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ah-bar-track);
+}
+.readyMeter > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ah-done);
+}
+
+/* Up next: the last line of each section points down the agenda. */
+.upNext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin: 0.15rem -1.1rem -1.1rem;
+  padding: 0.6rem 1.1rem;
+  border-top: 1px solid var(--ah-line);
+  color: var(--ah-ink);
+  background: var(--ah-subtle);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.upNext > span {
+  color: var(--ah-placeholder);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.upNext b {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid var(--ah-border-strong);
+  border-radius: 50%;
+  color: var(--ah-ink);
+  background: var(--surface);
+  font-size: 0.72rem;
+}
+.upNext strong {
+  color: var(--ah-action);
+}
+.upNext small {
+  color: var(--ah-placeholder);
+  font-size: 0.75rem;
+}
+.upNext svg {
+  margin-left: auto;
+  color: var(--ah-action);
+}
+.upNext:hover {
+  background: var(--ah-tint);
+}
+.upNext:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.upNext:focus-visible {
+  outline: 2px solid var(--ah-brand);
+  outline-offset: -2px;
+}
+.workspace[data-presenting="true"] .upNext {
+  display: none;
+}
+
+/* Presenter bar: what comes after this section, quieter than the timer. */
+.presenter .presenterNext {
+  color: var(--ds-nav-text, #e6ecf5);
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+@media print {
+  .upNext,
+  .readyMeter {
+    display: none;
+  }
+}
+
+/* The agenda bar sticks below the app header (heights measured into --ah-sticky-top and
+   --ah-bar-height), and sections
+   scroll into place below both. */
+.agendaBar {
+  top: calc(var(--ah-sticky-top, 0px) + 0.4rem);
+}
+.block {
+  scroll-margin-top: calc(var(--ah-sticky-top, 0px) + var(--ah-bar-height, 3.5rem) + 1rem);
+}
+
+/* ---------- Honest status (Dec 9, 2026) ---------- */
+/* Teamwork freshness under the title; amber with a clock when the numbers may be old. */
+.freshness {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  color: var(--ah-placeholder);
+  font-size: 0.8rem;
+}
+.freshness[data-stale="true"] {
+  color: var(--ah-todo);
+  font-weight: 600;
+}
+.freshness[data-stale="true"]::before {
+  content: "";
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 30% / 2px 35% no-repeat,
+    linear-gradient(currentColor, currentColor) 62% 50% / 30% 2px no-repeat;
+}
+
+/* Review carried items and Walk through by hand: amber outline, lighter than To fill in. */
+.agendaBar a[data-state="review"] b,
+.block[data-state="review"] .number,
+.upNext b[data-state="review"],
+.agendaBar a[data-state="manual"] b,
+.block[data-state="manual"] .number,
+.upNext b[data-state="manual"] {
+  border-color: var(--ah-todo);
+  color: var(--ah-todo);
+  background: var(--ah-todo-tint);
+}
+.block[data-state="review"] .blockStatus,
+.block[data-state="manual"] .blockStatus,
+.agendaBar a small[data-state="todo"],
+.agendaBar a small[data-state="review"],
+.agendaBar a small[data-state="manual"] {
+  color: var(--ah-todo);
+  font-weight: 600;
+}
+.agendaBar a small[data-state="ready"],
+.agendaBar a small[data-state="covered"] {
+  color: var(--ah-done);
+}
+
+/* Finish meeting: teal and labelled, so it never reads as one more Next. The second click is
+   the one that records the meeting, and says so. */
+.presenter .finishButton {
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--ah-done);
+}
+.presenter .finishButton:hover:not(:disabled) {
+  color: #ffffff;
+  background: var(--ah-done);
+  filter: brightness(1.1);
+}
+.presenter .finishButton[data-confirm="true"] {
+  color: var(--ah-done);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--ah-done);
+}
+:global(:root[data-theme="dark"]) .presenter .finishButton {
+  color: #10151c;
+}
+:global(:root[data-theme="dark"]) .presenter .finishButton[data-confirm="true"] {
+  color: #0f766e;
+}
+
+/* ---------- Active projects (Project updates): one line per project ----------
+   Status follows the agenda colours: Needs action amber filled, Review amber outline, On track
+   teal. Budget uses the Profit Forecast cost colour; over budget switches to the loss red hatch.
+   Overdue keeps Overdue Red, the one place red belongs. */
+.pulse {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.pulseHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+}
+.pulseHead h3 {
+  margin: 0;
+}
+.pulseHead p {
+  margin: 0;
+  color: var(--ah-secondary);
+  font-size: 0.85rem;
+}
+.pulseHead p strong {
+  color: var(--ah-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pulseFull {
+  margin-left: auto;
+  color: var(--ah-action);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pulseTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.pulseTable thead th {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--ah-border-strong);
+  color: var(--ah-placeholder);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+.pulseTable tbody th,
+.pulseTable td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid var(--ah-line);
+  text-align: left;
+  vertical-align: top;
+}
+.pulseTable tbody th {
+  font-weight: 600;
+}
+.pulseTable tbody th a {
+  color: var(--ah-ink);
+  text-decoration: none;
+}
+.pulseTable tbody th a:hover {
+  color: var(--ah-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pulseTable small {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--ah-placeholder);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.pulseStatus {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--ah-done);
+  border-radius: 999px;
+  color: var(--ah-done);
+  background: var(--ah-done-tint);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pulseStatus[data-group="review"] {
+  border-color: var(--ah-todo);
+  color: var(--ah-todo);
+  background: var(--ah-todo-tint);
+}
+.pulseStatus[data-group="action"] {
+  border-color: var(--ah-todo);
+  color: var(--surface);
+  background: var(--ah-todo);
+}
+:global(:root[data-theme="dark"]) .pulseStatus[data-group="action"] {
+  color: #10151c;
+}
+.pulseQuiet {
+  color: var(--ah-placeholder);
+}
+.pulseBudget {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+.pulseMeter {
+  display: inline-block;
+  width: 5rem;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ah-bar-track);
+}
+.pulseMeter > span {
+  display: block;
+  height: 100%;
+  background: var(--ds-series-cost);
+}
+.pulseBudget[data-over="true"] .pulseMeter > span {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 4px,
+    var(--pf-loss-gap) 4px 8px
+  );
+}
+.pulseBudget[data-over="true"] > span:last-child {
+  color: var(--pf-loss-text);
+  font-weight: 700;
+}
+.pulseProfit {
+  color: var(--pf-profit-text);
+  font-weight: 700;
+}
+.pulseProfit[data-loss="true"] {
+  color: var(--pf-loss-text);
+}
+/* Phones: each project becomes a small stacked card instead of a wide table. */
+@media (max-width: 700px) {
+  .pulseTable thead {
+    display: none;
+  }
+  .pulseTable,
+  .pulseTable tbody,
+  .pulseTable tr,
+  .pulseTable th,
+  .pulseTable td {
+    display: block;
+  }
+  .pulseTable tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--ah-line);
+  }
+  .pulseTable tbody th {
+    grid-column: 1 / -1;
+  }
+  .pulseTable tbody th,
+  .pulseTable td {
+    padding: 0;
+    border: 0;
+  }
+  .pulseFull {
+    margin-left: 0;
+  }
+}
+
+/* ---------- Presenting for the room (Dec 9, 2026) ----------
+   The TV shows the agenda's content, not the tools used to prepare it: no status words, hints,
+   suggestions, quick add, "Nothing this week" buttons, save status or ready count. Lists turn
+   into read-only text (in the component); action items stay editable for decisions made live. */
+.workspace[data-presenting="true"] .blockStatus,
+.workspace[data-presenting="true"] .sectionHint,
+.workspace[data-presenting="true"] .quickAdd,
+.workspace[data-presenting="true"] .quickAddMessage,
+.workspace[data-presenting="true"] .earlierNotes,
+.workspace[data-presenting="true"] .fallbackDetail,
+.workspace[data-presenting="true"] .readyCount,
+.workspace[data-presenting="true"] .saveStatus,
+.workspace[data-presenting="true"] .nothingButton {
+  display: none;
+}
+.workspace[data-presenting="true"] .readOnlyList {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+/* The agenda bar and the presenter controls grow with the section, so the room can read where
+   the meeting is and how long is left, not only the active card. */
+.workspace[data-presenting="true"] .presenter span {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+@media screen and (min-width: 1280px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.15;
+  }
+}
+@media screen and (min-width: 1600px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.3;
+  }
+}
+@media screen and (min-width: 1800px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.45;
+  }
+}
+@media screen and (min-width: 2400px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.7;
+  }
+}
+
+/* Presenting: preparation states (to fill in, review, by hand) are for the team before Monday,
+   not the room. The bar keeps only covered (teal) and the current section (blue ring). */
+.workspace[data-presenting="true"] .agendaBar a small:not([data-state="covered"]) {
+  display: none;
+}
+.workspace[data-presenting="true"]
+  .agendaBar
+  a:is([data-state="todo"], [data-state="review"], [data-state="manual"])
+  b,
+.workspace[data-presenting="true"]
+  .block:is([data-state="todo"], [data-state="review"], [data-state="manual"])
+  .number {
+  border-color: var(--ah-border-strong);
+  color: var(--ah-ink);
+  background: var(--surface);
+}
+.workspace[data-presenting="true"] .block[data-state="todo"] .blockHeader {
+  border-bottom-color: var(--ah-line);
+  background: transparent;
+}
+
+/* ---------- Refined look (critique step 4, Dec 9 2026) ----------
+   Calm and consistent: one corner radius for controls, one for cards; the host is a person in
+   navy rather than an Action Blue block (Action Blue stays for things you can click); figure
+   tiles keep their own height and show they open a section; Up next is a light link, not a band. */
+.workspace {
+  --ah-radius-control: 6px;
+  --ah-radius-card: 10px;
+  --ah-host: #0b1f3a;
+  --ah-host-ink: #ffffff;
+}
+:global(:root[data-theme="dark"]) .workspace {
+  --ah-host: #24466e;
+  --ah-host-ink: #ffffff;
+}
+
+/* Shapes: cards 10px, controls 6px; chips, pills and round badges keep their own shape. */
+.workspace .pageHeader,
+.workspace .hostCard,
+.workspace .tile,
+.workspace .agendaBar,
+.workspace .block,
+.workspace .nextStep,
+.workspace .spotlight,
+.workspace .quickAdd,
+.workspace .day,
+.workspace .greatWeek,
+.workspace .winStats li,
+.workspace .unavailable,
+.workspace .printTip,
+.workspace .peoplePicker > div {
+  border-radius: var(--ah-radius-card);
+}
+.workspace .primaryButton,
+.workspace .ghostButton,
+.workspace .settingsLink,
+.workspace .goTo,
+.workspace .addButton,
+.workspace .nothingButton,
+.workspace .remove,
+.workspace .carried button,
+.workspace .suggestions button,
+.workspace .hostOverride input,
+.workspace .list input[type="text"],
+.workspace .actionItems input[type="text"],
+.workspace .quickAdd input,
+.workspace .peoplePicker summary,
+.workspace .entryTools button,
+.workspace .hostBadge {
+  border-radius: var(--ah-radius-control);
+}
+
+/* Host: initials in navy with the full name beside them. */
+.hostIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0.15rem 0;
+}
+.workspace .hostBadge {
+  color: var(--ah-host-ink);
+  background: var(--ah-host);
+}
+.hostName {
+  color: var(--ah-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.workspace .spotlight strong {
+  color: var(--ah-host-ink);
+  background: var(--ah-host);
+}
+.spotlightName {
+  color: var(--ah-ink);
+  font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+}
+
+/* Figure tiles: their own height, and a small chevron that says "opens a section". */
+.hero,
+.glance {
+  align-items: start;
+}
+.workspace a.tile {
+  position: relative;
+  padding-right: 1.8rem;
+}
+.workspace a.tile::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  right: 0.9rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--ah-placeholder);
+  border-right: 2px solid var(--ah-placeholder);
+  transform: rotate(45deg);
+}
+.workspace a.tile:hover {
+  border-color: var(--ah-action);
+  background: var(--surface);
+}
+.workspace a.tile:hover::after {
+  border-color: var(--ah-action);
+}
+.workspace a.tile:focus-visible {
+  outline: 2px solid var(--ah-brand);
+  outline-offset: 2px;
+}
+
+/* Up next: a quiet right-aligned link at the end of the section, not a third band. */
+.workspace .upNext {
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0.2rem 0 0;
+  border-top: 0;
+  background: transparent;
+}
+.workspace .upNext svg {
+  margin-left: 0;
+}
+.workspace .upNext:hover {
+  background: transparent;
+}
+
+/* The current chip: an Action Blue ring around its usual colours, so state stays readable. */
+.workspace .agendaBar a[aria-current] {
+  border-color: var(--ah-action);
+  box-shadow: 0 0 0 1px var(--ah-action);
+  color: var(--ah-ink);
+  background: var(--surface);
+}
+
+/* Phones: a collapsed section is just its header (no empty strip under it). */
+.workspace .block:has(> .blockBody[hidden]) {
+  gap: 0;
+  padding-bottom: 0;
+}
+.workspace .block:has(> .blockBody[hidden]) .blockHeader {
+  border-bottom: 0;
+}
+
+/* Phones and tablets: every control is at least 44px tall. */
+@media (max-width: 820px) {
+  .workspace .agendaBar a,
+  .workspace .primaryButton,
+  .workspace .ghostButton,
+  .workspace .settingsLink,
+  .workspace .addButton,
+  .workspace .nothingButton,
+  .workspace .carried button,
+  .workspace .suggestions button,
+  .workspace .hostOverride input,
+  .workspace .upNext {
+    min-height: 44px;
+  }
+  .workspace .agendaBar ol {
+    gap: 0.4rem;
+  }
+}
+
+/* Dark mode: the older Action Blue badge rules set dark text; the navy host keeps white text. */
+:global(:root[data-theme="dark"]) .workspace .hostBadge,
+:global(:root[data-theme="dark"]) .workspace .spotlight strong {
+  color: var(--ah-host-ink);
 }

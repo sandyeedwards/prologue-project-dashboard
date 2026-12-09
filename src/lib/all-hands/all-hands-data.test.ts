@@ -76,7 +76,7 @@ describe("All-Hands shows Outstanding work, not the old MMM page", () => {
     path.join(root, "src/components/all-hands-workspace.tsx"),
   ].filter((file) => !file.endsWith(".test.ts"));
 
-  it("embeds the Outstanding work list but never links to the old MMM page", () => {
+  it("shows one line per project, links to the full list, and never to the old MMM page", () => {
     for (const file of files) {
       const source = readFileSync(file, "utf8");
       expect(source, file).not.toMatch(/mmm-data|mmm\.module\.css/);
@@ -84,6 +84,8 @@ describe("All-Hands shows Outstanding work, not the old MMM page", () => {
       expect(source, file).not.toMatch(/["'`]\/mmm["'`?#]/);
     }
     const page = readFileSync(path.join(root, "src/app/all-hands/page.tsx"), "utf8");
-    expect(page).toContain("<MeetingWorkspace");
+    // A compact Active projects table in the meeting; the task-level list is on Company Overview.
+    expect(page).toContain("<ProjectPulse");
+    expect(page).toContain('fullListHref="/dashboard#meeting"');
   });
 });
