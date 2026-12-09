@@ -2680,8 +2680,10 @@ small {
    Owner decision, Dec 7, 2026: an exception to Charts Stay Quiet. Current cost dark orange,
    estimated remaining cost light orange with hatching, projected profit teal, projected loss red
    with hatching, provisional profit amber hatching. Scoped to the Profit Forecast component
-   (Overview, Operational Performance, project pages); every other chart stays quiet. */
-:root .portfolio-composition {
+   (Overview, Operational Performance, project pages); every other chart stays quiet.
+   Owner decision, Dec 9, 2026: the project list (.forecast-palette) uses the same colours. */
+:root .portfolio-composition,
+:root .forecast-palette {
   --ds-series-revenue: #2563c9;
   --ds-series-cost: #c2410c;
   --ds-series-remaining: #f5b971;

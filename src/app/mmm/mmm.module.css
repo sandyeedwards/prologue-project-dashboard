@@ -1,5 +1,6 @@
-/* MMM keeps colour for progress bars and the overdue count only. Status is said in words and
-   shown by grouping and order. */
+/* Status is said in words and shown by grouping and order. Bars use the Profit Forecast colours
+   (the forecast-palette class on the workspace): cost dark orange, logged time blue, remaining
+   estimate light orange hatching, over estimate red hatching, tasks done teal. */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -12,6 +13,19 @@
   /* Was used but never defined, so dark mode fell back to the light grey (2.75:1). */
   --mmm-muted: var(--ds-text-muted);
   --mmm-accent: var(--ds-accent);
+  --mmm-done: var(--ds-series-profit);
+  --mmm-cost: var(--ds-series-cost);
+  --mmm-logged: var(--ds-series-revenue);
+  --mmm-remaining: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-remaining) 0 4px,
+    var(--pf-remaining-gap) 4px 8px
+  );
+  --mmm-over: repeating-linear-gradient(
+    -45deg,
+    var(--ds-series-loss) 0 4px,
+    var(--pf-loss-gap) 4px 8px
+  );
   --mmm-overdue: var(--dm-text-v-ds-bad, var(--ds-bad));
 }
 .workspace > *,
@@ -103,12 +117,12 @@
   height: 0.55rem;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--ds-border);
+  background: var(--mmm-remaining);
 }
 .costBar > span {
   display: block;
   height: 100%;
-  background: var(--mmm-accent);
+  background: var(--mmm-cost);
 }
 .forecastNote {
   margin: 0;
@@ -183,7 +197,7 @@
   width: 100%;
   max-width: 8rem;
   height: 0.45rem;
-  accent-color: var(--mmm-accent);
+  accent-color: var(--mmm-done);
 }
 .projectName {
   min-width: 0;
@@ -381,17 +395,13 @@
   vertical-align: -0.02rem;
 }
 .groupLegend [data-key="logged"]::before {
-  background: var(--ds-accent);
+  background: var(--mmm-logged);
 }
 .groupLegend [data-key="over"]::before {
-  background: var(--ds-series-cost);
+  background: var(--mmm-over);
 }
 .groupLegend [data-key="remaining"]::before {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--ds-series-remaining) 0 3px,
-    var(--ds-surface) 3px 6px
-  );
+  background: var(--mmm-remaining);
 }
 .groupLegend [data-key="marker"]::before {
   width: 2px;
@@ -434,7 +444,7 @@
 .groupTasks > span {
   display: block;
   height: 100%;
-  background: var(--ds-text-muted);
+  background: var(--mmm-done);
 }
 .groupTrack {
   grid-area: track;
@@ -451,17 +461,13 @@
 .groupLogged {
   left: 0;
   border-radius: 0.3rem 0 0 0.3rem;
-  background: var(--ds-accent);
+  background: var(--mmm-logged);
 }
 .groupOver {
-  background: var(--ds-series-cost);
+  background: var(--mmm-over);
 }
 .groupRemaining {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--ds-series-remaining) 0 4px,
-    var(--ds-surface) 4px 8px
-  );
+  background: var(--mmm-remaining);
 }
 .groupMarker {
   top: -0.2rem !important;
@@ -854,11 +860,11 @@
 }
 .projectSummary progress::-webkit-progress-value {
   border-radius: 999px;
-  background: var(--mmm-accent);
+  background: var(--mmm-done);
 }
 .projectSummary progress::-moz-progress-bar {
   border-radius: 999px;
-  background: var(--mmm-accent);
+  background: var(--mmm-done);
 }
 .groupHeading {
   margin: 0.6rem 0 0.2rem;
