@@ -911,7 +911,7 @@ textarea {
 /* Provisional profit is a known subtotal, not a confirmed result; missing profit is neutral. */
 .portfolio-composition__hero-metrics .is-provisional strong,
 .portfolio-composition__outcome.is-provisional strong {
-  color: var(--dm-text-8a5a00, #8a5a00);
+  color: var(--dm-text-c2410c, #c2410c);
 }
 .portfolio-composition__hero-metrics .is-missing strong,
 .portfolio-composition__outcome.is-missing strong {
@@ -2122,7 +2122,7 @@ textarea {
 }
 
 .compare-profitability-rows__status--watch {
-  color: var(--dm-text-80560a, #80560a);
+  color: var(--dm-text-c2410c, #c2410c);
   background: var(--dm-bg-fff3d8, #fff3d8);
 }
 
@@ -2302,7 +2302,7 @@ textarea {
 .compare-register__money.is-provisional strong,
 .project-table__money--provisional strong,
 .project-outcome-summary__margin--provisional strong {
-  color: var(--dm-text-8a5a00, #8a5a00);
+  color: var(--dm-text-c2410c, #c2410c);
 }
 .compare-register__money.is-missing strong,
 .project-table__money--missing strong {
@@ -7289,7 +7289,7 @@ textarea {
 
 /* Hosting: a positive result that rests on estimates or provisional bills is not confirmed. */
 .hosting-value--provisional {
-  color: var(--dm-text-8a5a00, #8a5a00);
+  color: var(--dm-text-c2410c, #c2410c);
 }
 
 /* Reporting charts: provisional profit is amber, missing values are grey, green only when confirmed. */

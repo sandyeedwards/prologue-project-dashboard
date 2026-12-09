@@ -1373,7 +1373,7 @@ small {
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--dm-border-f1d39a, #f1d39a);
   border-radius: 8px;
-  color: var(--dm-text-8a5300, #8a5300);
+  color: var(--dm-text-c2410c, #c2410c);
   background: var(--dm-bg-fffaf0, #fffaf0);
   font-size: 0.875rem;
 }
@@ -1770,7 +1770,7 @@ small {
 }
 :root .payroll-sync--stale {
   border-color: var(--dm-border-f1d39a, #f1d39a);
-  color: var(--dm-text-8a5300, #8a5300);
+  color: var(--dm-text-c2410c, #c2410c);
   background: var(--dm-bg-fffaf0, #fffaf0);
 }
 :root .payroll-warning {
@@ -1778,7 +1778,7 @@ small {
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--dm-border-f1d39a, #f1d39a);
   border-radius: 8px;
-  color: var(--dm-text-8a5300, #8a5300);
+  color: var(--dm-text-c2410c, #c2410c);
   background: var(--dm-bg-fffaf0, #fffaf0);
   font-size: 0.875rem;
 }
@@ -2696,7 +2696,7 @@ small {
   --pf-loss-text: #b42318;
   --pf-provisional: var(--dm-bg-f6e3b8, #f6e3b8);
   --pf-provisional-gap: var(--dm-bg-fdf3dc, #fdf3dc);
-  --pf-provisional-text: #8a5a00;
+  --pf-provisional-text: #c2410c;
 }
 
 :root .portfolio-composition .portfolio-composition__remaining,
