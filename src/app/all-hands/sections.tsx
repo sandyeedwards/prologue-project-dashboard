@@ -77,11 +77,17 @@ export function Glance({
   highlights,
   utilization,
   pipeline,
+  outOfDate = false,
 }: {
   highlights: WeekHighlights | null;
   utilization: UtilizationSnapshot | null;
   pipeline: PipelineState;
+  /** Teamwork has not synced for over a day: say so instead of showing old numbers as current. */
+  outOfDate?: boolean;
 }) {
+  // Teamwork figures read "Out of date" when the last sync is too old, so a stale zero never
+  // looks like a real one; HubSpot reads "Unavailable" when it could not load.
+  const teamwork = (value: string | null) => (outOfDate ? "Out of date" : (value ?? "Not set"));
   const trend =
     utilization && utilization.priorTotalMinutes
       ? ((utilization.totalMinutes - utilization.priorTotalMinutes) /
@@ -93,35 +99,37 @@ export function Glance({
     <div className={styles.glance}>
       <Tile
         label="Hours logged last week"
-        value={utilization ? hours(utilization.totalMinutes) : "Not set"}
+        value={teamwork(utilization ? hours(utilization.totalMinutes) : null)}
         href="#section-projects"
         note={
-          trend === null
+          trend === null || outOfDate
             ? undefined
             : `${trend >= 0 ? "+" : "−"}${Math.abs(trend).toFixed(0)}% vs week before`
         }
       />
       <Tile
         label="Billable"
-        value={utilization ? percentText(utilization.team.billablePercent) : "Not set"}
+        value={teamwork(utilization ? percentText(utilization.team.billablePercent) : null)}
         href="#section-projects"
         note={
-          utilization && utilization.targetPercent !== null
-            ? `target ${utilization.targetPercent}%`
-            : "billable staff"
+          outOfDate
+            ? undefined
+            : utilization && utilization.targetPercent !== null
+              ? `target ${utilization.targetPercent}%`
+              : "billable staff"
         }
       />
       <Tile
         label="Tasks finished last week"
-        value={highlights ? String(highlights.tasksCompleted) : "Not set"}
+        value={teamwork(highlights ? String(highlights.tasksCompleted) : null)}
         href="#section-wins"
       />
       <Tile
         label="Due this week"
-        value={highlights ? String(highlights.dueThisWeekCount) : "Not set"}
+        value={teamwork(highlights ? String(highlights.dueThisWeekCount) : null)}
         href="#section-calendar"
         note={
-          highlights ? (
+          highlights && !outOfDate ? (
             <>
               <b className={styles.overdue}>{highlights.overdueCount}</b> overdue
             </>
@@ -130,7 +138,7 @@ export function Glance({
       />
       <Tile
         label="Open pipeline"
-        value={open ? compactMoney(open.amount) : "Not set"}
+        value={open ? compactMoney(open.amount) : pipeline.ok ? "Not set" : "Unavailable"}
         href="#section-pipeline"
         note={open ? `${open.deals} open deals` : undefined}
       />
@@ -444,6 +452,9 @@ export function WeekAhead({
 
 /* ---------- Pipeline ---------- */
 
+/** Where the fallback sends people when the company's HubSpot board URL is not configured. */
+const HUBSPOT_HOME = "https://app.hubspot.com/";
+
 export function Pipeline({
   state,
   boardUrl,
@@ -464,9 +475,9 @@ export function Pipeline({
         {/* A friendly fallback for the meeting screen; the reason stays one click away. */}
         <p className={styles.fallback}>
           The pipeline numbers can&apos;t load right now, so this part won&apos;t fill itself.{" "}
-          {boardUrl
-            ? "Walk through the pipeline in HubSpot instead."
-            : "Walk through it in HubSpot instead."}
+          <a href={boardUrl ?? HUBSPOT_HOME} target="_blank" rel="noreferrer">
+            Walk through the pipeline in HubSpot ↗
+          </a>
         </p>
         <details className={styles.fallbackDetail}>
           <summary>Why</summary>

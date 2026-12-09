@@ -1370,13 +1370,6 @@ a.tile:hover {
 :global(:root[data-theme="dark"]) .agendaBar a[data-state="todo"] b {
   color: #10151c;
 }
-.agendaBar a small[data-status="empty"] {
-  color: var(--ah-action);
-  font-weight: 600;
-}
-.agendaBar a small[data-status="filled"] {
-  color: var(--ah-secondary);
-}
 .agendaBar a:hover {
   border-color: var(--ah-border-strong);
   background: var(--ah-subtle);
@@ -1937,11 +1930,9 @@ a.tile[href^="#section-"]:hover {
 }
 
 /* Status words in the same colours. */
-.agendaBar a small[data-status="empty"],
 .block[data-state="todo"] .blockStatus {
   color: var(--ah-todo);
 }
-.agendaBar a small[data-status="filled"],
 .block[data-state="ready"] .blockStatus,
 .block[data-state="covered"] .blockStatus {
   color: var(--ah-done);
@@ -2061,4 +2052,78 @@ a.tile[href^="#section-"]:hover {
 }
 .block {
   scroll-margin-top: calc(var(--ah-sticky-top, 0px) + var(--ah-bar-height, 3.5rem) + 1rem);
+}
+
+/* ---------- Honest status (Dec 9, 2026) ---------- */
+/* Teamwork freshness under the title; amber with a clock when the numbers may be old. */
+.freshness {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0;
+  color: var(--ah-placeholder);
+  font-size: 0.8rem;
+}
+.freshness[data-stale="true"] {
+  color: var(--ah-todo);
+  font-weight: 600;
+}
+.freshness[data-stale="true"]::before {
+  content: "";
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background:
+    linear-gradient(currentColor, currentColor) 50% 30% / 2px 35% no-repeat,
+    linear-gradient(currentColor, currentColor) 62% 50% / 30% 2px no-repeat;
+}
+
+/* Review carried items and Walk through by hand: amber outline, lighter than To fill in. */
+.agendaBar a[data-state="review"] b,
+.block[data-state="review"] .number,
+.upNext b[data-state="review"],
+.agendaBar a[data-state="manual"] b,
+.block[data-state="manual"] .number,
+.upNext b[data-state="manual"] {
+  border-color: var(--ah-todo);
+  color: var(--ah-todo);
+  background: var(--ah-todo-tint);
+}
+.block[data-state="review"] .blockStatus,
+.block[data-state="manual"] .blockStatus,
+.agendaBar a small[data-state="todo"],
+.agendaBar a small[data-state="review"],
+.agendaBar a small[data-state="manual"] {
+  color: var(--ah-todo);
+  font-weight: 600;
+}
+.agendaBar a small[data-state="ready"],
+.agendaBar a small[data-state="covered"] {
+  color: var(--ah-done);
+}
+
+/* Finish meeting: teal and labelled, so it never reads as one more Next. The second click is
+   the one that records the meeting, and says so. */
+.presenter .finishButton {
+  white-space: nowrap;
+  color: #ffffff;
+  background: var(--ah-done);
+}
+.presenter .finishButton:hover:not(:disabled) {
+  color: #ffffff;
+  background: var(--ah-done);
+  filter: brightness(1.1);
+}
+.presenter .finishButton[data-confirm="true"] {
+  color: var(--ah-done);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 2px var(--ah-done);
+}
+:global(:root[data-theme="dark"]) .presenter .finishButton {
+  color: #10151c;
+}
+:global(:root[data-theme="dark"]) .presenter .finishButton[data-confirm="true"] {
+  color: #0f766e;
 }

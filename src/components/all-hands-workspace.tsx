@@ -320,7 +320,8 @@ function ActionItems({
  * What a section needs, stated in words (shared design rules): to fill in, fills itself, ready,
  * or covered in the meeting.
  */
-type SectionState = "todo" | "auto" | "ready" | "covered";
+/** review: only last week's carried items so far; manual: fills itself but its data is down. */
+type SectionState = "todo" | "review" | "manual" | "auto" | "ready" | "covered";
 
 type Piece = "action" | "brand" | "navy";
 const CONFETTI_PIECES: Piece[] = ["action", "brand", "navy"];
@@ -351,14 +352,18 @@ function StateIcon({ state }: { state: SectionState }) {
           "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
           "m15 5 4 4",
         ]
-      : state === "auto"
-        ? [
-            "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
-            "M21 3v5h-5",
-            "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
-            "M8 16H3v5",
-          ]
-        : ["M20 6 9 17l-5-5"];
+      : state === "review"
+        ? ["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5", "M12 7v5l4 2"]
+        : state === "manual"
+          ? ["M15 3h6v6", "M10 14 21 3", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"]
+          : state === "auto"
+            ? [
+                "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8",
+                "M21 3v5h-5",
+                "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16",
+                "M8 16H3v5",
+              ]
+            : ["M20 6 9 17l-5-5"];
   return (
     <svg
       width="16"
@@ -380,6 +385,8 @@ function StateIcon({ state }: { state: SectionState }) {
 
 const STATE_LABEL: Record<SectionState, string> = {
   todo: "To fill in",
+  review: "Review carried items",
+  manual: "Walk through by hand",
   auto: "Fills itself",
   ready: "Ready",
   covered: "Covered",
@@ -444,8 +451,11 @@ type AgendaSection = {
   title: string;
   short: string;
   minutes: number;
-  /** "filled" / "empty" for typed sections; "auto" for sections that fill themselves. */
-  status: "filled" | "empty" | "auto";
+  /**
+   * "filled" / "empty" for typed sections, "review" when only last week's carried items are there,
+   * "auto" for sections that fill themselves and "manual" when that data could not load.
+   */
+  status: "filled" | "empty" | "review" | "auto" | "manual";
   /** What to write, shown under the title of a section people fill in. */
   hint?: string;
   body: ReactNode;
@@ -496,7 +506,13 @@ export function AllHandsWorkspace({
   keyNumbers,
   emailSubject,
   emailBody,
+  pipelineOk = true,
+  freshness = null,
 }: {
+  /** False when the HubSpot pipeline could not load: the section is walked through by hand. */
+  pipelineOk?: boolean;
+  /** When Teamwork last synced, for live weeks; stale when it is out of date. */
+  freshness?: { text: string; stale: boolean } | null;
   weekStart: string;
   weekLabel: string;
   previousWeekHref: string;
@@ -552,6 +568,8 @@ export function AllHandsWorkspace({
   // The furthest section reached while presenting: every section before it has been covered.
   const [reached, setReached] = useState(0);
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
+  // Finishing records the meeting as held, so the last button asks once more before it does.
+  const [confirmFinish, setConfirmFinish] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   // On a phone every section expanded makes a very long page, so sections start collapsed and
   // open with their title. The one named in the address (#section-…) opens by itself.
@@ -689,7 +707,13 @@ export function AllHandsWorkspace({
   const emptyTitles = LIST_SECTIONS.filter((section) => !hasItems(notes[section.key])).map(
     (section) => section.title,
   );
-  const filled = (key: ListSectionKey) => (hasItems(notes[key]) ? "filled" : "empty");
+  // Ready means someone wrote or kept something this week: items carried from last week only
+  // count once they are kept (or ticked done), so "8 of 9 ready" is never a leftover.
+  const filled = (key: ListSectionKey): AgendaSection["status"] => {
+    const items = notes[key];
+    if (hasItems(items.filter((item) => !item.fromWeek))) return "filled";
+    return hasItems(items) ? "review" : "empty";
+  };
   const host = notes.hostOverride.trim() || scheduledHost;
 
   const sections: AgendaSection[] = [
@@ -738,7 +762,7 @@ export function AllHandsWorkspace({
       hint: "Deals to follow up this week, with who will do it.",
       short: "Pipeline",
       minutes: 15,
-      status: "auto",
+      status: pipelineOk ? "auto" : "manual",
       body: (
         <>
           {pipeline}
@@ -807,19 +831,31 @@ export function AllHandsWorkspace({
     },
   ];
   const totalMinutes = sections.reduce((sum, section) => sum + section.minutes, 0);
-  const ready = sections.filter((section) => section.status !== "empty").length;
-  /** Covered: passed while presenting, or the whole agenda once the meeting is marked held. */
+  const ready = sections.filter(
+    (section) => section.status !== "empty" && section.status !== "review",
+  ).length;
+  /**
+   * One state per section, used by the agenda chip, the section header and Up next alike.
+   * Covered: passed in this presentation, or the whole agenda once the meeting is marked held.
+   */
   const stateOf = (index: number): SectionState => {
-    if (meeting.held || index < reached) return "covered";
+    if (meeting.held || (presenting && index < reached)) return "covered";
     const status = sections[index].status;
-    if (status === "empty" && !locked) return "todo";
+    if (!locked && status === "empty") return "todo";
+    if (!locked && status === "review") return "review";
+    if (status === "manual") return "manual";
     return status === "auto" ? "auto" : "ready";
   };
-  const firstEmpty = sections.find((section) => section.status === "empty") ?? null;
+  const needsWork = sections.filter(
+    (section) => section.status === "empty" || section.status === "review",
+  );
   const emptyCount = sections.filter((section) => section.status === "empty").length;
+  const reviewCount = needsWork.length - emptyCount;
+  const firstToDo = needsWork[0] ?? null;
 
   const go = (index: number) => {
     const next = Math.min(Math.max(index, 0), sections.length - 1);
+    setConfirmFinish(false);
     setCurrent(next);
     setReached((furthest) => Math.max(furthest, next));
     setSectionStarted(Date.now());
@@ -935,6 +971,11 @@ export function AllHandsWorkspace({
           <p className={styles.eyebrow}>Monday all-hands · 10:00–11:00 · breakout 11:00–11:30</p>
           <h1>{weekLabel}</h1>
           <p className={styles.savedLine}>{savedLine}</p>
+          {freshness ? (
+            <p className={styles.freshness} data-stale={freshness.stale}>
+              {freshness.text}
+            </p>
+          ) : null}
           {meeting.snapshotLabel ? (
             <p className={styles.snapshotLine}>
               {meeting.snapshotLabel}
@@ -969,6 +1010,7 @@ export function AllHandsWorkspace({
               className={styles.primaryButton}
               onClick={() => {
                 setPresenting((value) => !value);
+                setConfirmFinish(false);
                 setSectionStarted(Date.now());
                 setNow(Date.now());
               }}
@@ -1064,13 +1106,23 @@ export function AllHandsWorkspace({
       </header>
 
       {presenting || meeting.held || locked ? null : (
-        <p className={styles.nextStep} data-ready={emptyCount === 0} role="status">
-          {firstEmpty ? (
+        <p className={styles.nextStep} data-ready={needsWork.length === 0} role="status">
+          {firstToDo ? (
             <>
               <strong>
-                {emptyCount} section{emptyCount === 1 ? "" : "s"} to fill in before the meeting.
+                {[
+                  emptyCount
+                    ? `${emptyCount} section${emptyCount === 1 ? "" : "s"} to fill in`
+                    : null,
+                  reviewCount ? `${reviewCount} with last week’s items to keep or close` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" and ")}{" "}
+                before the meeting.
               </strong>{" "}
-              <a href={`#section-${firstEmpty.id}`}>Fill in {firstEmpty.title} ↓</a>
+              <a href={`#section-${firstToDo.id}`}>
+                {firstToDo.status === "review" ? "Review" : "Fill in"} {firstToDo.title} ↓
+              </a>
             </>
           ) : (
             <>
@@ -1130,12 +1182,17 @@ export function AllHandsWorkspace({
                 <b>{index + 1}</b>
                 <span className={styles.fullName}>{section.title}</span>
                 <span className={styles.shortName}>{section.short}</span>
-                <small data-status={section.status}>
-                  {section.status === "filled"
-                    ? "✓"
-                    : section.status === "empty"
-                      ? "to fill in"
-                      : ""}
+                <small data-state={stateOf(index)}>
+                  {
+                    {
+                      todo: "to fill in",
+                      review: "review",
+                      manual: "by hand",
+                      auto: "",
+                      ready: section.status === "filled" ? "✓" : "",
+                      covered: "✓",
+                    }[stateOf(index)]
+                  }
                 </small>
               </a>
             </li>
@@ -1238,20 +1295,32 @@ export function AllHandsWorkspace({
               {sections[current + 1] ? `Up next: ${sections[current + 1].title}` : "Last section"}
             </small>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              if (current === sections.length - 1) {
+          {current === sections.length - 1 ? (
+            <button
+              type="button"
+              className={styles.finishButton}
+              data-confirm={confirmFinish}
+              onClick={() => {
+                // The week under way is recorded as held, so that takes a second, deliberate click.
+                if (autoHold && !locked && !confirmFinish) {
+                  setConfirmFinish(true);
+                  return;
+                }
+                setConfirmFinish(false);
                 setReached(sections.length);
                 setPresenting(false);
-                // The week under way is recorded as held; notes stay editable.
+                // Notes stay editable after a finish.
                 if (autoHold && !locked) markHeld(false);
                 else setBurst((value) => value + 1);
-              } else go(current + 1);
-            }}
-          >
-            {current === sections.length - 1 ? "Finish ✓" : "Next →"}
-          </button>
+              }}
+            >
+              {confirmFinish ? "Confirm: meeting held ✓" : "Finish meeting"}
+            </button>
+          ) : (
+            <button type="button" onClick={() => go(current + 1)}>
+              Next →
+            </button>
+          )}
         </div>
       ) : null}
     </div>
