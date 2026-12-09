@@ -2666,3 +2666,178 @@ a.tile[href^="#section-"]:hover {
     font-size: 1.4rem;
   }
 }
+
+/* ---------- Motion with a job (Dec 9, 2026) ----------
+   A few considered moments, each carrying information: the presenter's time ribbon, a short
+   crossfade between presented sections, a recap at Finish, carried items that settle once kept,
+   and a reading-progress line on the agenda bar. All of it is off for reduced motion, and the
+   page works the same without it. */
+
+/* Presenter time ribbon: the section's minutes, filling as they pass. */
+.timeRibbon {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 0.3rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 18%);
+}
+.timeRibbon > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #8fcdc4;
+  transition:
+    width 1s linear,
+    background-color 0.4s ease;
+}
+.timeRibbon[data-phase="late"] > span {
+  background: #f5b971;
+}
+.timeRibbon[data-phase="over"] > span {
+  background: repeating-linear-gradient(-45deg, #ff8f86 0 4px, #d9534a 4px 8px);
+}
+
+/* Presenting: the active section is the stage; it crossfades and rises slightly on change. */
+.workspace[data-presenting="true"] .block[data-active="true"] {
+  view-transition-name: ah-stage;
+}
+::view-transition-old(ah-stage) {
+  animation: ah-stage-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(ah-stage) {
+  animation: ah-stage-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ah-stage-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes ah-stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Recap at Finish: one calm line of what the room got through. */
+.recap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ah-done);
+  border-radius: var(--ah-radius-card, 10px);
+  color: var(--ah-ink);
+  background: var(--ah-done-tint);
+  animation: ah-recap-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.recap strong {
+  color: var(--ah-done);
+  font-size: 1.05rem;
+}
+.recap span {
+  color: var(--ah-secondary);
+  font-size: 0.9rem;
+}
+.recap button {
+  margin-left: auto;
+  min-height: 2rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--ah-border-strong);
+  border-radius: var(--ah-radius-control, 6px);
+  color: var(--ah-ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+@keyframes ah-recap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Last week's items sit on a faint amber wash until kept; the wash fades as they settle in. */
+.list li {
+  margin: 0 -0.35rem;
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--ah-radius-control, 6px);
+  transition: background-color 0.6s ease;
+}
+.list li[data-carried="true"] {
+  background: var(--ah-todo-tint);
+}
+
+/* Reading progress: a thin line along the bottom of the sticky agenda bar, filled by scrolling. */
+@supports (animation-timeline: scroll()) {
+  /* Only where the bar is sticky (wider than 820px). */
+  .workspace:not([data-presenting="true"]) .agendaBar::after {
+    content: "";
+    position: absolute;
+    right: 0.75rem;
+    bottom: -1px;
+    left: 0.75rem;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--ah-action);
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: ah-read linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes ah-read {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Layout: on wall screens the presented agenda sits in a centred, readable column instead of
+   stretching edge to edge; the prep page gets a little more air between sections than inside. */
+@media screen and (min-width: 1600px) {
+  .workspace[data-presenting="true"] {
+    max-width: 1480px;
+    margin-inline: auto;
+  }
+}
+.workspace .agenda {
+  gap: 1.15rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeRibbon > span,
+  .list li {
+    transition: none;
+  }
+  .recap {
+    animation: none;
+  }
+  .workspace .agendaBar::after {
+    display: none;
+  }
+  ::view-transition-old(ah-stage),
+  ::view-transition-new(ah-stage) {
+    animation: none;
+  }
+}
+@media print {
+  .recap,
+  .timeRibbon {
+    display: none;
+  }
+  .list li[data-carried="true"] {
+    background: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .workspace .agendaBar::after {
+    display: none;
+  }
+}
