@@ -458,7 +458,7 @@ code {
   background: var(--dm-bg-dff7e9, #dff7e9);
 }
 .coverage-badge--partial {
-  color: var(--dm-text-7a4a00, #7a4a00);
+  color: var(--dm-text-c2410c, #c2410c);
   background: var(--dm-bg-fff0c7, #fff0c7);
 }
 .coverage-badge--missing {
@@ -522,7 +522,7 @@ code {
 }
 
 .table-subvalue--warning {
-  color: var(--dm-text-93600a, #93600a);
+  color: var(--dm-text-c2410c, #c2410c);
   font-weight: 700;
 }
 
@@ -6293,7 +6293,7 @@ body {
 
 .compare-profitability-rows__margin--yellow strong,
 .compare-profitability-rows__tooltip-margin--yellow {
-  color: var(--dm-text-7a4a00, #7a4a00);
+  color: var(--dm-text-c2410c, #c2410c);
 }
 
 .compare-profitability-rows__margin--red strong,
@@ -6843,7 +6843,7 @@ body {
 }
 
 .hosting-basis--estimated {
-  color: var(--dm-text-7b4b05, #7b4b05);
+  color: var(--dm-text-c2410c, #c2410c);
   background: var(--dm-bg-fff0cc, #fff0cc);
 }
 
