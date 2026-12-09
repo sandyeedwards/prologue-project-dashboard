@@ -508,7 +508,10 @@ export function AllHandsWorkspace({
   emailBody,
   pipelineOk = true,
   freshness = null,
+  hostNames = {},
 }: {
+  /** Initials to full names, so the host shows as a person. Missing names show initials only. */
+  hostNames?: Record<string, string>;
   /** False when the HubSpot pipeline could not load: the section is walked through by hand. */
   pipelineOk?: boolean;
   /** When Teamwork last synced, for live weeks; stale when it is out of date. */
@@ -1147,10 +1150,16 @@ export function AllHandsWorkspace({
       <section className={styles.hero} aria-label="This week at a glance">
         <div className={styles.hostCard}>
           <small>Hosting this week</small>
-          <strong className={styles.hostBadge}>{host}</strong>
+          <span className={styles.hostIdentity}>
+            <strong className={styles.hostBadge}>{host}</strong>
+            {hostNames[host.toUpperCase()] ? (
+              <span className={styles.hostName}>{hostNames[host.toUpperCase()]}</span>
+            ) : null}
+          </span>
           <span>
             {notes.hostOverride.trim() ? `Covering for ${scheduledHost} · ` : ""}
             Next week: {nextWeekHost}
+            {hostNames[nextWeekHost] ? ` (${hostNames[nextWeekHost]})` : ""}
           </span>
           <label className={styles.hostOverride}>
             <span>Someone covering?</span>
@@ -1225,7 +1234,13 @@ export function AllHandsWorkspace({
         <section className={styles.spotlight} aria-label="Today's host">
           <small>Good morning, Prologue. Hosting today</small>
           <strong>{host}</strong>
-          <span>Next week: {nextWeekHost}</span>
+          {hostNames[host.toUpperCase()] ? (
+            <span className={styles.spotlightName}>{hostNames[host.toUpperCase()]}</span>
+          ) : null}
+          <span>
+            Next week: {nextWeekHost}
+            {hostNames[nextWeekHost] ? ` (${hostNames[nextWeekHost]})` : ""}
+          </span>
         </section>
       ) : null}
 

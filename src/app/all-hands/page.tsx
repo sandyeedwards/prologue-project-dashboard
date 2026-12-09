@@ -11,7 +11,8 @@ import { getAgendaNotes } from "@/lib/all-hands/all-hands-data";
 import { emailSummary, keyNumbersLine, withoutPeople } from "@/lib/all-hands/meeting";
 import { getMeeting, loadAgendaNumbers } from "@/lib/all-hands/meeting-data";
 import { hubspotPipelineUrl } from "@/lib/all-hands/settings";
-import { getAllHandsSettings } from "@/lib/all-hands/settings-data";
+import { getAllHandsSettings, getTeamMembers } from "@/lib/all-hands/settings-data";
+import { initialsLookup } from "@/lib/all-hands/calendar-data";
 import { roleAllows } from "@/lib/auth/authorization";
 import { requireUser } from "@/lib/auth/session";
 import { dateLabel, easternIsoDate, reportingTimestamp } from "@/lib/reporting/format";
@@ -75,7 +76,11 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
   const weekStart = requested ?? defaultWeek(easternIsoDate());
   const canSeePeople = roleAllows(session.user.role, "MANAGER");
   const isAdmin = roleAllows(session.user.role, "ADMIN");
-  const settings = await getAllHandsSettings();
+  const [settings, team] = await Promise.all([getAllHandsSettings(), getTeamMembers()]);
+  // Host initials to full names (from team settings), so the room sees a person, not a code.
+  const initialsFor = initialsLookup(team, settings);
+  const hostNames: Record<string, string> = {};
+  for (const member of team) hostNames[initialsFor(member.id, member.name)] = member.name;
 
   // Outstanding work is live, so it shows for this week and weeks ahead, not past meetings.
   const showOutstanding = weekStart >= mondayOf(easternIsoDate());
@@ -175,6 +180,7 @@ export default async function AllHandsPage({ searchParams }: { searchParams: Sea
           }}
           keyNumbers={keyNumbersLine(numbers)}
           pipelineOk={numbers.pipeline.ok}
+          hostNames={hostNames}
           freshness={freshness ? { text: freshness.text, stale: freshness.stale } : null}
           emailSubject={email.subject}
           emailBody={email.body}

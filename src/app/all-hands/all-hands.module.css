@@ -2367,3 +2367,171 @@ a.tile[href^="#section-"]:hover {
   border-bottom-color: var(--ah-line);
   background: transparent;
 }
+
+/* ---------- Refined look (critique step 4, Dec 9 2026) ----------
+   Calm and consistent: one corner radius for controls, one for cards; the host is a person in
+   navy rather than an Action Blue block (Action Blue stays for things you can click); figure
+   tiles keep their own height and show they open a section; Up next is a light link, not a band. */
+.workspace {
+  --ah-radius-control: 6px;
+  --ah-radius-card: 10px;
+  --ah-host: #0b1f3a;
+  --ah-host-ink: #ffffff;
+}
+:global(:root[data-theme="dark"]) .workspace {
+  --ah-host: #24466e;
+  --ah-host-ink: #ffffff;
+}
+
+/* Shapes: cards 10px, controls 6px; chips, pills and round badges keep their own shape. */
+.workspace .pageHeader,
+.workspace .hostCard,
+.workspace .tile,
+.workspace .agendaBar,
+.workspace .block,
+.workspace .nextStep,
+.workspace .spotlight,
+.workspace .quickAdd,
+.workspace .day,
+.workspace .greatWeek,
+.workspace .winStats li,
+.workspace .unavailable,
+.workspace .printTip,
+.workspace .peoplePicker > div {
+  border-radius: var(--ah-radius-card);
+}
+.workspace .primaryButton,
+.workspace .ghostButton,
+.workspace .settingsLink,
+.workspace .goTo,
+.workspace .addButton,
+.workspace .nothingButton,
+.workspace .remove,
+.workspace .carried button,
+.workspace .suggestions button,
+.workspace .hostOverride input,
+.workspace .list input[type="text"],
+.workspace .actionItems input[type="text"],
+.workspace .quickAdd input,
+.workspace .peoplePicker summary,
+.workspace .entryTools button,
+.workspace .hostBadge {
+  border-radius: var(--ah-radius-control);
+}
+
+/* Host: initials in navy with the full name beside them. */
+.hostIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0.15rem 0;
+}
+.workspace .hostBadge {
+  color: var(--ah-host-ink);
+  background: var(--ah-host);
+}
+.hostName {
+  color: var(--ah-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.workspace .spotlight strong {
+  color: var(--ah-host-ink);
+  background: var(--ah-host);
+}
+.spotlightName {
+  color: var(--ah-ink);
+  font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+  font-weight: 700;
+}
+
+/* Figure tiles: their own height, and a small chevron that says "opens a section". */
+.hero,
+.glance {
+  align-items: start;
+}
+.workspace a.tile {
+  position: relative;
+  padding-right: 1.8rem;
+}
+.workspace a.tile::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  right: 0.9rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-top: 2px solid var(--ah-placeholder);
+  border-right: 2px solid var(--ah-placeholder);
+  transform: rotate(45deg);
+}
+.workspace a.tile:hover {
+  border-color: var(--ah-action);
+  background: var(--surface);
+}
+.workspace a.tile:hover::after {
+  border-color: var(--ah-action);
+}
+.workspace a.tile:focus-visible {
+  outline: 2px solid var(--ah-brand);
+  outline-offset: 2px;
+}
+
+/* Up next: a quiet right-aligned link at the end of the section, not a third band. */
+.workspace .upNext {
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0.2rem 0 0;
+  border-top: 0;
+  background: transparent;
+}
+.workspace .upNext svg {
+  margin-left: 0;
+}
+.workspace .upNext:hover {
+  background: transparent;
+}
+
+/* The current chip: an Action Blue ring around its usual colours, so state stays readable. */
+.workspace .agendaBar a[aria-current] {
+  border-color: var(--ah-action);
+  box-shadow: 0 0 0 1px var(--ah-action);
+  color: var(--ah-ink);
+  background: var(--surface);
+}
+
+/* Phones: a collapsed section is just its header (no empty strip under it). */
+.workspace .block:has(> .blockBody[hidden]) {
+  gap: 0;
+  padding-bottom: 0;
+}
+.workspace .block:has(> .blockBody[hidden]) .blockHeader {
+  border-bottom: 0;
+}
+
+/* Phones and tablets: every control is at least 44px tall. */
+@media (max-width: 820px) {
+  .workspace .agendaBar a,
+  .workspace .primaryButton,
+  .workspace .ghostButton,
+  .workspace .settingsLink,
+  .workspace .addButton,
+  .workspace .nothingButton,
+  .workspace .carried button,
+  .workspace .suggestions button,
+  .workspace .hostOverride input,
+  .workspace .upNext {
+    min-height: 44px;
+  }
+  .workspace .agendaBar ol {
+    gap: 0.4rem;
+  }
+}
+
+/* Dark mode: the older Action Blue badge rules set dark text; the navy host keeps white text. */
+:global(:root[data-theme="dark"]) .workspace .hostBadge,
+:global(:root[data-theme="dark"]) .workspace .spotlight strong {
+  color: var(--ah-host-ink);
+}
