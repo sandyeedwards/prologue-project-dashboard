@@ -2296,3 +2296,74 @@ a.tile[href^="#section-"]:hover {
     margin-left: 0;
   }
 }
+
+/* ---------- Presenting for the room (Dec 9, 2026) ----------
+   The TV shows the agenda's content, not the tools used to prepare it: no status words, hints,
+   suggestions, quick add, "Nothing this week" buttons, save status or ready count. Lists turn
+   into read-only text (in the component); action items stay editable for decisions made live. */
+.workspace[data-presenting="true"] .blockStatus,
+.workspace[data-presenting="true"] .sectionHint,
+.workspace[data-presenting="true"] .quickAdd,
+.workspace[data-presenting="true"] .quickAddMessage,
+.workspace[data-presenting="true"] .earlierNotes,
+.workspace[data-presenting="true"] .fallbackDetail,
+.workspace[data-presenting="true"] .readyCount,
+.workspace[data-presenting="true"] .saveStatus,
+.workspace[data-presenting="true"] .nothingButton {
+  display: none;
+}
+.workspace[data-presenting="true"] .readOnlyList {
+  font-size: 1.1rem;
+  line-height: 1.5;
+}
+/* The agenda bar and the presenter controls grow with the section, so the room can read where
+   the meeting is and how long is left, not only the active card. */
+.workspace[data-presenting="true"] .presenter span {
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+@media screen and (min-width: 1280px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.15;
+  }
+}
+@media screen and (min-width: 1600px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.3;
+  }
+}
+@media screen and (min-width: 1800px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.45;
+  }
+}
+@media screen and (min-width: 2400px) {
+  .workspace[data-presenting="true"] .agendaBar,
+  .workspace[data-presenting="true"] .presenter {
+    zoom: 1.7;
+  }
+}
+
+/* Presenting: preparation states (to fill in, review, by hand) are for the team before Monday,
+   not the room. The bar keeps only covered (teal) and the current section (blue ring). */
+.workspace[data-presenting="true"] .agendaBar a small:not([data-state="covered"]) {
+  display: none;
+}
+.workspace[data-presenting="true"]
+  .agendaBar
+  a:is([data-state="todo"], [data-state="review"], [data-state="manual"])
+  b,
+.workspace[data-presenting="true"]
+  .block:is([data-state="todo"], [data-state="review"], [data-state="manual"])
+  .number {
+  border-color: var(--ah-border-strong);
+  color: var(--ah-ink);
+  background: var(--surface);
+}
+.workspace[data-presenting="true"] .block[data-state="todo"] .blockHeader {
+  border-bottom-color: var(--ah-line);
+  background: transparent;
+}

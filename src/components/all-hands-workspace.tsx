@@ -96,7 +96,7 @@ function ListInput({
         ))}
       </ul>
     ) : (
-      <p className={styles.muted}>Nothing recorded.</p>
+      <p className={styles.muted}>Nothing this week.</p>
     );
   }
   // An empty list still shows one line with the hint, so it's obvious where to type. It only
@@ -669,7 +669,9 @@ export function AllHandsWorkspace({
       label={label}
       items={notes[key]}
       placeholder={placeholder}
-      readOnly={locked}
+      // Presenting: the room reads the notes as text, not an editor. Action items stay editable,
+      // because they are what the meeting decides.
+      readOnly={locked || presenting}
       onChange={(items) => change(key, items)}
     />
   );
@@ -784,7 +786,7 @@ export function AllHandsWorkspace({
       body: (
         <>
           <h3>Project updates</h3>
-          {locked ? null : (
+          {locked || presenting ? null : (
             <Suggestions
               suggestions={projectSuggestions}
               existing={notes.projectUpdates}
@@ -915,9 +917,19 @@ export function AllHandsWorkspace({
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = bar.getBoundingClientRect().bottom + 24;
+      const ids = sectionIds.split(" ");
+      // At the very bottom the last section is the one you are reading, even if it is short.
+      const atBottom =
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        setHere(ids.at(-1) ?? null);
+        return;
+      }
+      // Otherwise: the last section whose top has passed a line a third of the way down the
+      // screen (never above the agenda bar), so the marker moves as a section fills the view.
+      const line = Math.max(bar.getBoundingClientRect().bottom + 24, window.innerHeight * 0.35);
       let found: string | null = null;
-      for (const id of sectionIds.split(" ")) {
+      for (const id of ids) {
         const element = document.getElementById(`section-${id}`);
         if (element && element.getBoundingClientRect().top <= line) found = id;
       }
