@@ -27,6 +27,16 @@ function percentText(value: number | null): string {
 }
 
 /** A section that could not load, with the next step: shown on the shared meeting screen. */
+/** Teamwork data older than a day: say so where the numbers would be, never show them as now. */
+export function StaleNote({ synced, what }: { synced: string; what: string }) {
+  return (
+    <p className={styles.staleNote}>
+      Out of date: {what} come from the last Teamwork sync ({synced}), so they are not shown as this
+      week&apos;s. Ask an Admin to run a Teamwork sync.
+    </p>
+  );
+}
+
 function Unavailable({ children }: { children: ReactNode }) {
   return (
     <p className={styles.unavailable}>
@@ -164,12 +174,27 @@ function deliverables(tasks: string[]): string[] {
 export function Wins({
   highlights,
   pipeline,
+  stale = null,
 }: {
   highlights: WeekHighlights | null;
   pipeline: PipelineState;
+  /** Last Teamwork sync when it is over a day old: Teamwork activity is not shown as last week's. */
+  stale?: string | null;
 }) {
   if (!highlights) return <Unavailable>Last week&apos;s activity could not be loaded.</Unavailable>;
   const won = pipeline.ok ? pipeline.wonLastWeek : null;
+  if (stale)
+    return (
+      <div className={styles.wins}>
+        <StaleNote synced={stale} what="finished tasks and projects" />
+        {won?.deals.length ? (
+          <p className={styles.greatWeek}>
+            <strong>Great week!</strong> {won.deals.length} deal
+            {won.deals.length === 1 ? "" : "s"} won
+          </p>
+        ) : null}
+      </div>
+    );
   const nothing =
     !highlights.tasksCompleted &&
     !highlights.projectsCompleted.length &&
@@ -331,12 +356,15 @@ export function WeekAhead({
   teamworkBase,
   calendar,
   readOnly = false,
+  stale = null,
 }: {
   weekStart: string;
   highlights: WeekHighlights | null;
   teamworkBase: string | null;
   /** Calendar entries for each day, shown above that day's tasks. */
   calendar: PlacedCalendar["byDay"] | null;
+  /** Last Teamwork sync when it is over a day old: the tasks due may be wrong. */
+  stale?: string | null;
   /** Snapshot view: no confirm/remove buttons. */
   readOnly?: boolean;
 }) {
@@ -363,6 +391,7 @@ export function WeekAhead({
   );
   return (
     <div className={styles.weekAhead}>
+      {stale ? <StaleNote synced={stale} what="the tasks due this week" /> : null}
       <h3>This week: calendar and Teamwork tasks due</h3>
       {!highlights ? (
         <Unavailable>This week&apos;s due dates could not be loaded.</Unavailable>
@@ -643,7 +672,21 @@ function PeopleTable({ people, caption }: { people: UtilizationPerson[]; caption
   );
 }
 
-export function Utilization({ data }: { data: UtilizationSnapshot | null }) {
+export function Utilization({
+  data,
+  stale = null,
+}: {
+  data: UtilizationSnapshot | null;
+  /** Last Teamwork sync when it is over a day old: hours are not shown as last week's. */
+  stale?: string | null;
+}) {
+  if (stale)
+    return (
+      <div className={styles.utilization}>
+        <h3>Utilization</h3>
+        <StaleNote synced={stale} what="logged hours" />
+      </div>
+    );
   if (!data) return <Unavailable>Utilization could not be loaded.</Unavailable>;
   const teamChange =
     data.team.billablePercent !== null && data.team.priorBillablePercent !== null
