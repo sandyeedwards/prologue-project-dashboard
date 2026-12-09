@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
 import {
   useCallback,
   useEffect,
@@ -576,6 +577,11 @@ export function AllHandsWorkspace({
   const [sectionStarted, setSectionStarted] = useState(() => Date.now());
   // Finishing records the meeting as held, so the last button asks once more before it does.
   const [confirmFinish, setConfirmFinish] = useState(false);
+  // When this presentation started, and what the room got through: shown once at Finish.
+  const [meetingStarted, setMeetingStarted] = useState<number | null>(null);
+  const [recap, setRecap] = useState<{ minutes: number; sections: number; actions: number } | null>(
+    null,
+  );
   const [now, setNow] = useState(() => Date.now());
   // On a phone every section expanded makes a very long page, so sections start collapsed and
   // open with their title. The one named in the address (#section-…) opens by itself.
@@ -865,11 +871,19 @@ export function AllHandsWorkspace({
 
   const go = (index: number) => {
     const next = Math.min(Math.max(index, 0), sections.length - 1);
-    setConfirmFinish(false);
-    setCurrent(next);
-    setReached((furthest) => Math.max(furthest, next));
-    setSectionStarted(Date.now());
-    if (presenting) window.scrollTo({ top: 0, behavior: "smooth" });
+    const move = () => {
+      setConfirmFinish(false);
+      setCurrent(next);
+      setReached((furthest) => Math.max(furthest, next));
+      setSectionStarted(Date.now());
+    };
+    // Presenting: a short crossfade between sections where the browser supports it (and motion
+    // is welcome); otherwise the section simply changes.
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (presenting && !calm && next !== current && "startViewTransition" in document) {
+      document.startViewTransition(() => flushSync(move));
+    } else move();
+    if (presenting) window.scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
   };
 
   // Presenter mode: a one-second clock for the section timer.
@@ -1031,6 +1045,8 @@ export function AllHandsWorkspace({
               onClick={() => {
                 setPresenting((value) => !value);
                 setConfirmFinish(false);
+                setRecap(null);
+                if (!presenting && meetingStarted === null) setMeetingStarted(Date.now());
                 setSectionStarted(Date.now());
                 setNow(Date.now());
               }}
@@ -1123,6 +1139,21 @@ export function AllHandsWorkspace({
         <p className={styles.celebration} role="status">
           {celebration}
         </p>
+        {recap && !presenting ? (
+          <section className={styles.recap} aria-label="Meeting recap">
+            <strong>That&apos;s a wrap.</strong>
+            <span>
+              {recap.sections} sections in {recap.minutes} min
+              {recap.actions
+                ? ` · ${recap.actions} action item${recap.actions === 1 ? "" : "s"} to follow up`
+                : " · no open action items"}
+              {` · next week: ${nextWeekHost}`}
+            </span>
+            <button type="button" onClick={() => setRecap(null)}>
+              Close
+            </button>
+          </section>
+        ) : null}
       </header>
 
       {presenting || meeting.held || locked ? null : (
@@ -1323,6 +1354,15 @@ export function AllHandsWorkspace({
               {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")} of {active.minutes}
               :00
             </span>
+            {/* The section's minutes as a ribbon: fills as time passes, amber in the last fifth,
+                hatched once over. The words above stay the source of truth. */}
+            <span
+              className={styles.timeRibbon}
+              aria-hidden="true"
+              data-phase={overTime ? "over" : elapsed > active.minutes * 60 * 0.8 ? "late" : "on"}
+            >
+              <span style={{ width: `${Math.min(elapsed / (active.minutes * 60), 1) * 100}%` }} />
+            </span>
             <small className={styles.presenterNext}>
               {sections[current + 1] ? `Up next: ${sections[current + 1].title}` : "Last section"}
             </small>
@@ -1341,6 +1381,16 @@ export function AllHandsWorkspace({
                 setConfirmFinish(false);
                 setReached(sections.length);
                 setPresenting(false);
+                setRecap({
+                  minutes: Math.max(
+                    1,
+                    Math.round((Date.now() - (meetingStarted ?? sectionStarted)) / 60000),
+                  ),
+                  sections: sections.length,
+                  actions: notes.actionItems.filter((item) => item.text.trim() && !item.done)
+                    .length,
+                });
+                setMeetingStarted(null);
                 // Notes stay editable after a finish.
                 if (autoHold && !locked) markHeld(false);
                 else setBurst((value) => value + 1);
