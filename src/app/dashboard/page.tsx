@@ -8,12 +8,23 @@ import { requireUser } from "@/lib/auth/session";
 import {
   filterAndSortProjects,
   getAvailableProjectTypes,
+  getPortfolioOperationalGroups,
   getProjectRows,
   summarizeProjects,
   type ProjectFilter,
   type ProjectReportRow,
 } from "@/lib/reporting/dashboard-data";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
+import {
+  estimateAccuracy,
+  estimateAccuracyByGroup,
+  projectedAccuracy,
+  projectedAccuracyByGroup,
+} from "@/lib/reporting/estimate-accuracy";
+import {
+  ActiveEstimateSection,
+  EstimateAccuracySection,
+} from "@/components/estimate-accuracy-section";
 import { dataAsOfLabel, dateLabel, hours, money } from "@/lib/reporting/format";
 import {
   compareProjectIdentity,
@@ -197,6 +208,75 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const hoursProgress = hoursUsedPercent(summary.totalLoggedMinutes, summary.totalEstimatedMinutes);
   const attentionCount = summary.amberCount + summary.redCount;
   const finalResults = scope === "completed";
+  // Completed projects: how each did against its hours estimate. Work groups use only the
+  // projects that were scored (flagged and unestimated projects would skew them).
+  const accuracy = finalResults ? estimateAccuracy(finishedProjects) : null;
+  const scoredIds = new Set(
+    (accuracy?.projects ?? [])
+      .filter((row) => row.outcome === "on" || row.outcome === "over" || row.outcome === "under")
+      .map((row) => row.id),
+  );
+  const accuracyGroups = accuracy
+    ? estimateAccuracyByGroup(
+        (
+          await getPortfolioOperationalGroups(
+            finishedProjects.filter((project) => scoredIds.has(project.id)),
+          )
+        ).map((group) => ({
+          groupName: group.groupName,
+          estimatedMinutes: group.estimatedMinutes,
+          loggedMinutes: group.loggedMinutes,
+        })),
+      )
+    : [];
+  // Active projects: where each is heading (logged + remaining estimates vs the estimate), for
+  // the active projects that pass the page filters.
+  const filteredIds = new Set(projects.map((project) => project.id));
+  const activeForOutlook =
+    scope === "active" && activeWork
+      ? activeWork.projects.filter((project) => filteredIds.has(project.id))
+      : [];
+  const outlook =
+    scope === "active"
+      ? projectedAccuracy(
+          activeForOutlook.map((project) => ({
+            id: project.id,
+            name: project.name,
+            projectNumber: project.projectNumber,
+            estimatedMinutes: project.metrics?.canonicalEstimatedMinutes ?? 0,
+            loggedMinutes: project.metrics?.loggedMinutes ?? 0,
+            projectedMinutes: project.forecastMinutes,
+            unplannedMinutes: project.metrics?.unplannedLoggedMinutes ?? 0,
+            tasksToEstimate: project.missingEstimateTasks.length,
+          })),
+        )
+      : null;
+  // Active projects with no saved calculation can't be judged; say how many, so they aren't
+  // silently missing (only without filters, since filters can't be applied to them).
+  const filtersApplied =
+    [filter.clients, filter.healths, filter.statuses, filter.types].some((values) =>
+      Boolean(values?.length),
+    ) ||
+    Boolean(filter.dateFrom) ||
+    Boolean(filter.dateTo);
+  const uncalculatedActive =
+    scope === "active" && activeWork && !filtersApplied
+      ? activeWork.projects.filter((project) => !filteredIds.has(project.id)).length
+      : 0;
+  const outlookGroups = outlook
+    ? projectedAccuracyByGroup(
+        activeForOutlook.flatMap((project) =>
+          project.stages
+            .filter((stage) => !stage.unbudgeted)
+            .map((stage) => ({
+              groupName: stage.label,
+              estimatedMinutes: stage.estimatedMinutes,
+              loggedMinutes: stage.loggedMinutes,
+              projectedMinutes: stage.forecastMinutes,
+            })),
+        ),
+      )
+    : [];
   const calculatedLabel = `${summary.projectCount} calculated project${summary.projectCount === 1 ? "" : "s"}`;
   const companyPulse = !summary.projectCount
     ? "No projects match this view. Adjust the filters to restore the company snapshot."
@@ -363,6 +443,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           )}
         </section>
 
+        {outlook ? (
+          <ActiveEstimateSection
+            accuracy={outlook}
+            groups={outlookGroups}
+            uncalculatedCount={uncalculatedActive}
+          />
+        ) : null}
+
         {/* The same list All-Hands shows under Project updates. Company-wide hosting issues stay
             on Reporting Issues. */}
         {activeWork ? (
@@ -378,6 +466,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             userId={session.user.id}
           />
         ) : null}
+
+        {accuracy ? <EstimateAccuracySection accuracy={accuracy} groups={accuracyGroups} /> : null}
 
         {scope !== "active" ? (
           <section id="finished-projects" className="report-section overview-summary">

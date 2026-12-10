@@ -222,9 +222,9 @@ export function ProjectComparisonReport({
                   </div>
 
                   <div className="compare-register__coverage" aria-label="Source coverage">
-                    <CoverageBadge value={project.laborCoverage} />
-                    <CoverageBadge value={project.assignmentCoverage} />
-                    <CoverageBadge value={project.expenseCoverage} />
+                    <CoverageBadge value={project.laborCoverage} subject="Labor" />
+                    <CoverageBadge value={project.assignmentCoverage} subject="Assignments" />
+                    <CoverageBadge value={project.expenseCoverage} subject="Expenses" />
                   </div>
                 </article>
               );
