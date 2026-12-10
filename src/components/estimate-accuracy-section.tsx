@@ -7,6 +7,10 @@ import {
   type EstimateGroupResult,
   type EstimateOutcome,
   type EstimateProjectResult,
+  type ProjectedAccuracy,
+  type ProjectedGroupResult,
+  type ProjectedOutcome,
+  type ProjectedResult,
 } from "@/lib/reporting/estimate-accuracy";
 
 /**
@@ -36,7 +40,13 @@ function signedHours(minutes: number): string {
 }
 
 /** One bar on a 0–150% scale: the estimate is the tick at 100%; past it is hatched. */
-function EstimateBar({ ratio, outcome }: { ratio: number | null; outcome: EstimateOutcome }) {
+function EstimateBar({
+  ratio,
+  outcome,
+}: {
+  ratio: number | null;
+  outcome: EstimateOutcome | ProjectedOutcome;
+}) {
   const scale = 1.5;
   const within = ratio === null ? 0 : Math.min(ratio, 1);
   const beyond = ratio === null ? 0 : Math.max(Math.min(ratio, scale) - 1, 0);
@@ -291,6 +301,265 @@ export function EstimateAccuracySection({
           {accuracy.noEstimateCount
             ? `${accuracy.noEstimateCount} project${accuracy.noEstimateCount === 1 ? " has" : "s have"} no hours estimate.`
             : null}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+/* ---------- Active projects: where each is heading ---------- */
+
+const PROJECTED_WORD: Record<ProjectedOutcome, string> = {
+  on: "On track",
+  over: "Heading over",
+  under: "Heading under",
+  cannotProject: "Can't project yet",
+  noEstimate: "No estimate",
+};
+
+function ActiveRow({ row }: { row: ProjectedResult }) {
+  const projectable = row.outcome === "on" || row.outcome === "over" || row.outcome === "under";
+  return (
+    <tr data-outcome={row.outcome}>
+      <th scope="row">
+        <Link href={`/projects/${row.id}`}>{projectDisplayName(row.name, row.projectNumber)}</Link>
+        {row.alreadyOver ? <small className="estimate-already">Already past estimate</small> : null}
+      </th>
+      <td>
+        <span className="estimate-outcome" data-outcome={row.outcome}>
+          {PROJECTED_WORD[row.outcome]}
+        </span>
+      </td>
+      <td className="estimate-num">{hours(row.estimatedMinutes)}</td>
+      <td className="estimate-num">
+        {hours(row.loggedMinutes)} <small>{percent(row.usedRatio)}</small>
+      </td>
+      <td className="estimate-num">
+        {projectable && row.projectedMinutes !== null ? (
+          hours(row.projectedMinutes)
+        ) : (
+          <small>
+            {row.tasksToEstimate} task{row.tasksToEstimate === 1 ? "" : "s"} to estimate
+          </small>
+        )}
+      </td>
+      <td className="estimate-num">
+        {projectable && row.varianceMinutes !== null ? (
+          <>
+            {signedHours(row.varianceMinutes)} <small>{percent(row.ratio)}</small>
+          </>
+        ) : (
+          "—"
+        )}
+      </td>
+      <td className="estimate-bar-cell">
+        <EstimateBar ratio={projectable ? row.ratio : row.usedRatio} outcome={row.outcome} />
+      </td>
+    </tr>
+  );
+}
+
+function ActiveGroupRow({ group }: { group: ProjectedGroupResult }) {
+  return (
+    <li data-outcome={group.outcome}>
+      <strong>{group.groupName}</strong>
+      <EstimateBar ratio={group.ratio} outcome={group.outcome} />
+      <span>
+        {group.estimatedMinutes > 0 ? (
+          <>
+            <b>{percent(group.ratio)}</b> {hours(group.projectedMinutes)} projected of{" "}
+            {hours(group.estimatedMinutes)}
+          </>
+        ) : (
+          <>{group.outcome === "cannotProject" ? "Can't project yet" : "No estimate"}</>
+        )}
+        {group.unprojectedProjects ? (
+          <small>
+            {" "}
+            · {group.unprojectedProjects} project{group.unprojectedProjects === 1 ? "" : "s"} not
+            projected yet
+          </small>
+        ) : null}
+      </span>
+    </li>
+  );
+}
+
+export function ActiveEstimateSection({
+  accuracy,
+  groups,
+  uncalculatedCount = 0,
+}: {
+  accuracy: ProjectedAccuracy;
+  groups: ProjectedGroupResult[];
+  /** Active projects with no saved calculation yet, left out of everything above. */
+  uncalculatedCount?: number;
+}) {
+  const { scoredCount, onCount, overCount, underCount } = accuracy;
+  const listed = accuracy.projects.filter((row) => row.outcome !== "noEstimate");
+  const shown = listed.slice(0, SHOWN_PROJECTS);
+  const more = listed.slice(SHOWN_PROJECTS);
+  const share = (count: number) => (scoredCount ? (count / scoredCount) * 100 : 0);
+  return (
+    <section
+      id="estimate-outlook"
+      className="report-section estimate-accuracy forecast-palette"
+      aria-labelledby="estimate-outlook-title"
+    >
+      <div className="section-heading">
+        <div>
+          <p className="eyebrow">Hours estimates</p>
+          <h2 id="estimate-outlook-title">Where active projects are heading</h2>
+          <p className="section-description">
+            {`Projected hours are the hours logged so far plus the remaining estimates on open tasks. On track means projected to finish within ${TOLERANCE} of the estimate. A project with an open task that has no estimate can't be projected yet.`}
+          </p>
+        </div>
+      </div>
+
+      {scoredCount ? (
+        <div className="estimate-headline">
+          <p>
+            <strong>
+              {onCount} of {scoredCount}
+            </strong>{" "}
+            projects are on track to finish within {TOLERANCE} of their hours estimate.
+          </p>
+          <div
+            className="estimate-split"
+            role="img"
+            aria-label={`${onCount} on track, ${overCount} heading over, ${underCount} heading under`}
+          >
+            <span data-outcome="on" style={{ width: `${share(onCount)}%` }} />
+            <span data-outcome="over" style={{ width: `${share(overCount)}%` }} />
+            <span data-outcome="under" style={{ width: `${share(underCount)}%` }} />
+          </div>
+          <dl className="estimate-counts">
+            <div data-outcome="on">
+              <dt>On track</dt>
+              <dd>{onCount}</dd>
+            </div>
+            <div data-outcome="over">
+              <dt>Heading over</dt>
+              <dd>{overCount}</dd>
+              {accuracy.alreadyOverCount ? (
+                <small>{accuracy.alreadyOverCount} already past estimate</small>
+              ) : null}
+            </div>
+            <div data-outcome="under">
+              <dt>Heading under</dt>
+              <dd>{underCount}</dd>
+            </div>
+            <div data-outcome="cannotProject">
+              <dt>Can&apos;t project yet</dt>
+              <dd>{accuracy.cannotProjectCount}</dd>
+              {accuracy.tasksToEstimate ? (
+                <small>
+                  {accuracy.tasksToEstimate} task{accuracy.tasksToEstimate === 1 ? "" : "s"} to
+                  estimate
+                </small>
+              ) : null}
+            </div>
+          </dl>
+          <p className="estimate-overrun">
+            {overCount ? (
+              <>
+                Projects heading over are expected to need{" "}
+                <strong>{hours(accuracy.projectedOverrunMinutes)}</strong> beyond their
+                estimates.{" "}
+              </>
+            ) : (
+              "No projected project is heading over. "
+            )}
+            Together the projected projects come to {hours(accuracy.scoredProjectedMinutes)} of{" "}
+            {hours(accuracy.scoredEstimatedMinutes)} estimated.
+          </p>
+        </div>
+      ) : (
+        <p className="empty-panel">
+          No active project can be projected yet
+          {accuracy.cannotProjectCount
+            ? `: ${accuracy.tasksToEstimate} open task${accuracy.tasksToEstimate === 1 ? " needs" : "s need"} an estimate first.`
+            : "."}
+        </p>
+      )}
+
+      {groups.length ? (
+        <div className="estimate-groups">
+          <h3>By work group</h3>
+          <ul>
+            {groups.map((group) => (
+              <ActiveGroupRow key={group.groupName} group={group} />
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {listed.length ? (
+        <div className="estimate-projects">
+          <h3>Project by project</h3>
+          <div className="table-wrap">
+            <table className="data-table estimate-table">
+              <thead>
+                <tr>
+                  <th scope="col">Project</th>
+                  <th scope="col">Heading</th>
+                  <th scope="col" className="estimate-num">
+                    Estimate
+                  </th>
+                  <th scope="col" className="estimate-num">
+                    Logged so far
+                  </th>
+                  <th scope="col" className="estimate-num">
+                    Projected
+                  </th>
+                  <th scope="col" className="estimate-num">
+                    Difference
+                  </th>
+                  <th scope="col">
+                    <span className="visually-hidden">Projected against estimate</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((row) => (
+                  <ActiveRow key={row.id} row={row} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {more.length ? (
+            <details className="estimate-more">
+              <summary>Show {more.length} more</summary>
+              <div className="table-wrap">
+                <table className="data-table estimate-table">
+                  <tbody>
+                    {more.map((row) => (
+                      <ActiveRow key={row.id} row={row} />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
+
+      {accuracy.noEstimateCount || uncalculatedCount ? (
+        <p className="estimate-flagged">
+          {[
+            accuracy.noEstimateCount === 1
+              ? "1 active project has no hours estimate."
+              : accuracy.noEstimateCount
+                ? `${accuracy.noEstimateCount} active projects have no hours estimate.`
+                : "",
+            uncalculatedCount === 1
+              ? "1 active project hasn't been calculated yet, so it isn't included."
+              : uncalculatedCount
+                ? `${uncalculatedCount} active projects haven't been calculated yet, so they aren't included.`
+                : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         </p>
       ) : null}
     </section>

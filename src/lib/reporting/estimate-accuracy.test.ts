@@ -3,6 +3,9 @@ import {
   estimateAccuracy,
   estimateAccuracyByGroup,
   estimateOutcome,
+  projectedAccuracy,
+  projectedAccuracyByGroup,
+  projectedOutcome,
   type EstimateProjectInput,
 } from "./estimate-accuracy";
 
@@ -99,6 +102,69 @@ describe("estimateAccuracyByGroup", () => {
     expect(groups.map((group) => [group.groupName, group.outcome])).toEqual([
       ["Fieldwork", "over"],
       ["Admin", "noEstimate"],
+    ]);
+  });
+});
+
+describe("projectedAccuracy (active projects)", () => {
+  const active = (
+    id: string,
+    estimatedHours: number,
+    loggedHours: number,
+    projectedHours: number | null,
+    tasksToEstimate = 0,
+  ) => ({
+    id,
+    name: `Project ${id}`,
+    projectNumber: id,
+    estimatedMinutes: estimatedHours * 60,
+    loggedMinutes: loggedHours * 60,
+    projectedMinutes: projectedHours === null ? null : projectedHours * 60,
+    unplannedMinutes: 0,
+    tasksToEstimate,
+  });
+
+  it("judges the projected finish with the same ±10% band", () => {
+    expect(projectedOutcome(600, 660)).toBe("on");
+    expect(projectedOutcome(600, 661)).toBe("over");
+    expect(projectedOutcome(600, 539)).toBe("under");
+  });
+
+  it("never guesses when an open task has no estimate", () => {
+    expect(projectedOutcome(600, null)).toBe("cannotProject");
+    const result = projectedAccuracy([active("A", 100, 40, null, 3), active("B", 100, 50, 100)]);
+    expect(result.cannotProjectCount).toBe(1);
+    expect(result.tasksToEstimate).toBe(3);
+    expect(result.scoredCount).toBe(1);
+    expect(result.onCount).toBe(1);
+  });
+
+  it("calls out projects already past their estimate", () => {
+    const result = projectedAccuracy([
+      active("A", 100, 130, 160), // already over and heading further over
+      active("B", 100, 60, 140), // heading over, not yet past it
+    ]);
+    expect(result.alreadyOverCount).toBe(1);
+    expect(result.overCount).toBe(2);
+    expect(result.projectedOverrunMinutes).toBe(100 * 60);
+    expect(result.projects.map((row) => row.id)).toEqual(["A", "B"]);
+  });
+
+  it("totals work groups only where every part can be projected", () => {
+    const groups = projectedAccuracyByGroup([
+      { groupName: "Fieldwork", estimatedMinutes: 600, loggedMinutes: 300, projectedMinutes: 720 },
+      { groupName: "Fieldwork", estimatedMinutes: 600, loggedMinutes: 200, projectedMinutes: null },
+      { groupName: "Modeling", estimatedMinutes: 0, loggedMinutes: 0, projectedMinutes: null },
+    ]);
+    expect(groups).toEqual([
+      expect.objectContaining({
+        groupName: "Fieldwork",
+        estimatedMinutes: 600,
+        projectedMinutes: 720,
+        unprojectedProjects: 1,
+        outcome: "over",
+      }),
+      expect.objectContaining({ groupName: "Modeling", outcome: "cannotProject" }),
     ]);
   });
 });

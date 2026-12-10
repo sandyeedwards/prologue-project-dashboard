@@ -2991,3 +2991,21 @@ small {
     display: none;
   }
 }
+
+/* Active projects: "can't project yet" in orange; "already past estimate" under the name. */
+:root .estimate-outcome[data-outcome="cannotProject"] {
+  color: var(--est-check);
+}
+:root .estimate-counts > div[data-outcome="cannotProject"] dt::before {
+  background: var(--est-check);
+}
+:root .estimate-bar[data-outcome="cannotProject"] .estimate-bar__logged {
+  background: var(--ds-text-muted);
+}
+:root .estimate-already {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--est-over);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
