@@ -8,12 +8,15 @@ import { requireUser } from "@/lib/auth/session";
 import {
   filterAndSortProjects,
   getAvailableProjectTypes,
+  getPortfolioOperationalGroups,
   getProjectRows,
   summarizeProjects,
   type ProjectFilter,
   type ProjectReportRow,
 } from "@/lib/reporting/dashboard-data";
 import { combineProjectForecasts } from "@/lib/reporting/forecast-position";
+import { estimateAccuracy, estimateAccuracyByGroup } from "@/lib/reporting/estimate-accuracy";
+import { EstimateAccuracySection } from "@/components/estimate-accuracy-section";
 import { dataAsOfLabel, dateLabel, hours, money } from "@/lib/reporting/format";
 import {
   compareProjectIdentity,
@@ -197,6 +200,27 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
   const hoursProgress = hoursUsedPercent(summary.totalLoggedMinutes, summary.totalEstimatedMinutes);
   const attentionCount = summary.amberCount + summary.redCount;
   const finalResults = scope === "completed";
+  // Completed projects: how each did against its hours estimate. Work groups use only the
+  // projects that were scored (flagged and unestimated projects would skew them).
+  const accuracy = finalResults ? estimateAccuracy(finishedProjects) : null;
+  const scoredIds = new Set(
+    (accuracy?.projects ?? [])
+      .filter((row) => row.outcome === "on" || row.outcome === "over" || row.outcome === "under")
+      .map((row) => row.id),
+  );
+  const accuracyGroups = accuracy
+    ? estimateAccuracyByGroup(
+        (
+          await getPortfolioOperationalGroups(
+            finishedProjects.filter((project) => scoredIds.has(project.id)),
+          )
+        ).map((group) => ({
+          groupName: group.groupName,
+          estimatedMinutes: group.estimatedMinutes,
+          loggedMinutes: group.loggedMinutes,
+        })),
+      )
+    : [];
   const calculatedLabel = `${summary.projectCount} calculated project${summary.projectCount === 1 ? "" : "s"}`;
   const companyPulse = !summary.projectCount
     ? "No projects match this view. Adjust the filters to restore the company snapshot."
@@ -378,6 +402,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             userId={session.user.id}
           />
         ) : null}
+
+        {accuracy ? <EstimateAccuracySection accuracy={accuracy} groups={accuracyGroups} /> : null}
 
         {scope !== "active" ? (
           <section id="finished-projects" className="report-section overview-summary">

@@ -2755,3 +2755,239 @@ small {
 :root .portfolio-composition .portfolio-composition__flag {
   color: var(--pf-provisional-text);
 }
+
+/* ---------- Company Overview (completed): hours estimate accuracy ----------
+   Teal = on estimate (within ±10%), red = over, blue = under, orange = check logged time. Every
+   result is also written in words; the bars only help the eye. */
+:root .estimate-accuracy {
+  --est-on: var(--pf-profit-text);
+  --est-over: var(--ds-series-loss);
+  --est-under: var(--ds-series-revenue);
+  --est-check: #c2410c;
+  display: grid;
+  gap: 1.1rem;
+}
+:root .estimate-headline {
+  display: grid;
+  gap: 0.7rem;
+}
+:root .estimate-headline > p:first-child {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: 1.05rem;
+}
+:root .estimate-headline > p:first-child strong {
+  color: var(--est-on);
+  font-size: 1.35rem;
+}
+:root .estimate-split {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--ds-border);
+}
+:root .estimate-split > span[data-outcome="on"] {
+  background: var(--est-on);
+}
+:root .estimate-split > span[data-outcome="over"] {
+  background: var(--est-over);
+}
+:root .estimate-split > span[data-outcome="under"] {
+  background: var(--est-under);
+}
+:root .estimate-split > span + span {
+  box-shadow: inset 2px 0 0 var(--ds-surface);
+}
+:root .estimate-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+}
+:root .estimate-counts > div {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface);
+}
+:root .estimate-counts dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--ds-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+:root .estimate-counts > div[data-outcome] dt::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--est-on);
+}
+:root .estimate-counts > div[data-outcome="over"] dt::before {
+  background: var(--est-over);
+}
+:root .estimate-counts > div[data-outcome="under"] dt::before {
+  background: var(--est-under);
+}
+:root .estimate-counts dd {
+  margin: 0.15rem 0 0;
+  color: var(--ds-text);
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+:root .estimate-counts small {
+  color: var(--ds-text-muted);
+  font-size: 0.75rem;
+}
+:root .estimate-overrun {
+  margin: 0;
+  color: var(--ds-text-secondary);
+  font-size: 0.9rem;
+}
+:root .estimate-overrun strong {
+  color: var(--ds-text);
+}
+:root .estimate-groups h3,
+:root .estimate-projects h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+:root .estimate-groups ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root .estimate-groups li {
+  display: grid;
+  grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr) minmax(11rem, 14rem);
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.875rem;
+}
+:root .estimate-groups li > span:last-child {
+  color: var(--ds-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+:root .estimate-groups li b {
+  color: var(--ds-text);
+}
+
+/* Bar: logged hours on a 0–150% scale, the estimate as a tick at 100%, past it hatched. */
+:root .estimate-bar {
+  position: relative;
+  display: block;
+  min-width: 6rem;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ds-border);
+}
+:root .estimate-bar__logged {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px 0 0 999px;
+  background: var(--est-on);
+}
+:root .estimate-bar[data-outcome="under"] .estimate-bar__logged {
+  background: var(--est-under);
+}
+:root .estimate-bar[data-outcome="over"] .estimate-bar__logged {
+  background: var(--est-over);
+}
+:root .estimate-bar[data-outcome="checkLogging"] .estimate-bar__logged,
+:root .estimate-bar[data-outcome="noEstimate"] .estimate-bar__logged {
+  background: var(--ds-text-muted);
+}
+:root .estimate-bar__over {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 0 999px 999px 0;
+  background: repeating-linear-gradient(-45deg, var(--est-over) 0 4px, var(--pf-loss-gap) 4px 8px);
+}
+:root .estimate-bar__tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ds-text);
+}
+
+:root .estimate-table td,
+:root .estimate-table th {
+  vertical-align: middle;
+}
+:root .estimate-table .estimate-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root .estimate-table small {
+  color: var(--ds-text-muted);
+}
+:root .estimate-bar-cell {
+  width: 22%;
+}
+:root .estimate-outcome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--est-on);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:root .estimate-outcome::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+:root .estimate-outcome[data-outcome="over"] {
+  color: var(--est-over);
+}
+:root .estimate-outcome[data-outcome="under"] {
+  color: var(--est-under);
+}
+:root .estimate-outcome[data-outcome="checkLogging"] {
+  color: var(--est-check);
+}
+:root .estimate-more summary {
+  min-height: 24px;
+  margin-top: 0.5rem;
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+  font-weight: 700;
+  cursor: pointer;
+}
+:root .estimate-flagged {
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--ds-border);
+  border-radius: 6px;
+  color: var(--ds-text-secondary);
+  font-size: 0.85rem;
+}
+:root .estimate-flagged strong {
+  color: var(--est-check);
+}
+@media (max-width: 760px) {
+  :root .estimate-counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root .estimate-groups li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+  :root .estimate-bar-cell {
+    display: none;
+  }
+}
