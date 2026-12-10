@@ -176,7 +176,7 @@ export async function ProjectsWorkspace({
 
   return (
     <AppShell user={session.user} contentTone={mode === "combine" ? "portfolio" : "default"}>
-      <main className="shell shell--wide projects-workspace executive-dashboard">
+      <main className="shell shell--wide projects-workspace executive-dashboard forecast-palette">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Project reporting</p>
