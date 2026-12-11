@@ -25,6 +25,7 @@ import {
   plainIssueTitle,
 } from "@/lib/reporting/reporting-issues";
 import { issueGroupLimit, issueViewHref, showMoreIssuesHref } from "./issue-links";
+import { PhoneFilterFold } from "@/components/phone-filter-fold";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,10 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
   const isAdmin = true;
   const params = await searchParams;
   const query = one(params.q)?.trim() ?? "";
-  const view = one(params.view) ?? "ATTENTION";
+  // An unknown view value falls back to Needs Attention, so one tab is always current.
+  const ISSUE_VIEWS = ["ATTENTION", "REVIEW_UNPLANNED", "REVIEWED", "ALL", "HOSTING"];
+  const requestedView = one(params.view) ?? "ATTENTION";
+  const view = ISSUE_VIEWS.includes(requestedView) ? requestedView : "ATTENTION";
   const status = one(params.status) ?? "ALL";
   const severity = one(params.severity) ?? "ALL";
   const code = one(params.code) ?? "ALL";
@@ -368,88 +372,90 @@ export default async function TeamworkIssuesPage({ searchParams }: { searchParam
           ) : null}
 
           {!hostingView ? (
-            <LiveFilterForm
-              className="filter-panel teamwork-issues-filter-panel"
-              action="/teamwork-issues"
-            >
-              <div className="filter-panel__heading">
-                <div>
-                  <p className="eyebrow">Issue filters</p>
-                  <h2>Find issues that need attention</h2>
-                  <p>
-                    Search project and task context, then narrow by status, severity, issue type, or
-                    correction path.
-                  </p>
-                </div>
-                <Link className="filter-panel__reset" href="/teamwork-issues">
-                  Reset all
-                </Link>
-              </div>
-
-              <div className="teamwork-issues-filter-grid">
-                <label className="filter-field teamwork-issues-filter-grid__search">
-                  <span>Search</span>
-                  <input
-                    name="q"
-                    defaultValue={query}
-                    placeholder="Project, client, task, issue, or action"
-                    autoComplete="off"
-                  />
-                </label>
-
-                <label className="filter-field">
-                  <span>Status</span>
-                  <select name="status" defaultValue={status}>
-                    <option value="ALL">All statuses</option>
-                    <option value="OPEN">Open</option>
-                    <option value="REVIEWED">Reviewed</option>
-                  </select>
-                </label>
-                <input type="hidden" name="view" value={view} />
-
-                <label className="filter-field">
-                  <span>Severity</span>
-                  <select name="severity" defaultValue={severity}>
-                    <option value="ALL">All severities</option>
-                    <option value="ERROR">Error</option>
-                    <option value="WARNING">Warning</option>
-                    <option value="INFO">Info</option>
-                  </select>
-                </label>
-
-                <label className="filter-field">
-                  <span>Issue type</span>
-                  <select name="code" defaultValue={code}>
-                    <option value="ALL">All issue types</option>
-                    {issueCodes.map((value) => (
-                      <option key={value} value={value}>
-                        {plainIssueTitle(value)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="filter-field">
-                  <span>Correction path</span>
-                  <select name="path" defaultValue={correctionPath}>
-                    <option value="ALL">All correction paths</option>
-                    <option value="TEAMWORK_REQUIRED">Teamwork required</option>
-                    <option value="TEAMWORK_OR_REVIEW">Teamwork or Admin review</option>
-                    <option value="HUBSPOT_REQUIRED">HubSpot required</option>
-                    <option value="HOSTING_SETTINGS_REQUIRED">Hosting settings</option>
-                  </select>
-                </label>
-
-                {projectId ? <input type="hidden" name="project" value={projectId} /> : null}
-                {scope !== "ALL" ? <input type="hidden" name="scope" value={scope} /> : null}
-
-                <div className="teamwork-issues-filter-grid__actions">
-                  <Link className="button button--secondary" href="/teamwork-issues">
-                    Clear
+            <PhoneFilterFold activeCount={activeFilters.length}>
+              <LiveFilterForm
+                className="filter-panel teamwork-issues-filter-panel"
+                action="/teamwork-issues"
+              >
+                <div className="filter-panel__heading">
+                  <div>
+                    <p className="eyebrow">Issue filters</p>
+                    <h2>Find issues that need attention</h2>
+                    <p>
+                      Search project and task context, then narrow by status, severity, issue type,
+                      or correction path.
+                    </p>
+                  </div>
+                  <Link className="filter-panel__reset" href="/teamwork-issues">
+                    Reset all
                   </Link>
                 </div>
-              </div>
-            </LiveFilterForm>
+
+                <div className="teamwork-issues-filter-grid">
+                  <label className="filter-field teamwork-issues-filter-grid__search">
+                    <span>Search</span>
+                    <input
+                      name="q"
+                      defaultValue={query}
+                      placeholder="Project, client, task, issue, or action"
+                      autoComplete="off"
+                    />
+                  </label>
+
+                  <label className="filter-field">
+                    <span>Status</span>
+                    <select name="status" defaultValue={status}>
+                      <option value="ALL">All statuses</option>
+                      <option value="OPEN">Open</option>
+                      <option value="REVIEWED">Reviewed</option>
+                    </select>
+                  </label>
+                  <input type="hidden" name="view" value={view} />
+
+                  <label className="filter-field">
+                    <span>Severity</span>
+                    <select name="severity" defaultValue={severity}>
+                      <option value="ALL">All severities</option>
+                      <option value="ERROR">Error</option>
+                      <option value="WARNING">Warning</option>
+                      <option value="INFO">Info</option>
+                    </select>
+                  </label>
+
+                  <label className="filter-field">
+                    <span>Issue type</span>
+                    <select name="code" defaultValue={code}>
+                      <option value="ALL">All issue types</option>
+                      {issueCodes.map((value) => (
+                        <option key={value} value={value}>
+                          {plainIssueTitle(value)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="filter-field">
+                    <span>Correction path</span>
+                    <select name="path" defaultValue={correctionPath}>
+                      <option value="ALL">All correction paths</option>
+                      <option value="TEAMWORK_REQUIRED">Teamwork required</option>
+                      <option value="TEAMWORK_OR_REVIEW">Teamwork or Admin review</option>
+                      <option value="HUBSPOT_REQUIRED">HubSpot required</option>
+                      <option value="HOSTING_SETTINGS_REQUIRED">Hosting settings</option>
+                    </select>
+                  </label>
+
+                  {projectId ? <input type="hidden" name="project" value={projectId} /> : null}
+                  {scope !== "ALL" ? <input type="hidden" name="scope" value={scope} /> : null}
+
+                  <div className="teamwork-issues-filter-grid__actions">
+                    <Link className="button button--secondary" href="/teamwork-issues">
+                      Clear
+                    </Link>
+                  </div>
+                </div>
+              </LiveFilterForm>
+            </PhoneFilterFold>
           ) : null}
 
           <div className="issue-list">

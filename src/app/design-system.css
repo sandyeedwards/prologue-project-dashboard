@@ -1461,6 +1461,71 @@ small {
   border-color: var(--ds-accent);
 }
 
+/* ---------- Reporting Issues audit (Dec 11, 2026) ---------- */
+/* Readable issue text: the Issue / Action / Location copy people act on was 12px. */
+:root .issue-card__explanation span {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+:root .issue-card__explanation strong {
+  font-size: 0.72rem;
+}
+:root .issue-card .issue-severity,
+:root .issue-card__simple-heading > span,
+:root .issue-card__simple-heading span {
+  font-size: 0.8125rem;
+}
+/* Disclosures: 24px targets, and the dark-mode link colour (Action Blue read 3.5:1 there). */
+:root .issue-technical-details > summary,
+:root .issue-card details > summary {
+  min-height: 24px;
+  line-height: 24px;
+  font-size: 0.8125rem;
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+}
+:root .teamwork-issues-filter-panel .filter-panel__reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+/* Cards stay inside their list on phones. */
+:root .issue-project-group__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root .issue-project-group__list > .issue-card {
+  min-width: 0;
+}
+:root .issue-card__simple-heading {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Phone filter fold: the button shows on phones only; wider screens always show the panel. */
+:root .phone-filter-fold__toggle {
+  display: none;
+}
+@media (max-width: 700px) {
+  :root .phone-filter-fold__toggle {
+    display: inline-flex;
+    min-height: 44px;
+    margin-bottom: 0.75rem;
+  }
+  :root .phone-filter-fold:not(.phone-filter-fold--open) > .phone-filter-fold__body {
+    display: none;
+  }
+}
+
+/* Supporting text one step up from 12px; small-caps labels stay small. */
+:root .issue-project-group__header span,
+:root .issue-view-tabs a,
+:root .issue-workflow span,
+:root .issue-technical-details dt,
+:root .issue-technical-details dd,
+:root .issue-technical-details p,
+:root .issue-technical-details small {
+  font-size: 0.8125rem;
+}
+
 /* ---------- All-Hands archive ---------- */
 
 :root .all-hands-archive__table {
