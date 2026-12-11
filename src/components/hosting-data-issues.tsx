@@ -130,7 +130,7 @@ export function HostingDataIssues({
                       </span>
                       <span>{issue.platform}</span>
                     </div>
-                    <span>OPEN</span>
+                    <span>Open</span>
                   </div>
                   <div className="issue-card__explanation">
                     <p>
