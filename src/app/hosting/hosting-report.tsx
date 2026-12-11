@@ -586,7 +586,7 @@ export function HostingReport({
 
   return (
     <AppShell user={session.user} contentTone="portfolio">
-      <main className="shell shell--wide hosting-page">
+      <main className="shell shell--wide hosting-page forecast-palette">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Hosting revenue and costs</p>

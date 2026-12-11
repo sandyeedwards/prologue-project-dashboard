@@ -436,3 +436,15 @@
 .runningValue.kpiValueLoss {
   color: var(--ds-text);
 }
+
+/* Phones: a closed fold still sizes an automatic grid column to its widest table, which pushed
+   the whole page past the screen. Fixed tracks let wide tables scroll inside their own box. */
+.foldBody {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 24px target for the "Show N more" disclosure; Action Blue text in light, lighter in dark. */
+.moreRows > summary {
+  min-height: 24px;
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+}
