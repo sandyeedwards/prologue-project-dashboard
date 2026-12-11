@@ -15,7 +15,7 @@ export default async function HelpPage() {
 
   return (
     <AppShell user={session.user}>
-      <main className="shell shell--wide guide-page">
+      <main className="shell shell--wide guide-page forecast-palette">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <p className="eyebrow">Help</p>
@@ -118,7 +118,7 @@ export default async function HelpPage() {
 
             <article className="guide-card">
               <h3>Chart colours</h3>
-              <p>One colour per idea on every chart.</p>
+              <p>One colour per idea on the money and hours charts.</p>
               <dl className="guide-key">
                 <div>
                   <dt>
@@ -130,13 +130,13 @@ export default async function HelpPage() {
                   <dt>
                     <i className="guide-swatch guide-swatch--cost" />
                   </dt>
-                  <dd>Current cost (spent so far)</dd>
+                  <dd>Cost spent so far</dd>
                 </div>
                 <div>
                   <dt>
                     <i className="guide-swatch guide-swatch--remaining" />
                   </dt>
-                  <dd>Estimated remaining cost (hatched)</dd>
+                  <dd>Estimated remaining cost (light, hatched)</dd>
                 </div>
                 <div>
                   <dt>
@@ -148,46 +148,92 @@ export default async function HelpPage() {
                   <dt>
                     <i className="guide-swatch guide-swatch--loss" />
                   </dt>
-                  <dd>Loss (sparse hatch, always with a − sign)</dd>
+                  <dd>Loss (red, always with a − sign)</dd>
                 </div>
                 <div>
                   <dt>
                     <i className="guide-swatch guide-swatch--hours" />
                   </dt>
-                  <dd>Hours logged (time over the estimate is hatched)</dd>
+                  <dd>Hours logged (time over the estimate is hatched red)</dd>
                 </div>
               </dl>
-              <p>Dashed lines are forecasts; solid lines are recorded.</p>
+              <p>
+                Dashed lines are forecasts; solid lines are recorded. Time &amp; Payroll colours its
+                own time categories, each named in its legend.
+              </p>
             </article>
           </div>
         </section>
 
-        <section id="missing" className="guide-section" aria-labelledby="missing-title">
-          <h2 id="missing-title">Missing or wrong numbers</h2>
-          <div className="guide-card guide-card--wide">
-            <p>
-              <strong>— means missing.</strong> A figure shows a dash when its inputs are missing or
-              it cannot be worked out yet. It is never counted as zero, and totals say which
-              projects or people they leave out.
-            </p>
-            <p>
-              <strong>When a number looks wrong</strong>, open the project and its reporting issues,
-              follow the link to Teamwork (or HubSpot for hosting), and correct the source there.
-              Teamwork syncs automatically at 7 AM and 4 PM Eastern; the fix shows after the next
-              sync. The date at the top of each page says when its figures were last calculated.
-            </p>
-            {isAdmin ? (
+        <div className="guide-columns">
+          <section id="missing" className="guide-section" aria-labelledby="missing-title">
+            <h2 id="missing-title">Missing or wrong numbers</h2>
+            <div className="guide-card guide-card--wide">
               <p>
-                <strong>Admins:</strong> <Link href="/teamwork-issues">Reporting Issues</Link> lists
-                what needs fixing. To update sooner, run a sync from{" "}
-                <Link href="/admin/teamwork">Teamwork connection</Link>, then check{" "}
-                <Link href="/admin/calculations">Calculations</Link>.
+                <strong>— means missing.</strong> A figure shows a dash when its inputs are missing
+                or it cannot be worked out yet. It is never counted as zero, and totals say which
+                projects or people they leave out.
               </p>
-            ) : (
-              <p>If you cannot fix the source yourself, ask an Admin to look at it.</p>
-            )}
-          </div>
-        </section>
+              <p>
+                <strong>When a number looks wrong</strong>, open the project and its reporting
+                issues, follow the link to Teamwork (or HubSpot for hosting), and correct the source
+                there. Teamwork syncs automatically at 7 AM and 4 PM Eastern; the fix shows after
+                the next sync. The date at the top of each page says when its figures were last
+                calculated.
+              </p>
+              {isAdmin ? (
+                <p>
+                  <strong>Admins:</strong> <Link href="/teamwork-issues">Reporting Issues</Link>{" "}
+                  lists what needs fixing. To update sooner, run a sync from{" "}
+                  <Link href="/admin/teamwork">Teamwork connection</Link>, then check{" "}
+                  <Link href="/admin/calculations">Calculations</Link>.
+                </p>
+              ) : (
+                <p>If you cannot fix the source yourself, ask an Admin to look at it.</p>
+              )}
+            </div>
+          </section>
+
+          <section id="costs" className="guide-section" aria-labelledby="costs-title">
+            <h2 id="costs-title">How costs are counted</h2>
+            <dl className="guide-card guide-card--wide guide-rules">
+              <div>
+                <dt>Profit</dt>
+                <dd>The client fee minus all labor and all expenses.</dd>
+              </div>
+              <div>
+                <dt>Vendor bills</dt>
+                <dd>
+                  Outsourced modeling vendor bills count as actual cost once they are entered as
+                  expenses in Teamwork Finance; they are never estimated. Outsourced Modeling hours
+                  are left out of remaining hours and remaining cost.
+                </dd>
+              </div>
+              <div>
+                <dt>Budgets</dt>
+                <dd>
+                  Task-list budgets cover Prologue cost only, so work-group budget comparisons leave
+                  vendor bills out and show them on their own line.
+                </dd>
+              </div>
+              <div>
+                <dt>Admin</dt>
+                <dd>
+                  Admin has no budget and no share of the fee (the admin fee is profit), on old and
+                  new projects alike: its hours are cost, shown as a share of all hours. Operational
+                  Performance leaves Admin out and tracks delivery work only.
+                </dd>
+              </div>
+              <div>
+                <dt>Ready Set and Data Hall</dt>
+                <dd>
+                  There is no Admin: their Admin, Project Setup and Project Management lists count
+                  as Fieldwork (project management), never as a mobilization or an area.
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
 
         <section id="pages" className="guide-section" aria-labelledby="pages-title">
           <h2 id="pages-title">Pages</h2>
@@ -198,7 +244,8 @@ export default async function HelpPage() {
                 Company profit, project health and data confidence for active projects. The
                 outstanding work on each project is in All-Hands, under Project updates. Switch
                 between Active, Completed and All projects at the top; every figure follows the
-                switch.
+                switch. Hours estimates show how completed projects finished against their estimate
+                (within ±10% counts as on estimate) and where active projects are heading.
               </span>
             </li>
             <li>
@@ -236,14 +283,15 @@ export default async function HelpPage() {
                 Employee hours and billable utilization against expected hours, and your PTO
                 balance.
                 {isAdmin
-                  ? " Admins also see everyone's PTO and the pay-period payroll export."
+                  ? " Admins also see everyone's PTO and, on the Payroll tab, the pay-period export."
                   : ""}
               </span>
             </li>
             <li>
               <Link href="/hosting">Hosting</Link>
               <span>
-                Hosting revenue and costs by period, renewals due, and the clients behind them.
+                Today answers whether hosting is making money right now, as a yearly run rate. Over
+                time shows revenue and costs by period, renewals due, and the clients behind them.
               </span>
             </li>
             {isAdmin ? (
@@ -258,46 +306,6 @@ export default async function HelpPage() {
           </ul>
         </section>
 
-        <section id="costs" className="guide-section" aria-labelledby="costs-title">
-          <h2 id="costs-title">How costs are counted</h2>
-          <dl className="guide-card guide-card--wide guide-rules">
-            <div>
-              <dt>Profit</dt>
-              <dd>The client fee minus all labor and all expenses.</dd>
-            </div>
-            <div>
-              <dt>Vendor bills</dt>
-              <dd>
-                Outsourced modeling vendor bills count as actual cost once they are entered as
-                expenses in Teamwork Finance; they are never estimated. Outsourced Modeling hours
-                are left out of remaining hours and remaining cost.
-              </dd>
-            </div>
-            <div>
-              <dt>Budgets</dt>
-              <dd>
-                Task-list budgets cover Prologue cost only, so work-group budget comparisons leave
-                vendor bills out and show them on their own line.
-              </dd>
-            </div>
-            <div>
-              <dt>Admin</dt>
-              <dd>
-                Admin has no budget and no share of the fee (the admin fee is profit), on old and
-                new projects alike: its hours are cost, shown as a share of all hours. Operational
-                Performance leaves Admin out and tracks delivery work only.
-              </dd>
-            </div>
-            <div>
-              <dt>Ready Set and Data Hall</dt>
-              <dd>
-                There is no Admin: their Admin, Project Setup and Project Management lists count as
-                Fieldwork (project management), never as a mobilization or an area.
-              </dd>
-            </div>
-          </dl>
-        </section>
-
         {canManageLabor ? (
           <section id="tools" className="guide-section" aria-labelledby="tools-title">
             <div className="section-heading">
@@ -306,7 +314,21 @@ export default async function HelpPage() {
             </div>
             <div className="tool-grid">
               <Link className="tool-card" href="/manager">
-                <span className="tool-card__icon">L</span>
+                <span className="tool-card__icon">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="20"
+                    height="20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+                  </svg>
+                </span>
                 <div>
                   <strong>Labor analysis</strong>
                   <p>Hours and labor cost by employee, and who is missing a cost rate.</p>
@@ -315,14 +337,44 @@ export default async function HelpPage() {
               {isAdmin ? (
                 <>
                   <Link className="tool-card" href="/admin/users">
-                    <span className="tool-card__icon">U</span>
+                    <span className="tool-card__icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="9" cy="8" r="3.5" />
+                        <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" />
+                      </svg>
+                    </span>
                     <div>
                       <strong>User access</strong>
                       <p>Set each employee’s role: Viewer, Manager or Admin.</p>
                     </div>
                   </Link>
                   <Link className="tool-card" href="/admin/calculations">
-                    <span className="tool-card__icon">C</span>
+                    <span className="tool-card__icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="5" y="2.5" width="14" height="19" rx="2" />
+                        <path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" />
+                      </svg>
+                    </span>
                     <div>
                       <strong>Calculations</strong>
                       <p>
@@ -332,14 +384,43 @@ export default async function HelpPage() {
                     </div>
                   </Link>
                   <Link className="tool-card" href="/admin/teamwork">
-                    <span className="tool-card__icon">T</span>
+                    <span className="tool-card__icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 3v5h5M4 13a8 8 0 0 0 14.3 4.9L20 16M20 21v-5h-5" />
+                      </svg>
+                    </span>
                     <div>
                       <strong>Teamwork connection</strong>
                       <p>Sync status and history, and when the next automatic sync runs.</p>
                     </div>
                   </Link>
                   <Link className="tool-card" href="/admin/all-hands">
-                    <span className="tool-card__icon">A</span>
+                    <span className="tool-card__icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="4.5" width="18" height="16" rx="2" />
+                        <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
+                      </svg>
+                    </span>
                     <div>
                       <strong>All-Hands settings</strong>
                       <p>Open deal stages, billable staff and the billable target.</p>
