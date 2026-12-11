@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TimeReportingSubnav } from "@/components/time-reporting-subnav";
 import { AppShell } from "@/components/app-shell";
 import { requireUser } from "@/lib/auth/session";
 import { ptoDaysLabel, ptoDaysLongLabel, ptoHoursLabel } from "@/lib/reporting/pto-display";
@@ -60,28 +60,7 @@ export default async function MyPtoPage() {
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
-          <Link href="/time-reporting" className="time-reporting-subnav__item">
-            <strong>Overview</strong>
-            <span>Utilization &amp; employee time</span>
-          </Link>
-
-          <Link
-            href="/time-reporting/pto"
-            className="time-reporting-subnav__item time-reporting-subnav__item--active"
-            aria-current="page"
-          >
-            <strong>My PTO</strong>
-            <span>My annual PTO balance</span>
-          </Link>
-
-          {session.user.role === "ADMIN" ? (
-            <Link href="/time-reporting/pto/all" className="time-reporting-subnav__item">
-              <strong>All PTO</strong>
-              <span>Balances &amp; allowances</span>
-            </Link>
-          ) : null}
-        </nav>
+        <TimeReportingSubnav active="my-pto" isAdmin={session.user.role === "ADMIN"} />
 
         {employee ? (
           <>

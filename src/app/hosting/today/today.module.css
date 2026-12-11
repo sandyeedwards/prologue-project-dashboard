@@ -83,3 +83,14 @@
   text-transform: none;
   vertical-align: top;
 }
+
+/* 24px target for the disclosure. */
+.how summary {
+  min-height: 24px;
+  line-height: 24px;
+}
+
+/* Four short columns: keep them together instead of spread across a wide screen. */
+.byService {
+  max-width: 60rem;
+}

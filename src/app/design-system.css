@@ -1272,6 +1272,78 @@ small {
   appearance: none;
 }
 
+/* Time & Payroll categories in colour (owner request, Dec 11 2026): billable blue, office navy,
+   special initiatives teal, out of office a light orange hatch, other non-billable slate. The
+   three neutral greys were hard to tell apart and Out of Office nearly matched the empty track.
+   Scoped to these bars and their legend; the shared --ds-series-* tokens are unchanged. */
+:root {
+  --tr-special: #0d9488;
+  --tr-out: #f5b971;
+  --tr-out-gap: #fde7cc;
+}
+:root[data-theme="dark"] {
+  --tr-special: #2fb3a3;
+  --tr-out: #e8a85c;
+  --tr-out-gap: #3d2a0e;
+}
+:root .time-reporting-swatch--special,
+:root .time-reporting-bar__segment--special {
+  background: var(--tr-special);
+}
+:root .time-reporting-swatch--out,
+:root .time-reporting-bar__segment--out {
+  background: repeating-linear-gradient(-45deg, var(--tr-out) 0 4px, var(--tr-out-gap) 4px 8px);
+}
+
+/* Time & Payroll tabs: as many equal tabs as the person can see (admins also get Payroll). */
+:root .time-reporting-subnav {
+  display: flex;
+  flex-wrap: wrap;
+}
+:root .time-reporting-subnav__item {
+  flex: 1 1 0;
+  min-width: 9rem;
+}
+/* Phones: a compact two-by-two grid of labels instead of a tall column of cards. */
+@media (max-width: 700px) {
+  :root .time-reporting-subnav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  :root .time-reporting-subnav__item {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem 0.6rem;
+  }
+  :root .time-reporting-subnav__item span {
+    display: none;
+  }
+}
+
+/* Payroll: the employee table spans its card; small controls reach a 24px target. */
+:root .payroll-people {
+  max-width: none;
+}
+:root .payroll-summary__about summary,
+:root .payroll-entries summary {
+  /* Keeps the disclosure arrow (list-item), just taller. */
+  min-height: 24px;
+  line-height: 24px;
+}
+:root .payroll-filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+:root .payroll-summary__total strong {
+  overflow-wrap: anywhere;
+}
+:root .metric-card__help-trigger {
+  width: 24px;
+  height: 24px;
+}
+
 /* ---------- My PTO ---------- */
 
 /* Gauge tracks follow the theme: visible against the card in light and dark (the ring's
@@ -1328,6 +1400,51 @@ small {
 }
 :root .hosting-financial-table strong.hosting-value--provisional {
   color: var(--ds-text-secondary);
+}
+
+/* ---------- Hosting audit (Dec 11, 2026) ---------- */
+/* Page grid: one fixed track, so a wide table cannot widen the page on phones. */
+:root .hosting-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Running contribution fill and lines in the coloured palette. */
+:root .hosting-chart__fill-gain {
+  stop-color: var(--ds-series-profit);
+}
+:root .hosting-chart__fill-loss {
+  stop-color: var(--ds-series-loss);
+}
+:root .hosting-chart__cumulative-line.hosting-chart__cumulative-line--revenue {
+  stroke: var(--ds-series-revenue);
+}
+:root .hosting-chart__cumulative-line.hosting-chart__cumulative-line--cost {
+  stroke: var(--ds-series-cost);
+}
+/* Site links and the forecast checkbox reach a 24px target. */
+:root .hosting-deal-fields a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+:root .hosting-forecast-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 3px;
+}
+:root .hosting-forecast-toggle {
+  min-height: 24px;
+}
+
+/* Phones: the view tabs and Report options button share a row that was wider than the screen;
+   stack them and let the range summary wrap. */
+@media (max-width: 560px) {
+  :root .hosting-page .hosting-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .hosting-page .hosting-controls > * {
+    grid-column: 1;
+    min-width: 0;
+  }
 }
 
 /* ---------- Compare / Combine ---------- */
@@ -1459,6 +1576,71 @@ small {
 }
 :root .issue-active-filters__chip:hover {
   border-color: var(--ds-accent);
+}
+
+/* ---------- Reporting Issues audit (Dec 11, 2026) ---------- */
+/* Readable issue text: the Issue / Action / Location copy people act on was 12px. */
+:root .issue-card__explanation span {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+:root .issue-card__explanation strong {
+  font-size: 0.72rem;
+}
+:root .issue-card .issue-severity,
+:root .issue-card__simple-heading > span,
+:root .issue-card__simple-heading span {
+  font-size: 0.8125rem;
+}
+/* Disclosures: 24px targets, and the dark-mode link colour (Action Blue read 3.5:1 there). */
+:root .issue-technical-details > summary,
+:root .issue-card details > summary {
+  min-height: 24px;
+  line-height: 24px;
+  font-size: 0.8125rem;
+  color: var(--dm-text-v-ds-accent, var(--ds-accent));
+}
+:root .teamwork-issues-filter-panel .filter-panel__reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+/* Cards stay inside their list on phones. */
+:root .issue-project-group__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root .issue-project-group__list > .issue-card {
+  min-width: 0;
+}
+:root .issue-card__simple-heading {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* Phone filter fold: the button shows on phones only; wider screens always show the panel. */
+:root .phone-filter-fold__toggle {
+  display: none;
+}
+@media (max-width: 700px) {
+  :root .phone-filter-fold__toggle {
+    display: inline-flex;
+    min-height: 44px;
+    margin-bottom: 0.75rem;
+  }
+  :root .phone-filter-fold:not(.phone-filter-fold--open) > .phone-filter-fold__body {
+    display: none;
+  }
+}
+
+/* Supporting text one step up from 12px; small-caps labels stay small. */
+:root .issue-project-group__header span,
+:root .issue-view-tabs a,
+:root .issue-workflow span,
+:root .issue-technical-details dt,
+:root .issue-technical-details dd,
+:root .issue-technical-details p,
+:root .issue-technical-details small {
+  font-size: 0.8125rem;
 }
 
 /* ---------- All-Hands archive ---------- */
@@ -2051,6 +2233,49 @@ small {
 }
 :root .guide-page .tool-card p {
   text-wrap: pretty;
+}
+
+/* ---------- Guide audit (Dec 11, 2026) ---------- */
+/* The Guide sits in the coloured chart palette, so its key matches the charts it explains;
+   time over the estimate is the red loss hatch, as on the charts. */
+:root .guide-page .guide-swatch--hours {
+  background:
+    linear-gradient(90deg, var(--ds-series-hours) 0 70%, transparent 70%),
+    repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 4px, var(--pf-loss-gap) 4px 7px);
+}
+/* Wide screens: Missing or wrong numbers beside How costs are counted; the page list in two
+   columns. */
+:root .guide-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0 1.25rem;
+  align-items: start;
+}
+:root .guide-columns .guide-card--wide {
+  max-width: none;
+}
+:root .guide-pages {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.9rem 2rem;
+}
+/* 24px targets for the topic links and page names. */
+:root .guide-topics a,
+:root .guide-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  width: fit-content;
+}
+:root .guide-page .tool-card__icon svg {
+  display: block;
+}
+
+:root .guide-pages {
+  align-items: start;
+}
+:root .guide-pages li {
+  align-content: start;
 }
 
 /* ---------- Admin permissions ---------- */
