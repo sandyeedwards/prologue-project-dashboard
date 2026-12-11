@@ -2053,6 +2053,49 @@ small {
   text-wrap: pretty;
 }
 
+/* ---------- Guide audit (Dec 11, 2026) ---------- */
+/* The Guide sits in the coloured chart palette, so its key matches the charts it explains;
+   time over the estimate is the red loss hatch, as on the charts. */
+:root .guide-page .guide-swatch--hours {
+  background:
+    linear-gradient(90deg, var(--ds-series-hours) 0 70%, transparent 70%),
+    repeating-linear-gradient(-45deg, var(--ds-series-loss) 0 4px, var(--pf-loss-gap) 4px 7px);
+}
+/* Wide screens: Missing or wrong numbers beside How costs are counted; the page list in two
+   columns. */
+:root .guide-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 0 1.25rem;
+  align-items: start;
+}
+:root .guide-columns .guide-card--wide {
+  max-width: none;
+}
+:root .guide-pages {
+  max-width: none;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0.9rem 2rem;
+}
+/* 24px targets for the topic links and page names. */
+:root .guide-topics a,
+:root .guide-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  width: fit-content;
+}
+:root .guide-page .tool-card__icon svg {
+  display: block;
+}
+
+:root .guide-pages {
+  align-items: start;
+}
+:root .guide-pages li {
+  align-content: start;
+}
+
 /* ---------- Admin permissions ---------- */
 
 :root .admin-users-page__summary {
