@@ -1,3 +1,4 @@
+import { TimeReportingSubnav } from "@/components/time-reporting-subnav";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { PayrollFilters } from "@/components/payroll-filters";
@@ -138,22 +139,7 @@ export default async function PayrollPage({
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
-          <Link href="/time-reporting" className="time-reporting-subnav__item">
-            <strong>Overview</strong>
-            <span>Utilization &amp; employee time</span>
-          </Link>
-
-          <Link href="/time-reporting/pto" className="time-reporting-subnav__item">
-            <strong>My PTO</strong>
-            <span>My annual PTO balance</span>
-          </Link>
-
-          <Link href="/time-reporting/pto/all" className="time-reporting-subnav__item">
-            <strong>All PTO</strong>
-            <span>Balances &amp; allowances</span>
-          </Link>
-        </nav>
+        <TimeReportingSubnav active="payroll" isAdmin={true} />
         {invalidDate ? <p role="alert">Invalid date; showing the current pay period.</p> : null}
         <PayrollFilters
           date={startDate}
@@ -184,7 +170,10 @@ export default async function PayrollPage({
 
         <section className="notice payroll-summary">
           <div className="payroll-summary__total">
-            <strong>{report.rows.length || !syncIncomplete ? hoursText(hours) : "—"}</strong>
+            {/* Nothing synced yet for this period reads as words, not a lone dash. */}
+            <strong>
+              {report.rows.length || !syncIncomplete ? hoursText(hours) : "Not synced yet"}
+            </strong>
             <span>
               {report.rows.length} {kind} {report.rows.length === 1 ? "entry" : "entries"} · {scope}
             </span>

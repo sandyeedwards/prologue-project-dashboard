@@ -1,3 +1,4 @@
+import { TimeReportingSubnav } from "@/components/time-reporting-subnav";
 import Link from "next/link";
 import { AppShell } from "@/components/app-shell";
 import { FlexibleDateRangeFields } from "@/components/flexible-date-range-fields";
@@ -246,28 +247,7 @@ export default async function TimeReportingPage({ searchParams }: { searchParams
           </div>
         </section>
 
-        <nav className="time-reporting-subnav" aria-label="Time & Payroll sections">
-          <Link
-            href="/time-reporting"
-            className="time-reporting-subnav__item time-reporting-subnav__item--active"
-            aria-current="page"
-          >
-            <strong>Overview</strong>
-            <span>Utilization &amp; employee time</span>
-          </Link>
-
-          <Link href="/time-reporting/pto" className="time-reporting-subnav__item">
-            <strong>My PTO</strong>
-            <span>My annual PTO balance</span>
-          </Link>
-
-          {session.user.role === "ADMIN" ? (
-            <Link href="/time-reporting/pto/all" className="time-reporting-subnav__item">
-              <strong>All PTO</strong>
-              <span>Balances &amp; allowances</span>
-            </Link>
-          ) : null}
-        </nav>
+        <TimeReportingSubnav active="overview" isAdmin={session.user.role === "ADMIN"} />
 
         <section
           className="time-reporting-controls time-reporting-controls--filters"
