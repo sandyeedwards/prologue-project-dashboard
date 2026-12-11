@@ -1330,6 +1330,51 @@ small {
   color: var(--ds-text-secondary);
 }
 
+/* ---------- Hosting audit (Dec 11, 2026) ---------- */
+/* Page grid: one fixed track, so a wide table cannot widen the page on phones. */
+:root .hosting-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Running contribution fill and lines in the coloured palette. */
+:root .hosting-chart__fill-gain {
+  stop-color: var(--ds-series-profit);
+}
+:root .hosting-chart__fill-loss {
+  stop-color: var(--ds-series-loss);
+}
+:root .hosting-chart__cumulative-line.hosting-chart__cumulative-line--revenue {
+  stroke: var(--ds-series-revenue);
+}
+:root .hosting-chart__cumulative-line.hosting-chart__cumulative-line--cost {
+  stroke: var(--ds-series-cost);
+}
+/* Site links and the forecast checkbox reach a 24px target. */
+:root .hosting-deal-fields a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+:root .hosting-forecast-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 3px;
+}
+:root .hosting-forecast-toggle {
+  min-height: 24px;
+}
+
+/* Phones: the view tabs and Report options button share a row that was wider than the screen;
+   stack them and let the range summary wrap. */
+@media (max-width: 560px) {
+  :root .hosting-page .hosting-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root .hosting-page .hosting-controls > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+}
+
 /* ---------- Compare / Combine ---------- */
 
 /* One dollar scale per section: a revenue-blue tick marks each project's fee; a loss is

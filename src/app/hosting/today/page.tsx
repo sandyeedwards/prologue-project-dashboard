@@ -42,7 +42,7 @@ export default async function HostingTodayPage() {
 
   return (
     <AppShell user={session.user} contentTone="portfolio">
-      <main className="shell shell--wide">
+      <main className="shell shell--wide forecast-palette">
         <section className="report-titlebar report-titlebar--executive">
           <div className="report-titlebar__copy">
             <h1>Hosting today</h1>
@@ -88,7 +88,7 @@ export default async function HostingTodayPage() {
 
         <section className="panel panel--single" aria-labelledby="by-service">
           <h2 id="by-service">By service</h2>
-          <div className="table-wrap">
+          <div className={`table-wrap ${styles.byService}`}>
             <table className="data-table">
               <thead>
                 <tr>
