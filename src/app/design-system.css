@@ -1272,6 +1272,78 @@ small {
   appearance: none;
 }
 
+/* Time & Payroll categories in colour (owner request, Dec 11 2026): billable blue, office navy,
+   special initiatives teal, out of office a light orange hatch, other non-billable slate. The
+   three neutral greys were hard to tell apart and Out of Office nearly matched the empty track.
+   Scoped to these bars and their legend; the shared --ds-series-* tokens are unchanged. */
+:root {
+  --tr-special: #0d9488;
+  --tr-out: #f5b971;
+  --tr-out-gap: #fde7cc;
+}
+:root[data-theme="dark"] {
+  --tr-special: #2fb3a3;
+  --tr-out: #e8a85c;
+  --tr-out-gap: #3d2a0e;
+}
+:root .time-reporting-swatch--special,
+:root .time-reporting-bar__segment--special {
+  background: var(--tr-special);
+}
+:root .time-reporting-swatch--out,
+:root .time-reporting-bar__segment--out {
+  background: repeating-linear-gradient(-45deg, var(--tr-out) 0 4px, var(--tr-out-gap) 4px 8px);
+}
+
+/* Time & Payroll tabs: as many equal tabs as the person can see (admins also get Payroll). */
+:root .time-reporting-subnav {
+  display: flex;
+  flex-wrap: wrap;
+}
+:root .time-reporting-subnav__item {
+  flex: 1 1 0;
+  min-width: 9rem;
+}
+/* Phones: a compact two-by-two grid of labels instead of a tall column of cards. */
+@media (max-width: 700px) {
+  :root .time-reporting-subnav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  :root .time-reporting-subnav__item {
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.5rem 0.6rem;
+  }
+  :root .time-reporting-subnav__item span {
+    display: none;
+  }
+}
+
+/* Payroll: the employee table spans its card; small controls reach a 24px target. */
+:root .payroll-people {
+  max-width: none;
+}
+:root .payroll-summary__about summary,
+:root .payroll-entries summary {
+  /* Keeps the disclosure arrow (list-item), just taller. */
+  min-height: 24px;
+  line-height: 24px;
+}
+:root .payroll-filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+:root .payroll-summary__total strong {
+  overflow-wrap: anywhere;
+}
+:root .metric-card__help-trigger {
+  width: 24px;
+  height: 24px;
+}
+
 /* ---------- My PTO ---------- */
 
 /* Gauge tracks follow the theme: visible against the card in light and dark (the ring's
